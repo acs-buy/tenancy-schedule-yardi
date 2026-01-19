@@ -1,0 +1,225 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "cdac475348e09cd7c148",
+  "position": {
+    "x": 10,
+    "y": 210,
+    "z": 7000,
+    "height": 150,
+    "width": 1270,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ref_Leases"
+                    }
+                  },
+                  "Property": "Lease Code"
+                }
+              },
+              "queryRef": "Ref_Leases.Lease Code",
+              "nativeQueryRef": "Lease Code"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ref_Leases"
+                    }
+                  },
+                  "Property": "Unit_Code"
+                }
+              },
+              "queryRef": "Ref_Leases.Unit_Code",
+              "nativeQueryRef": "Unit_Code"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ref_Calculations"
+                    }
+                  },
+                  "Property": "_Schedule_measures"
+                }
+              },
+              "queryRef": "Ref_Calculations._Schedule_measures",
+              "nativeQueryRef": "Area",
+              "displayName": "Area"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_Unit_BuiltAreas"
+                    }
+                  },
+                  "Property": "Built_Area"
+                }
+              },
+              "queryRef": "Fact_Unit_BuiltAreas.Built_Area",
+              "nativeQueryRef": "Built_Area"
+            },
+            {
+              "field": {
+                "NativeVisualCalculation": {
+                  "Language": "dax",
+                  "Expression": "[Area]-[Built_Area]",
+                  "Name": "VAR"
+                }
+              },
+              "queryRef": "select",
+              "nativeQueryRef": "VAR"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ref_Leases"
+                    }
+                  },
+                  "Property": "Asset Name"
+                }
+              },
+              "queryRef": "Ref_Leases.Asset Name",
+              "nativeQueryRef": "Asset Name"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ref_Leases"
+                    }
+                  },
+                  "Property": "Lease_Start_Date_Amendment"
+                }
+              },
+              "queryRef": "Ref_Leases.Lease_Start_Date_Amendment",
+              "nativeQueryRef": "Lease_Start_Date_Amendment"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ref_Leases"
+                    }
+                  },
+                  "Property": "Lease_End_Date"
+                }
+              },
+              "queryRef": "Ref_Leases.Lease_End_Date",
+              "nativeQueryRef": "Lease_End_Date"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ref_Leases"
+                    }
+                  },
+                  "Property": "Amendment Type"
+                }
+              },
+              "queryRef": "Ref_Leases.Amendment Type",
+              "nativeQueryRef": "Amendment Type"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ref_Leases"
+                    }
+                  },
+                  "Property": "Asset Country"
+                }
+              },
+              "queryRef": "Ref_Leases.Asset Country",
+              "nativeQueryRef": "Asset Country"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ref_Leases"
+                    }
+                  },
+                  "Property": "Lease Type"
+                }
+              },
+              "queryRef": "Ref_Leases.Lease Type",
+              "nativeQueryRef": "Lease Type"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Ref_Leases"
+                  }
+                },
+                "Property": "Lease Code"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "89.57143063953043D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Ref_Calculations._Schedule_measures"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "169.57142737963602D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Ref_Leases.Asset Name"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

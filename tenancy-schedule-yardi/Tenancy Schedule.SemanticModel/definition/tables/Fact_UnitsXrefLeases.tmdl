@@ -1,0 +1,185 @@
+/// Junction table linking units to leases with temporal validity. Central table for Is_Selected_lease_measure logic, tracking which lease occupies which unit during specific date ranges. Supports amendment tracking.
+table Fact_UnitsXrefLeases
+	isHidden
+	lineageTag: e7bd4167-fe8b-486a-9ecc-72cfb1110141
+
+	/// Identifier of the property containing the unit. Used to link to Ref_Assets.
+	column Property_Code
+		dataType: string
+		isHidden
+		lineageTag: 5e04ee73-19c0-46f3-85ec-ca1e2162e9e8
+		summarizeBy: none
+		sourceColumn: Property_Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Date when the lease occupancy of this unit began. Key date for Is_Selected_lease_measure filtering.
+	column Unit_Start_Date
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: b5d6c445-653c-414a-95f9-d190bae73b05
+		summarizeBy: none
+		sourceColumn: Unit_Start_Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Date when the lease occupancy of this unit ends. Key date for Is_Selected_lease_measure filtering.
+	column Unit_End_Date
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: e25d6fcd-27b0-4115-9fb0-dc0ee3f279c7
+		summarizeBy: none
+		sourceColumn: Unit_End_Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Actual move-out date if tenant left early. Overrides Unit_End_Date for active lease selection.
+	column Unit_Move_out_Date
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 2b44d447-ae61-4f55-a9f8-60db636d0add
+		summarizeBy: none
+		sourceColumn: Unit_Move_out_Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Type of rental space (e.g., Office, Retail). Denormalized from Ref_Units for filtering.
+	column 'Unit Rental_Type'
+		dataType: string
+		isHidden
+		lineageTag: 881379e8-9113-456e-a3b5-7af4a202554f
+		summarizeBy: none
+		sourceColumn: Unit Rental_Type
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Primary key. Composite key linking units to leases with amendment tracking.
+	column ItemId
+		dataType: string
+		isHidden
+		lineageTag: 5f95245e-cc94-4007-85cd-9672889d6328
+		summarizeBy: none
+		sourceColumn: ItemId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Unit identifier. Foreign key to Ref_Units.
+	column Prop_Unit_Code
+		dataType: string
+		isHidden
+		lineageTag: 38032183-713d-49a3-b29a-0d6c4091ca86
+		summarizeBy: none
+		sourceColumn: Prop_Unit_Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Base lease identifier. Multiple amendments share the same Lease_Code.
+	column Lease_Code
+		dataType: string
+		isHidden
+		lineageTag: eb7175be-3c78-42ed-bef3-546d53e5dcb2
+		summarizeBy: none
+		sourceColumn: Lease_Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Unique lease sequence code including amendment number. Links to Ref_Leases for lease details.
+	column Prop_Lease_Seq_Code
+		dataType: string
+		lineageTag: 73f696c0-76ed-4fbc-aa13-b62def08503f
+		summarizeBy: none
+		sourceColumn: Prop_Lease_Seq_Code
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Identifier of the rental unit. Links to Ref_Units for unit master data.
+	column Unit_Code
+		dataType: string
+		lineageTag: a44241b0-a6c2-4fa6-8575-369fa0394e25
+		summarizeBy: none
+		sourceColumn: Unit_Code
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Floor identifier where the unit is located. Used for floor-level occupancy analysis.
+	column 'Unit Floor_Code'
+		dataType: string
+		lineageTag: 38d3436f-1e6a-492c-9de1-ef90ab6e24a8
+		summarizeBy: none
+		sourceColumn: Unit Floor_Code
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Sequence number of the lease amendment. Used to identify latest amendment (MaxAmendSeq) for active lease selection.
+	column Amendment_sequence = ```
+			
+			
+			VAR _Text = [Prop_Lease_Seq_Code]
+			
+			RETURN
+			IF ( not CONTAINSSTRING(_Text,"VACANCY"),VALUE ( RIGHT ( _Text, LEN ( _Text ) - SEARCH ( "_", _Text, SEARCH ( "_", _Text, 1, 0 ) + 1, 0 ) ) ))
+			
+			```
+		lineageTag: a0230530-dc3f-46b4-8524-285dc215eea6
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Type of lease amendment (e.g., Original, Renewal). Indicates nature of lease modification.
+	column Amendment_type = LOOKUPVALUE(Ref_Leases[Amendment Type],[Prop_Lease_Seq_Code],[Prop_Lease_Seq_Code])
+		lineageTag: 9d726633-969b-4b00-b36c-2a2479b29ce3
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_UnitsXrefLeases = m
+		mode: import
+		queryGroup: 'Load\Fact tables'
+		source =
+				let
+				    // Step 1: Load the source table
+				    Source = trf_UnitsXrefLeases_enhanced,
+				        // Step 2: Generate dynamic list of {column name, null} for all columns
+				    ErrorReplacementList = List.Transform(
+				        Table.ColumnNames(Source),
+				        each {_, null}
+				    ),
+				
+				    // Step 3: Apply error replacement across all columns
+				    ReplacedErrors = Table.ReplaceErrorValues(Source, ErrorReplacementList)
+				in
+				    ReplacedErrors
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,231 @@
+// REGRESSION TEST - BASELINE CAPTURE
+// ============================================================
+// Purpose: Capture current metrics as a baseline snapshot for regression testing
+// Usage: Execute after a known-good refresh, then copy values to Regression_Test_Compare.dax
+// Author: Data Engineering Team
+// Last updated: 2026-01-15
+// ============================================================
+
+DEFINE
+    // === CONFIGURATION ===
+    VAR _CaptureDate = TODAY()
+    VAR _RefreshDate = MAX(TimeStamp[Yardi_export_date])
+
+    // === 1. ROW COUNTS - Dimension Tables ===
+    VAR _Count_Ref_Leases = COUNTROWS(Ref_Leases)
+    VAR _Count_Ref_Assets = COUNTROWS(Ref_Assets)
+    VAR _Count_Ref_Units = COUNTROWS(Ref_Units)
+    VAR _Count_Ref_Legal_Entities = COUNTROWS(Ref_Legal_Entities)
+    VAR _Count_Ref_Valuators = COUNTROWS(Ref_Valuators)
+
+    // === 2. ROW COUNTS - Fact Tables ===
+    VAR _Count_Fact_Lease_Schedule = COUNTROWS(Fact_Lease_Schedule)
+    VAR _Count_Fact_Unit_Areas = COUNTROWS(Fact_Unit_Areas)
+    VAR _Count_Fact_Unit_BuiltAreas = COUNTROWS(Fact_Unit_BuiltAreas)
+    VAR _Count_Fact_Lease_Options = COUNTROWS(Fact_Lease_Options)
+    VAR _Count_Fact_Free_Rents = COUNTROWS(Fact_Free_Rents)
+    VAR _Count_Fact_BankGuarantees = COUNTROWS(Fact_BankGuarantees)
+    VAR _Count_Fact_Security_Deposit = COUNTROWS(Fact_Security_Deposit)
+    VAR _Count_Fact_Deposit_Charges = COUNTROWS(Fact_Deposit_Charges)
+    VAR _Count_Fact_Parking_rented = COUNTROWS(Fact_Parking_rented)
+    VAR _Count_Fact_FX_rates = COUNTROWS(Fact_FX_rates)
+    VAR _Count_Fact_UnitsXrefLeases = COUNTROWS(Fact_UnitsXrefLeases)
+
+    // === 3. ACTIVE RECORDS ===
+    VAR _Active_Leases = COUNTROWS(
+        FILTER(Ref_Leases,
+            (ISBLANK(Ref_Leases[Lease_Move_Out_Date]) || Ref_Leases[Lease_Move_Out_Date] > _CaptureDate)
+            && (ISBLANK(Ref_Leases[Lease_End_Date]) || Ref_Leases[Lease_End_Date] >= _CaptureDate)
+            && NOT CONTAINSSTRING(Ref_Leases[ItemId], "VACANCY")
+        )
+    )
+    VAR _Vacancy_Records = COUNTROWS(
+        FILTER(Ref_Leases, CONTAINSSTRING(Ref_Leases[ItemId], "VACANCY"))
+    )
+
+    // === 4. FINANCIAL TOTALS ===
+    // Note: Using CALCULATE with ALL() to get portfolio-wide totals
+    VAR _Total_Annual_Rent = CALCULATE(
+        SUMX(
+            FILTER(Fact_Lease_Schedule, Fact_Lease_Schedule[Charge Type] = "Rent Charges"),
+            Fact_Lease_Schedule[Annual_Amount_cur] * Fact_Lease_Schedule[FX_Rate]
+        ),
+        ALL()
+    )
+    VAR _Total_Annual_Service_Charges = CALCULATE(
+        SUMX(
+            FILTER(Fact_Lease_Schedule, Fact_Lease_Schedule[Charge Type] = "Service Charges"),
+            Fact_Lease_Schedule[Annual_Amount_cur] * Fact_Lease_Schedule[FX_Rate]
+        ),
+        ALL()
+    )
+    VAR _Total_Annual_Gross_Rent = _Total_Annual_Rent + _Total_Annual_Service_Charges
+
+    // === 5. AREA TOTALS ===
+    VAR _Total_Rentable_Area = CALCULATE(
+        SUM(Fact_Unit_Areas[Contracted Area]),
+        ALL()
+    )
+    VAR _Total_Built_Area = CALCULATE(
+        SUM(Fact_Unit_BuiltAreas[Build Covered Area]),
+        ALL()
+    )
+    VAR _Total_Parking = CALCULATE(
+        SUM(Fact_Unit_Areas[Nb Parking]),
+        ALL()
+    )
+
+    // === 6. GUARANTEES TOTALS ===
+    VAR _Total_Bank_Guarantees = CALCULATE(
+        SUM(Fact_BankGuarantees[Bank guarantee]),
+        ALL()
+    )
+    VAR _Total_Security_Deposits = CALCULATE(
+        SUM(Fact_Security_Deposit[Dep_Amount]),
+        ALL()
+    )
+
+    // === 7. COUNTS BY COUNTRY ===
+    // Known countries: Austria, Czech Republic, France, Germany, Hungary, Italy, Poland
+    VAR _Known_Countries = {"Austria", "Czech Republic", "France", "Germany", "Hungary", "Italy", "Poland"}
+    VAR _Leases_Austria = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Country] = "Austria"))
+    VAR _Leases_Czech_Republic = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Country] = "Czech Republic"))
+    VAR _Leases_France = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Country] = "France"))
+    VAR _Leases_Germany = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Country] = "Germany"))
+    VAR _Leases_Hungary = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Country] = "Hungary"))
+    VAR _Leases_Italy = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Country] = "Italy"))
+    VAR _Leases_Poland = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Country] = "Poland"))
+    VAR _Leases_Other_Countries = COUNTROWS(
+        FILTER(Ref_Leases,
+            NOT Ref_Leases[Country] IN _Known_Countries
+            && NOT ISBLANK(Ref_Leases[Country])
+        )
+    )
+
+    // === 8. COUNTS BY CURRENCY ===
+    // Known currencies: EUR, HUF, CZK, PLN
+    VAR _Known_Currencies = {"eur", "huf", "czk", "pln"}
+    VAR _Schedule_EUR = COUNTROWS(FILTER(Fact_Lease_Schedule, Fact_Lease_Schedule[Currency] = "eur"))
+    VAR _Schedule_HUF = COUNTROWS(FILTER(Fact_Lease_Schedule, Fact_Lease_Schedule[Currency] = "huf"))
+    VAR _Schedule_CZK = COUNTROWS(FILTER(Fact_Lease_Schedule, Fact_Lease_Schedule[Currency] = "czk"))
+    VAR _Schedule_PLN = COUNTROWS(FILTER(Fact_Lease_Schedule, Fact_Lease_Schedule[Currency] = "pln"))
+    VAR _Schedule_Other_Currencies = COUNTROWS(
+        FILTER(Fact_Lease_Schedule,
+            NOT Fact_Lease_Schedule[Currency] IN _Known_Currencies
+            && NOT ISBLANK(Fact_Lease_Schedule[Currency])
+        )
+    )
+
+    // === 9. LEASE TYPE DISTRIBUTION ===
+    // Known lease types: Hotel, Retail c, Office c, Parking, Storage, Gastro, Medical Practice, Fitness, Residential c, Other
+    VAR _Known_Lease_Types = {"Hotel", "Retail c", "Office c", "Parking", "Storage", "Gastro", "Medical Practice", "Fitness", "Residential c", "Other"}
+    VAR _Leases_Hotel = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Hotel"))
+    VAR _Leases_Retail = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Retail c"))
+    VAR _Leases_Office = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Office c"))
+    VAR _Leases_Parking = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Parking"))
+    VAR _Leases_Storage = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Storage"))
+    VAR _Leases_Gastro = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Gastro"))
+    VAR _Leases_Medical = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Medical Practice"))
+    VAR _Leases_Fitness = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Fitness"))
+    VAR _Leases_Residential = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Residential c"))
+    VAR _Leases_Other_Type = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Other"))
+    VAR _Leases_Unknown_Types = COUNTROWS(
+        FILTER(Ref_Leases,
+            NOT Ref_Leases[Lease Type] IN _Known_Lease_Types
+            && NOT ISBLANK(Ref_Leases[Lease Type])
+        )
+    )
+
+    // === BUILD BASELINE TABLE ===
+    VAR _Baseline =
+        UNION(
+            // Header Info
+            ROW("Category", "INFO", "Metric", "Capture_Date", "Value", FORMAT(_CaptureDate, "YYYY-MM-DD"), "NumericValue", BLANK()),
+            ROW("Category", "INFO", "Metric", "Refresh_Date", "Value", FORMAT(_RefreshDate, "YYYY-MM-DD"), "NumericValue", BLANK()),
+
+            // Dimension Row Counts
+            ROW("Category", "ROW_COUNT_DIM", "Metric", "Ref_Leases", "Value", FORMAT(_Count_Ref_Leases, "#,##0"), "NumericValue", _Count_Ref_Leases),
+            ROW("Category", "ROW_COUNT_DIM", "Metric", "Ref_Assets", "Value", FORMAT(_Count_Ref_Assets, "#,##0"), "NumericValue", _Count_Ref_Assets),
+            ROW("Category", "ROW_COUNT_DIM", "Metric", "Ref_Units", "Value", FORMAT(_Count_Ref_Units, "#,##0"), "NumericValue", _Count_Ref_Units),
+            ROW("Category", "ROW_COUNT_DIM", "Metric", "Ref_Legal_Entities", "Value", FORMAT(_Count_Ref_Legal_Entities, "#,##0"), "NumericValue", _Count_Ref_Legal_Entities),
+            ROW("Category", "ROW_COUNT_DIM", "Metric", "Ref_Valuators", "Value", FORMAT(_Count_Ref_Valuators, "#,##0"), "NumericValue", _Count_Ref_Valuators),
+
+            // Fact Row Counts
+            ROW("Category", "ROW_COUNT_FACT", "Metric", "Fact_Lease_Schedule", "Value", FORMAT(_Count_Fact_Lease_Schedule, "#,##0"), "NumericValue", _Count_Fact_Lease_Schedule),
+            ROW("Category", "ROW_COUNT_FACT", "Metric", "Fact_Unit_Areas", "Value", FORMAT(_Count_Fact_Unit_Areas, "#,##0"), "NumericValue", _Count_Fact_Unit_Areas),
+            ROW("Category", "ROW_COUNT_FACT", "Metric", "Fact_Unit_BuiltAreas", "Value", FORMAT(_Count_Fact_Unit_BuiltAreas, "#,##0"), "NumericValue", _Count_Fact_Unit_BuiltAreas),
+            ROW("Category", "ROW_COUNT_FACT", "Metric", "Fact_Lease_Options", "Value", FORMAT(_Count_Fact_Lease_Options, "#,##0"), "NumericValue", _Count_Fact_Lease_Options),
+            ROW("Category", "ROW_COUNT_FACT", "Metric", "Fact_Free_Rents", "Value", FORMAT(_Count_Fact_Free_Rents, "#,##0"), "NumericValue", _Count_Fact_Free_Rents),
+            ROW("Category", "ROW_COUNT_FACT", "Metric", "Fact_BankGuarantees", "Value", FORMAT(_Count_Fact_BankGuarantees, "#,##0"), "NumericValue", _Count_Fact_BankGuarantees),
+            ROW("Category", "ROW_COUNT_FACT", "Metric", "Fact_Security_Deposit", "Value", FORMAT(_Count_Fact_Security_Deposit, "#,##0"), "NumericValue", _Count_Fact_Security_Deposit),
+            ROW("Category", "ROW_COUNT_FACT", "Metric", "Fact_Deposit_Charges", "Value", FORMAT(_Count_Fact_Deposit_Charges, "#,##0"), "NumericValue", _Count_Fact_Deposit_Charges),
+            ROW("Category", "ROW_COUNT_FACT", "Metric", "Fact_Parking_rented", "Value", FORMAT(_Count_Fact_Parking_rented, "#,##0"), "NumericValue", _Count_Fact_Parking_rented),
+            ROW("Category", "ROW_COUNT_FACT", "Metric", "Fact_FX_rates", "Value", FORMAT(_Count_Fact_FX_rates, "#,##0"), "NumericValue", _Count_Fact_FX_rates),
+            ROW("Category", "ROW_COUNT_FACT", "Metric", "Fact_UnitsXrefLeases", "Value", FORMAT(_Count_Fact_UnitsXrefLeases, "#,##0"), "NumericValue", _Count_Fact_UnitsXrefLeases),
+
+            // Active Records
+            ROW("Category", "ACTIVE_RECORDS", "Metric", "Active_Leases", "Value", FORMAT(_Active_Leases, "#,##0"), "NumericValue", _Active_Leases),
+            ROW("Category", "ACTIVE_RECORDS", "Metric", "Vacancy_Records", "Value", FORMAT(_Vacancy_Records, "#,##0"), "NumericValue", _Vacancy_Records),
+
+            // Financial Totals
+            ROW("Category", "FINANCIAL", "Metric", "Total_Annual_Rent_EUR", "Value", FORMAT(_Total_Annual_Rent, "#,##0.00"), "NumericValue", _Total_Annual_Rent),
+            ROW("Category", "FINANCIAL", "Metric", "Total_Annual_Service_Charges_EUR", "Value", FORMAT(_Total_Annual_Service_Charges, "#,##0.00"), "NumericValue", _Total_Annual_Service_Charges),
+            ROW("Category", "FINANCIAL", "Metric", "Total_Annual_Gross_Rent_EUR", "Value", FORMAT(_Total_Annual_Gross_Rent, "#,##0.00"), "NumericValue", _Total_Annual_Gross_Rent),
+            ROW("Category", "FINANCIAL", "Metric", "Total_Bank_Guarantees_EUR", "Value", FORMAT(_Total_Bank_Guarantees, "#,##0.00"), "NumericValue", _Total_Bank_Guarantees),
+            ROW("Category", "FINANCIAL", "Metric", "Total_Security_Deposits", "Value", FORMAT(_Total_Security_Deposits, "#,##0.00"), "NumericValue", _Total_Security_Deposits),
+
+            // Area Totals
+            ROW("Category", "AREA", "Metric", "Total_Rentable_Area_sqm", "Value", FORMAT(_Total_Rentable_Area, "#,##0.00"), "NumericValue", _Total_Rentable_Area),
+            ROW("Category", "AREA", "Metric", "Total_Built_Area_sqm", "Value", FORMAT(_Total_Built_Area, "#,##0.00"), "NumericValue", _Total_Built_Area),
+            ROW("Category", "AREA", "Metric", "Total_Parking_Units", "Value", FORMAT(_Total_Parking, "#,##0"), "NumericValue", _Total_Parking),
+
+            // By Country (7 known + Other)
+            ROW("Category", "BY_COUNTRY", "Metric", "Leases_Austria", "Value", FORMAT(_Leases_Austria, "#,##0"), "NumericValue", _Leases_Austria),
+            ROW("Category", "BY_COUNTRY", "Metric", "Leases_Czech_Republic", "Value", FORMAT(_Leases_Czech_Republic, "#,##0"), "NumericValue", _Leases_Czech_Republic),
+            ROW("Category", "BY_COUNTRY", "Metric", "Leases_France", "Value", FORMAT(_Leases_France, "#,##0"), "NumericValue", _Leases_France),
+            ROW("Category", "BY_COUNTRY", "Metric", "Leases_Germany", "Value", FORMAT(_Leases_Germany, "#,##0"), "NumericValue", _Leases_Germany),
+            ROW("Category", "BY_COUNTRY", "Metric", "Leases_Hungary", "Value", FORMAT(_Leases_Hungary, "#,##0"), "NumericValue", _Leases_Hungary),
+            ROW("Category", "BY_COUNTRY", "Metric", "Leases_Italy", "Value", FORMAT(_Leases_Italy, "#,##0"), "NumericValue", _Leases_Italy),
+            ROW("Category", "BY_COUNTRY", "Metric", "Leases_Poland", "Value", FORMAT(_Leases_Poland, "#,##0"), "NumericValue", _Leases_Poland),
+            ROW("Category", "BY_COUNTRY", "Metric", "Leases_Other_Countries", "Value", FORMAT(_Leases_Other_Countries, "#,##0"), "NumericValue", _Leases_Other_Countries),
+
+            // By Currency (4 known + Other)
+            ROW("Category", "BY_CURRENCY", "Metric", "Schedule_EUR", "Value", FORMAT(_Schedule_EUR, "#,##0"), "NumericValue", _Schedule_EUR),
+            ROW("Category", "BY_CURRENCY", "Metric", "Schedule_HUF", "Value", FORMAT(_Schedule_HUF, "#,##0"), "NumericValue", _Schedule_HUF),
+            ROW("Category", "BY_CURRENCY", "Metric", "Schedule_CZK", "Value", FORMAT(_Schedule_CZK, "#,##0"), "NumericValue", _Schedule_CZK),
+            ROW("Category", "BY_CURRENCY", "Metric", "Schedule_PLN", "Value", FORMAT(_Schedule_PLN, "#,##0"), "NumericValue", _Schedule_PLN),
+            ROW("Category", "BY_CURRENCY", "Metric", "Schedule_Other_Currencies", "Value", FORMAT(_Schedule_Other_Currencies, "#,##0"), "NumericValue", _Schedule_Other_Currencies),
+
+            // By Lease Type (10 known + Unknown)
+            ROW("Category", "BY_LEASE_TYPE", "Metric", "Leases_Hotel", "Value", FORMAT(_Leases_Hotel, "#,##0"), "NumericValue", _Leases_Hotel),
+            ROW("Category", "BY_LEASE_TYPE", "Metric", "Leases_Retail", "Value", FORMAT(_Leases_Retail, "#,##0"), "NumericValue", _Leases_Retail),
+            ROW("Category", "BY_LEASE_TYPE", "Metric", "Leases_Office", "Value", FORMAT(_Leases_Office, "#,##0"), "NumericValue", _Leases_Office),
+            ROW("Category", "BY_LEASE_TYPE", "Metric", "Leases_Parking", "Value", FORMAT(_Leases_Parking, "#,##0"), "NumericValue", _Leases_Parking),
+            ROW("Category", "BY_LEASE_TYPE", "Metric", "Leases_Storage", "Value", FORMAT(_Leases_Storage, "#,##0"), "NumericValue", _Leases_Storage),
+            ROW("Category", "BY_LEASE_TYPE", "Metric", "Leases_Gastro", "Value", FORMAT(_Leases_Gastro, "#,##0"), "NumericValue", _Leases_Gastro),
+            ROW("Category", "BY_LEASE_TYPE", "Metric", "Leases_Medical", "Value", FORMAT(_Leases_Medical, "#,##0"), "NumericValue", _Leases_Medical),
+            ROW("Category", "BY_LEASE_TYPE", "Metric", "Leases_Fitness", "Value", FORMAT(_Leases_Fitness, "#,##0"), "NumericValue", _Leases_Fitness),
+            ROW("Category", "BY_LEASE_TYPE", "Metric", "Leases_Residential", "Value", FORMAT(_Leases_Residential, "#,##0"), "NumericValue", _Leases_Residential),
+            ROW("Category", "BY_LEASE_TYPE", "Metric", "Leases_Other_Type", "Value", FORMAT(_Leases_Other_Type, "#,##0"), "NumericValue", _Leases_Other_Type),
+            ROW("Category", "BY_LEASE_TYPE", "Metric", "Leases_Unknown_Types", "Value", FORMAT(_Leases_Unknown_Types, "#,##0"), "NumericValue", _Leases_Unknown_Types)
+        )
+
+EVALUATE
+    _Baseline
+
+ORDER BY
+    [Category], [Metric]
+
+// ============================================================
+// INSTRUCTIONS:
+// 1. Execute this query in DAX Studio after a known-good refresh
+// 2. Export results or copy NumericValue column values
+// 3. Paste values into Regression_Test_Compare.dax baseline variables
+// 4. Commit the updated baseline to version control
+//
+// KNOWN VALUES (update when portfolio changes):
+// - Countries: Austria, Czech Republic, France, Germany, Hungary, Italy, Poland
+// - Currencies: EUR, HUF, CZK, PLN
+// - Lease Types: Hotel, Retail c, Office c, Parking, Storage, Gastro,
+//                Medical Practice, Fitness, Residential c, Other
+// ============================================================

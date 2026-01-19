@@ -1,0 +1,74 @@
+/// Fact table tracking unit move-out events. Used by Is_Selected_lease_measure to exclude terminated leases from active selection after tenant departure.
+table Fact_Unit_Move_out
+	isHidden
+	lineageTag: 03370378-983b-4ecc-b251-bcd625bb09c0
+
+	/// Identifier of the unit being vacated. Links to Ref_Units for unit details.
+	column Unit_Code
+		dataType: string
+		isHidden
+		lineageTag: 8fd4cd4c-70c5-4ad8-bf4e-3facca9aa5f2
+		summarizeBy: none
+		sourceColumn: Unit_Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Unique lease sequence code for the terminated lease. Links to Ref_Leases.
+	column Prop_Lease_Seq_Code
+		dataType: string
+		isHidden
+		lineageTag: 03d498fc-7742-4a7f-aaf0-0c605613a0db
+		summarizeBy: none
+		sourceColumn: Prop_Lease_Seq_Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Date when the tenant vacated the unit. Used by Is_Selected_lease_measure to exclude leases after move-out.
+	column Unit_Move_out_Date
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 83044432-5757-419f-94ee-7db1c919e415
+		summarizeBy: none
+		sourceColumn: Unit_Move_out_Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Unique identifier combining lease and unit. Used to match against active leases in selection logic.
+	column ItemId
+		dataType: string
+		isHidden
+		lineageTag: f208fe40-204b-48f5-b74b-b39130b06716
+		summarizeBy: none
+		sourceColumn: ItemId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Unit_Move_out = m
+		mode: import
+		queryGroup: 'Load\Fact tables'
+		source =
+				let
+				    Source = trf_UnitsXrefLeases,
+				    #"Filtered Rows" = Table.SelectRows(Source, each ([Unit_Move_out_Date] <> null)),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Filtered Rows",{"Unit_Code", "Prop_Lease_Seq_Code", "Unit_Move_out_Date"}),
+				    #"Inserted Merged Column" = Table.AddColumn(#"Removed Other Columns", "ItemId", each Text.Combine({[Prop_Lease_Seq_Code], [Unit_Code]}, "_"), type text)
+				in
+				    #"Inserted Merged Column"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

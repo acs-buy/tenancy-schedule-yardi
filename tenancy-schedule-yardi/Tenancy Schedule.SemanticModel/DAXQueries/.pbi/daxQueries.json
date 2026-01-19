@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "tabOrder": [
+    "Data_Quality_Check",
+    "TS_French_Free_Rent",
+    "TS_French_Rent_Charges",
+    "TS_Global_Format",
+    "Regression_Test_Baseline",
+    "Regression_Test_Compare"
+  ],
+  "defaultTab": "TS_French_Rent_Charges"
+}

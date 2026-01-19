@@ -1,0 +1,25 @@
+relationship 1d48f272-ddfc-07a5-803c-d326804ff42d
+	fromColumn: Ref_Assets.'Legal entity Code'
+	toColumn: Ref_Legal_Entities.'Legal entity Code'
+
+relationship a1292545-35bf-b9d8-84e5-659b65b7252f
+	crossFilteringBehavior: bothDirections
+	fromColumn: Fact_Lease_Schedule.ItemId
+	toColumn: Ref_Leases.ItemId
+
+relationship 96c1d028-6ca4-3a13-a6b9-22c18e8f6d45
+	fromColumn: Ref_Units.'Asset Code'
+	toColumn: Ref_Assets.'Asset Code'
+
+relationship 2683269a-fcd9-877f-7b25-a4c56e23ccfe
+	fromColumn: Ref_Leases.Prop_Unit_Code
+	toColumn: Ref_Units.Prop_Unit_Code
+
+relationship 09688f2b-3f8a-9b18-d2e4-94c48c803513
+	fromColumn: Fact_Free_Rents.ItemId
+	toColumn: Ref_Leases.ItemId
+
+relationship 4208c29d-5289-5d34-7d7a-9a25ca1cb8f0
+	fromColumn: Fact_Unit_BuiltAreas.Property_Code
+	toColumn: Ref_Assets.'Asset Code'
+

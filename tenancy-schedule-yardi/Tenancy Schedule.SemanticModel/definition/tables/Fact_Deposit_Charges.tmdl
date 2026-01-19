@@ -1,0 +1,191 @@
+/// Fact table containing deposit-related charge details. Includes charge codes, amounts, and FX conversion for deposit accounting.
+table Fact_Deposit_Charges
+	lineageTag: 1386003a-e223-48af-a20e-8d3f0e67a91d
+
+	/// Lease sequence identifier. Foreign key to Ref_Leases.
+	column Prop_Lease_Seq_Code
+		dataType: string
+		lineageTag: 6ac59e6a-b978-4988-bbfd-b9eee1955b2a
+		summarizeBy: none
+		sourceColumn: Prop_Lease_Seq_Code
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Charge code identifier from Yardi.
+	column Charge_Code
+		dataType: string
+		lineageTag: fc1a1435-5892-4e94-a445-e217c0df3c29
+		summarizeBy: none
+		sourceColumn: Charge_Code
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Description of the deposit charge type.
+	column 'Charge Description'
+		dataType: string
+		lineageTag: 679bafb0-7772-4f3c-88d8-0330d8a2c3aa
+		summarizeBy: none
+		sourceColumn: Charge Description
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Type of charge (Deposit).
+	column 'Charge Type'
+		dataType: string
+		lineageTag: 76ba82f6-fbc8-4090-9cd5-a2e8e7dd1f2c
+		summarizeBy: none
+		sourceColumn: Charge Type
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Start date of the charge period.
+	column Rent_Increase_Start_Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: fbe9f879-96e0-45c9-bb4c-91c031cf7ed9
+		summarizeBy: none
+		sourceColumn: Rent_Increase_Start_Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// End date of the charge period.
+	column Rent_Increase_End_Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d8be68be-b52c-40d7-9fb4-1f1a4215f083
+		summarizeBy: none
+		sourceColumn: Rent_Increase_End_Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Annual deposit amount in original currency.
+	column Annual_Amount_cur
+		dataType: double
+		lineageTag: 4c067a55-31d6-4b9f-b393-3d797b63db8d
+		summarizeBy: sum
+		sourceColumn: Annual_Amount_cur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Calculated exchange rate to EUR. Uses same logic as Fact_Lease_Schedule FX_Rate.
+	column FX_Rate =
+			// ============================================================
+			// FX_Rate Calculation - Currency Conversion to EUR
+			// ============================================================
+			// Algorithm:
+			// 1. If currency is EUR, return 1 (no conversion needed)
+			// 2. Filter FX rates by currency, provider (optional), rate type (optional)
+			// 3. Find the most recent rate within the charge period
+			// 4. If no rate in period, use the latest available rate
+			// 5. Return the exchange rate for the selected date
+			// ============================================================
+			// Note: Same logic duplicated in Fact_Lease_Schedule and Fact_Free_Rents
+			// See docs/BUSINESS_RULES.md Section 9 for detailed documentation
+			// ============================================================
+			
+			// Step 1: Get current row context
+			VAR _Current_StartDate = Fact_Deposit_Charges[Rent_Increase_Start_Date]
+			VAR _Current_EndDate = Fact_Deposit_Charges[Rent_Increase_End_Date]
+			VAR _Current_Currency = Fact_Deposit_Charges[Currency]
+			VAR _Current_Currency_Rate_Type = Fact_Deposit_Charges[Rate_Type]
+			VAR _Current_Currency_Rate_provider = Fact_Deposit_Charges[Rate_provider]
+			
+			// Step 2: Filter FX rates table by currency and optional provider/type
+			VAR _tbl_FX = FILTER(
+			    Fact_FX_rates,
+			    Fact_FX_rates[From_Currency] = _Current_Currency
+			    && IF(_Current_Currency_Rate_provider = BLANK(), TRUE(), Fact_FX_rates[Provider_Name] = _Current_Currency_Rate_provider)
+			    && IF(_Current_Currency_Rate_Type = BLANK(), TRUE(), Fact_FX_rates[Rate_Type] = _Current_Currency_Rate_Type)
+			)
+			
+			// Step 3: Find max date within the charge period
+			VAR _tbl_FX_Period_MaxDate = MAXX(
+			    FILTER(_tbl_FX, Fact_FX_rates[FX_Date] >= _Current_StartDate && Fact_FX_rates[FX_Date] <= _Current_EndDate),
+			    Fact_FX_rates[FX_Date]
+			)
+			
+			// Step 4: Fallback to latest available date if no rate in period
+			VAR _tbl_FX_MaxDate = MAXX(_tbl_FX, Fact_FX_rates[FX_Date])
+			VAR FXRate_MaxDate = IF(_tbl_FX_Period_MaxDate = BLANK(), _tbl_FX_MaxDate, _tbl_FX_Period_MaxDate)
+			
+			// Step 5: Get the rate for the selected date (or 1 for EUR)
+			VAR FXRate_to_use = IF(
+			    Fact_Deposit_Charges[Currency] = "eur",
+			    1,
+			    MAXX(FILTER(_tbl_FX, Fact_FX_rates[FX_Date] = FXRate_MaxDate), Fact_FX_rates[FX_Rate])
+			)
+			
+			RETURN FXRate_to_use
+		lineageTag: f7aa2feb-1d96-4bc5-9f11-c14efc643b95
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Original currency code (eur, gbp, chf).
+	column Currency
+		dataType: string
+		lineageTag: c212d821-98c9-4541-bb54-b8c387a2a3c7
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	/// FX rate provider name.
+	column Rate_provider
+		dataType: string
+		lineageTag: 4965a4c2-616b-4912-b538-458120d31763
+		summarizeBy: none
+		sourceColumn: Rate_provider
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Type of FX rate (spot, average).
+	column Rate_Type
+		dataType: string
+		lineageTag: ddf2d12a-f14b-4f5c-a30e-3d85ad12f068
+		summarizeBy: none
+		sourceColumn: Rate_Type
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Unique identifier for the lease associated with this deposit charge. Links to Ref_Leases.
+	column Lease_Code =
+			
+			
+			VAR _item = [Prop_Lease_Seq_Code]
+			VAR _startPos = SEARCH("_t", _item, 1, 0) + 1
+			VAR _endPos = SEARCH("_", _item, _startPos + 1, LEN(_item))
+			RETURN MID(_item, _startPos, _endPos - _startPos)
+		lineageTag: 7117d361-daf0-4259-b561-620d14f5cb6f
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Deposit_Charges = m
+		mode: import
+		queryGroup: 'Load\Fact tables'
+		source =
+				let
+				    Source = trf_Deposit_Charges,
+				
+				    // Step 2: Generate dynamic list of {column name, null} for all columns
+				    ErrorReplacementList = List.Transform(
+				        Table.ColumnNames(Source),
+				        each {_, null}
+				    ),
+				
+				    // Step 3: Apply error replacement across all columns
+				    ReplacedErrors = Table.ReplaceErrorValues(Source, ErrorReplacementList)
+				in
+				    ReplacedErrors
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

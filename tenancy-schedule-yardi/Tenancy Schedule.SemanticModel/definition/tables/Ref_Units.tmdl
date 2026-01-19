@@ -1,0 +1,97 @@
+/// Dimension table containing rental unit master data. Each unit belongs to an asset and can be linked to multiple leases over time via Fact_UnitsXrefLeases.
+table Ref_Units
+	isHidden
+	lineageTag: 068a64cc-d3bf-4d2d-9814-7ab01ca98e0a
+
+	/// Property code this unit belongs to. Foreign key to Ref_Assets.
+	column 'Asset Code'
+		dataType: string
+		isHidden
+		lineageTag: 30d0ee6f-27e8-4561-bf92-98134bf7eac6
+		summarizeBy: none
+		sourceColumn: Asset Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Floor identifier where the unit is located within the building. Used for floor-level analysis.
+	column 'Unit Floor_Code'
+		dataType: string
+		isHidden
+		lineageTag: a09b334e-7fbd-495f-8975-f05c829c5c6e
+		summarizeBy: none
+		sourceColumn: Unit Floor_Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Unique identifier for the rental unit. Primary key linking to Fact_Unit_Areas and Fact_UnitsXrefLeases.
+	column 'Unit Code'
+		dataType: string
+		isHidden
+		lineageTag: ce9f2d55-7be9-4fc4-bf17-1aca8c93820d
+		summarizeBy: none
+		sourceColumn: Unit Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Primary key. Composite key: PropertyCode_UnitCode uniquely identifying each rental unit.
+	column Prop_Unit_Code
+		dataType: string
+		isHidden
+		lineageTag: 6faab1cf-56a6-473d-bc05-07cd986df368
+		summarizeBy: none
+		sourceColumn: Prop_Unit_Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Type of rental space (e.g., Office, Retail, Storage). Determines rent calculations and reporting categories.
+	column 'Unit Rental_Type'
+		dataType: string
+		isHidden
+		lineageTag: aa7d2718-0a86-4ec7-8aa3-654921f557ea
+		summarizeBy: none
+		sourceColumn: Unit Rental_Type
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Ref_Units = m
+		mode: import
+		queryGroup: 'Load\Dimension tables'
+		source =
+				let
+				    // Step 1: Load the enhanced source table (previously transformed)
+				    Source = trf_Units_enhanced,
+				
+				    // Step 2: Remove temporary or intermediate columns no longer needed
+				    CleanedColumns = Table.RemoveColumns(Source, {"Unit_Code_original"}),
+				
+				    // Step 3: Remove duplicate entries using the unique identifier "Prop_Unit_Code"
+				    RemovedDuplicates = Table.Distinct(CleanedColumns, {"Prop_Unit_Code"}),
+				
+				    // Step 4: Dynamically replace all error values in all columns with nulls
+				    ErrorReplacementList = List.Transform(
+				        Table.ColumnNames(RemovedDuplicates),
+				        each {_, null}
+				    ),
+				    ReplacedErrors = Table.ReplaceErrorValues(RemovedDuplicates, ErrorReplacementList),
+				    #"Renamed Columns" = Table.RenameColumns(ReplacedErrors,{{"Property_Code", "Asset Code"}, {"Unit_Code", "Unit Code"}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Renamed Columns",{"Prop_Unit_Code_original"})
+				
+				in
+				    #"Removed Columns"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

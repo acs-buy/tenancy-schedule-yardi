@@ -1,0 +1,73 @@
+// TS-FRENCH FORMAT - RENT CHARGES
+// Equivalent to Report Builder query - filtered on Today
+// Calls measures directly instead of dispatcher
+
+DEFINE
+    VAR __DateFilter =
+        TREATAS({"Today"}, 'Fact_Calendar'[Date Selector])
+
+    VAR __FilteredLeases =
+        FILTER(
+            KEEPFILTERS(
+                SUMMARIZECOLUMNS(
+                    'Ref_Leases'[ItemId],
+                    __DateFilter,
+                    "Is_Selected", IGNORE('Ref_Calculations'[Is_Selected_lease_measure])
+                )
+            ),
+            [Is_Selected] = 1
+        )
+
+    VAR __Result =
+        SUMMARIZECOLUMNS(
+            'TimeStamp'[Yardi_export_date],
+            'Ref_Leases'[ItemId],
+            'Ref_Leases'[Lease Name],
+            'Ref_Leases'[Lease Code],
+            'Ref_Leases'[Lease Type Category],
+            'Ref_Leases'[Lease Nature],
+            'Ref_Leases'[Lease_End_Date],
+            'Ref_Leases'[Lease_Move_Out_Date],
+            'Ref_Leases'[Asset Name],
+            'Ref_Leases'[Asset Code],
+            'Ref_Leases'[Asset Address],
+            'Ref_Leases'[Unit Floor_Code],
+            'Ref_Leases'[Unit Rental_Type],
+            'Ref_Leases'[Unit_Code],
+            __DateFilter,
+            __FilteredLeases,
+
+            // Lease Metadata - Direct measure calls
+            "Lease_Term", 'Ref_Calculations'[Lease Term],
+            "Lease_Start_Date", 'Ref_Calculations'[Lease Start Date],
+            "Next_Break_Option_Date", 'Ref_Calculations'[Next Break Option Date],
+
+            // Invoice & Indexation
+            "Invoice_Frequency", 'Ref_Calculations'[Invoice Frequency],
+            "Next_Indexation_date", 'Ref_Calculations'[Next Indexation date],
+            "CPI_Index", 'Ref_Calculations'[CPI Index],
+            "Last_Index_Value", 'Ref_Calculations'[Last Index Value],
+
+            // Area & Parking
+            "Rentable_area_sqm", 'Ref_Calculations'[Rentable area (sqm)],
+            "Nb_Parking_u", 'Ref_Calculations'[Nb Parking (u)],
+
+            // Rent & Charges
+            "Annual_Rent_EUR_year", 'Ref_Calculations'[Annual Rent (€/year)],
+            "Annual_Rent_EUR_sqm_year", 'Ref_Calculations'[Annual Rent (€/sqm/year)],
+            "Annual_Service_Charges_EUR_year", 'Ref_Calculations'[Annual Service Charges (€/year)],
+            "Annual_Service_Charges_EUR_sqm_year", 'Ref_Calculations'[Annual Service Charges (€/sqm/year)],
+
+            // Securities
+            "Deposit_amount_EUR", 'Ref_Calculations'[Deposit amount (€)],
+            "Bank_guarantee_EUR", 'Ref_Calculations'[Bank guarantee (€)],
+            "Bank_guarantee_Expiration_date", 'Ref_Calculations'[Bank guarantee Expiration date],
+            "Issuing_Bank", 'Ref_Calculations'[Issuing Bank]
+        )
+
+EVALUATE
+    __Result
+
+ORDER BY
+    'Ref_Leases'[Asset Code],
+    'Ref_Leases'[Lease Code]

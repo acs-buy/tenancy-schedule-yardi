@@ -1,0 +1,115 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "2ea9be2248e50144216b",
+  "position": {
+    "x": 10,
+    "y": 406.25,
+    "z": 9000,
+    "height": 297.5,
+    "width": 710,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ref_Leases"
+                    }
+                  },
+                  "Property": "ItemId"
+                }
+              },
+              "queryRef": "Ref_Leases.ItemId",
+              "nativeQueryRef": "ItemId"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ref_Calculations"
+                    }
+                  },
+                  "Property": "Index"
+                }
+              },
+              "queryRef": "Ref_Calculations.Index",
+              "nativeQueryRef": "Index"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ref_Calculations"
+                    }
+                  },
+                  "Property": "Measure_name"
+                }
+              },
+              "queryRef": "Ref_Calculations.Measure_name",
+              "nativeQueryRef": "Measure_name"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ref_Calculations"
+                    }
+                  },
+                  "Property": "_Schedule_measures"
+                }
+              },
+              "queryRef": "Ref_Calculations._Schedule_measures",
+              "nativeQueryRef": "_Schedule_measures"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Ref_Calculations"
+                  }
+                },
+                "Property": "Index"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "229.62205285371195D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Ref_Leases.ItemId"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

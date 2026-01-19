@@ -1,0 +1,83 @@
+/// Date dimension table for time-based analysis. Has NO direct relationships - all date filtering uses TREATAS or FILTER patterns in DAX measures.
+table Fact_Calendar
+	lineageTag: 2a4fa131-401d-4db4-8225-5a62cf93efd7
+	dataCategory: Time
+
+	/// Calendar date used for time-based filtering. No direct relationships - uses TREATAS in DAX measures.
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: c3189f45-69e4-4166-bd2f-f3b367cd3392
+		summarizeBy: none
+		sourceColumn: Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Year extracted from the date. Used for year-level filtering and aggregation.
+	column Year
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 576852d7-d974-4a49-b71f-44e555f391c2
+		summarizeBy: sum
+		sourceColumn: Year
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// User-friendly date format for slicer display. Allows users to select analysis date in reports.
+	column 'Date Selector' = ```
+			SWITCH(true()
+			,Fact_Calendar[Date] = TODAY(), "Today"
+			,FORMAT(Fact_Calendar[Date],"dd/MM/yyyy")
+			)
+			
+			```
+		lineageTag: 787af3c2-ce1d-46cc-bd9b-9365ad477469
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Calendar = m
+		mode: import
+		queryGroup: 'Load\Fact tables'
+		source =
+				let
+				    // Step 1: Get today's date
+				    Today = Date.From(DateTime.LocalNow()),
+				
+				    // Step 2: Define Start and End Dates (first and last day of the respective years)
+				    StartDate = #date(Date.Year(Today) - 10, 1, 1), // First day of the year (5 years ago)
+				    EndDate = #date(Date.Year(Today) + 5, 12, 31), // Last day of the year (20 years ahead)
+				
+				    // Step 3: Calculate the number of days in the range
+				    NumberOfDays = Duration.Days(EndDate - StartDate) + 1,
+				
+				    // Step 4: Generate a list of dates from StartDate to EndDate
+				    DateList = List.Dates(StartDate, NumberOfDays, #duration(1, 0, 0, 0)),
+				
+				    // Step 5: Convert the list into a table with a single "Date" column
+				    CalendarTable = Table.FromList(DateList, Splitter.SplitByNothing(), {"Date"}),
+				
+				    // Step 6: Add additional date-related columns
+				    AddedColumns = Table.AddColumn(CalendarTable, "Year", each Date.Year([Date]), Int64.Type),
+				    // Step 7: Sort the table by Date
+				    SortedTable = Table.Sort(AddedColumns,{{"Date", Order.Descending}}),
+				    #"Changed Type" = Table.TransformColumnTypes(SortedTable,{{"Date", type date}})
+				in
+				    #"Changed Type"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

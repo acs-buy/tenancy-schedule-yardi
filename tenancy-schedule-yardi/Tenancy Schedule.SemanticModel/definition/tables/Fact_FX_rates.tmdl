@@ -1,0 +1,107 @@
+/// Fact table containing currency exchange rates. Provides EUR conversion rates for GBP, CHF by date, provider, and rate type for multi-currency calculations.
+table Fact_FX_rates
+	isHidden
+	lineageTag: e35ac0c9-f85a-42dc-a601-d4d484f22ddc
+
+	/// Name of the FX rate provider (e.g., ECB, Bloomberg). Identifies the source of the exchange rate data.
+	column Provider_Name
+		dataType: string
+		isHidden
+		lineageTag: 320937bf-54b6-4d27-bd0d-917682000afe
+		summarizeBy: none
+		sourceColumn: Provider_Name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Type of exchange rate (e.g., Spot, Fixing). Determines which rate to use for currency conversion.
+	column Rate_Type
+		dataType: string
+		isHidden
+		lineageTag: 85414f82-c128-401b-8f26-ffc5edc2f566
+		summarizeBy: none
+		sourceColumn: Rate_Type
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source currency code (ISO 4217). The currency being converted from (e.g., GBP, CHF).
+	column From_Currency
+		dataType: string
+		isHidden
+		lineageTag: 23e74fcf-6088-4d8a-8bfa-d8c1cf6b3cd8
+		summarizeBy: none
+		sourceColumn: From_Currency
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Target currency code (ISO 4217). Always EUR as the base currency for this model.
+	column To_Currency
+		dataType: string
+		isHidden
+		lineageTag: 426c650a-2408-4d53-885d-f2cc973e1199
+		summarizeBy: none
+		sourceColumn: To_Currency
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Date when this exchange rate was effective. Used to match rates to transaction dates.
+	column FX_Date
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 7149cb30-4e1c-4b63-b36b-a018b8276266
+		summarizeBy: none
+		sourceColumn: FX_Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Exchange rate value (From_Currency to To_Currency). Multiply by this rate to convert to EUR.
+	column FX_Rate
+		dataType: double
+		isHidden
+		lineageTag: ff6f4b1b-49b5-47a9-bcc6-26a7fe6dc789
+		summarizeBy: sum
+		sourceColumn: FX_Rate
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Fact_FX_rates = m
+		mode: import
+		queryGroup: 'Load\Fact tables'
+		source =
+				let
+				    // Step 1: Load the source table
+				    Source = trf_FX_rates,
+				
+				    // Step 2: Generate dynamic list of {column name, null} for all columns
+				    ErrorReplacementList = List.Transform(
+				        Table.ColumnNames(Source),
+				        each {_, null}
+				    ),
+				
+				    // Step 3: Apply error replacement across all columns
+				    ReplacedErrors = Table.ReplaceErrorValues(Source, ErrorReplacementList)
+				in
+				    ReplacedErrors
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,293 @@
+// DATA QUALITY CHECK - Tenancy Schedule
+// Execute this query after each refresh to monitor data quality
+// Author: Data Engineering Team
+// Last updated: 2026-01-15
+
+DEFINE
+    // === CONFIGURATION ===
+    VAR _Today = TODAY()
+    VAR _RefreshDate = MAX(TimeStamp[Yardi_export_date])
+
+    // === KNOWN VALUE LISTS ===
+    // Update these lists when portfolio changes
+    VAR _Known_Countries = {"Austria", "Czech Republic", "France", "Germany", "Hungary", "Italy", "Poland"}
+    VAR _Known_Currencies = {"eur", "huf", "czk", "pln"}
+    VAR _Known_Lease_Types = {"Hotel", "Retail c", "Office c", "Parking", "Storage", "Gastro", "Medical Practice", "Fitness", "Residential c", "Other"}
+
+    // === TABLE ROW COUNTS ===
+    VAR _Count_Ref_Leases = COUNTROWS(Ref_Leases)
+    VAR _Count_Ref_Assets = COUNTROWS(Ref_Assets)
+    VAR _Count_Ref_Units = COUNTROWS(Ref_Units)
+    VAR _Count_Ref_Legal_Entities = COUNTROWS(Ref_Legal_Entities)
+    VAR _Count_Ref_Valuators = COUNTROWS(Ref_Valuators)
+    VAR _Count_Fact_Lease_Schedule = COUNTROWS(Fact_Lease_Schedule)
+    VAR _Count_Fact_Unit_Areas = COUNTROWS(Fact_Unit_Areas)
+    VAR _Count_Fact_Unit_BuiltAreas = COUNTROWS(Fact_Unit_BuiltAreas)
+    VAR _Count_Fact_Lease_Options = COUNTROWS(Fact_Lease_Options)
+    VAR _Count_Fact_Free_Rents = COUNTROWS(Fact_Free_Rents)
+    VAR _Count_Fact_BankGuarantees = COUNTROWS(Fact_BankGuarantees)
+    VAR _Count_Fact_Security_Deposit = COUNTROWS(Fact_Security_Deposit)
+    VAR _Count_Fact_Deposit_Charges = COUNTROWS(Fact_Deposit_Charges)
+    VAR _Count_Fact_Parking_rented = COUNTROWS(Fact_Parking_rented)
+    VAR _Count_Fact_FX_rates = COUNTROWS(Fact_FX_rates)
+    VAR _Count_Fact_UnitsXrefLeases = COUNTROWS(Fact_UnitsXrefLeases)
+
+    // === NULL VALUE CHECKS ===
+    VAR _Null_Lease_ItemId = COUNTROWS(FILTER(Ref_Leases, ISBLANK(Ref_Leases[ItemId])))
+    VAR _Null_Lease_Code = COUNTROWS(FILTER(Ref_Leases, ISBLANK(Ref_Leases[Lease Code])))
+    VAR _Null_Asset_Code = COUNTROWS(FILTER(Ref_Assets, ISBLANK(Ref_Assets[Asset Code])))
+    VAR _Null_Unit_Code = COUNTROWS(FILTER(Ref_Units, ISBLANK(Ref_Units[Unit Code])))
+    VAR _Null_Schedule_ItemId = COUNTROWS(FILTER(Fact_Lease_Schedule, ISBLANK(Fact_Lease_Schedule[ItemId])))
+    VAR _Null_FX_Rate = COUNTROWS(FILTER(Fact_Lease_Schedule, ISBLANK(Fact_Lease_Schedule[FX_Rate]) && Fact_Lease_Schedule[Lease Code] <> "VACANCY"))
+
+    // === DATE CONSISTENCY CHECKS ===
+    VAR _Invalid_Lease_Dates = COUNTROWS(
+        FILTER(Ref_Leases,
+            NOT ISBLANK(Ref_Leases[Lease_End_Date])
+            && Ref_Leases[Lease_Start_Date] > Ref_Leases[Lease_End_Date]&& Ref_Leases[Lease Code] <> "VACANCY"
+        )
+    )
+    VAR _Invalid_Schedule_Dates = COUNTROWS(
+        FILTER(Fact_Lease_Schedule,
+            Fact_Lease_Schedule[Rent_Increase_Start_Date] > Fact_Lease_Schedule[Rent_Increase_End_Date] && Fact_Lease_Schedule[Lease Code] <> "VACANCY"
+        )
+    )
+
+    // === DUPLICATE CHECKS ===
+    VAR _Duplicate_ItemIds =
+        VAR _AllItemIds = SUMMARIZE(Ref_Leases, Ref_Leases[ItemId])
+        VAR _UniqueCount = COUNTROWS(_AllItemIds)
+        RETURN _Count_Ref_Leases - _UniqueCount
+
+    // === ORPHAN RECORDS ===
+    VAR _Orphan_Schedule_Records = COUNTROWS(
+        FILTER(Fact_Lease_Schedule,
+            NOT Fact_Lease_Schedule[ItemId] IN VALUES(Ref_Leases[ItemId])
+        )
+    )
+    VAR _Orphan_Area_Records = COUNTROWS(
+        FILTER(Fact_Unit_Areas,
+            NOT Fact_Unit_Areas[Prop_Unit_Code] IN VALUES(Ref_Units[Prop_Unit_Code])
+        )
+    )
+
+    // === CURRENCY CHECKS ===
+    VAR _Missing_FX_Rates = COUNTROWS(
+        FILTER(Fact_Lease_Schedule,
+            Fact_Lease_Schedule[Currency] <> "eur"
+            && (ISBLANK(Fact_Lease_Schedule[FX_Rate]) || Fact_Lease_Schedule[FX_Rate] = 0)
+            && Fact_Lease_Schedule[Lease Code] <> "VACANCY"
+        )
+    )
+
+    // === ACTIVE LEASES COUNT ===
+    VAR _Active_Leases = COUNTROWS(
+        FILTER(Ref_Leases,
+            (ISBLANK(Ref_Leases[Lease_Move_Out_Date]) || Ref_Leases[Lease_Move_Out_Date] > _Today)
+            && (ISBLANK(Ref_Leases[Lease_End_Date]) || Ref_Leases[Lease_End_Date] >= _Today)
+            && NOT CONTAINSSTRING(Ref_Leases[ItemId], "VACANCY")
+        )
+    )
+
+    // === VACANCY COUNT ===
+    VAR _Vacancy_Records = COUNTROWS(
+        FILTER(Ref_Leases, CONTAINSSTRING(Ref_Leases[ItemId], "VACANCY"))
+    )
+
+    // === COUNTS BY COUNTRY (7 known + Other) ===
+    VAR _Leases_Austria = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Country] = "Austria"))
+    VAR _Leases_Czech_Republic = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Country] = "Czech Republic"))
+    VAR _Leases_France = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Country] = "France"))
+    VAR _Leases_Germany = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Country] = "Germany"))
+    VAR _Leases_Hungary = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Country] = "Hungary"))
+    VAR _Leases_Italy = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Country] = "Italy"))
+    VAR _Leases_Poland = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Country] = "Poland"))
+    VAR _Leases_Other_Countries = COUNTROWS(
+        FILTER(Ref_Leases,
+            NOT Ref_Leases[Country] IN _Known_Countries
+            && NOT ISBLANK(Ref_Leases[Country])
+        )
+    )
+    VAR _Leases_Blank_Country = COUNTROWS(FILTER(Ref_Leases, ISBLANK(Ref_Leases[Country] && Ref_Leases[Lease Code] <> "VACANCY")))
+
+    // === COUNTS BY CURRENCY (4 known + Other) ===
+    VAR _Schedule_EUR = COUNTROWS(FILTER(Fact_Lease_Schedule, Fact_Lease_Schedule[Currency] = "eur"))
+    VAR _Schedule_HUF = COUNTROWS(FILTER(Fact_Lease_Schedule, Fact_Lease_Schedule[Currency] = "huf"))
+    VAR _Schedule_CZK = COUNTROWS(FILTER(Fact_Lease_Schedule, Fact_Lease_Schedule[Currency] = "czk"))
+    VAR _Schedule_PLN = COUNTROWS(FILTER(Fact_Lease_Schedule, Fact_Lease_Schedule[Currency] = "pln"))
+    VAR _Schedule_Other_Currencies = COUNTROWS(
+        FILTER(Fact_Lease_Schedule,
+            NOT Fact_Lease_Schedule[Currency] IN _Known_Currencies
+            && NOT ISBLANK(Fact_Lease_Schedule[Currency])
+        )
+    )
+    VAR _Schedule_Blank_Currency = COUNTROWS(FILTER(Fact_Lease_Schedule, ISBLANK(Fact_Lease_Schedule[Currency])&& Fact_Lease_Schedule[Lease Code] <> "VACANCY"))
+
+    // === COUNTS BY LEASE TYPE (10 known + Unknown) ===
+    VAR _Leases_Hotel = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Hotel"))
+    VAR _Leases_Retail = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Retail c"))
+    VAR _Leases_Office = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Office c"))
+    VAR _Leases_Parking = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Parking"))
+    VAR _Leases_Storage = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Storage"))
+    VAR _Leases_Gastro = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Gastro"))
+    VAR _Leases_Medical = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Medical Practice"))
+    VAR _Leases_Fitness = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Fitness"))
+    VAR _Leases_Residential = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Residential c"))
+    VAR _Leases_Other_Type = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Other"))
+    VAR _Leases_Unknown_Types = COUNTROWS(
+        FILTER(Ref_Leases,
+            NOT Ref_Leases[Lease Type] IN _Known_Lease_Types
+            && NOT ISBLANK(Ref_Leases[Lease Type]) 
+        )
+    )
+    VAR _Leases_Blank_Type = COUNTROWS(FILTER(Ref_Leases, ISBLANK(Ref_Leases[Lease Type])&& Ref_Leases[Lease Code] <> "VACANCY"))
+
+    // === FINANCIAL TOTALS ===
+    VAR _Total_Annual_Rent = CALCULATE(
+        SUMX(
+            FILTER(Fact_Lease_Schedule, Fact_Lease_Schedule[Charge Type] = "Rent Charges"),
+            Fact_Lease_Schedule[Annual_Amount_cur] * Fact_Lease_Schedule[FX_Rate]
+        ),
+        ALL()
+    )
+    VAR _Total_Annual_Service_Charges = CALCULATE(
+        SUMX(
+            FILTER(Fact_Lease_Schedule, Fact_Lease_Schedule[Charge Type] = "Service Charges"),
+            Fact_Lease_Schedule[Annual_Amount_cur] * Fact_Lease_Schedule[FX_Rate]
+        ),
+        ALL()
+    )
+    VAR _Total_Bank_Guarantees = CALCULATE(SUM(Fact_BankGuarantees[Bank guarantee]), ALL())
+    VAR _Total_Security_Deposits = CALCULATE(SUM(Fact_Security_Deposit[Dep_Amount]), ALL())
+
+    // === AREA TOTALS ===
+    VAR _Total_Rentable_Area = CALCULATE(SUM(Fact_Unit_Areas[Contracted Area]), ALL())
+    VAR _Total_Built_Area = CALCULATE(SUM(Fact_Unit_BuiltAreas[Build Covered Area]), ALL())
+    VAR _Total_Parking = CALCULATE(SUM(Fact_Unit_Areas[Nb Parking]), ALL())
+
+    // === BUILD RESULTS TABLE ===
+    VAR _Results =
+        UNION(
+            // Header
+            ROW("Category", "REFRESH INFO", "Check", "Last Refresh Date", "Value", FORMAT(_RefreshDate, "YYYY-MM-DD"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "REFRESH INFO", "Check", "Check Date", "Value", FORMAT(_Today, "YYYY-MM-DD"), "Status", "INFO", "Threshold", "-"),
+
+            // Row Counts - Dimension Tables
+            ROW("Category", "ROW COUNTS - DIM", "Check", "Ref_Leases", "Value", FORMAT(_Count_Ref_Leases, "#,##0"), "Status", IF(_Count_Ref_Leases > 0, "OK", "ERROR"), "Threshold", "> 0"),
+            ROW("Category", "ROW COUNTS - DIM", "Check", "Ref_Assets", "Value", FORMAT(_Count_Ref_Assets, "#,##0"), "Status", IF(_Count_Ref_Assets > 0, "OK", "ERROR"), "Threshold", "> 0"),
+            ROW("Category", "ROW COUNTS - DIM", "Check", "Ref_Units", "Value", FORMAT(_Count_Ref_Units, "#,##0"), "Status", IF(_Count_Ref_Units > 0, "OK", "ERROR"), "Threshold", "> 0"),
+            ROW("Category", "ROW COUNTS - DIM", "Check", "Ref_Legal_Entities", "Value", FORMAT(_Count_Ref_Legal_Entities, "#,##0"), "Status", IF(_Count_Ref_Legal_Entities > 0, "OK", "ERROR"), "Threshold", "> 0"),
+            ROW("Category", "ROW COUNTS - DIM", "Check", "Ref_Valuators", "Value", FORMAT(_Count_Ref_Valuators, "#,##0"), "Status", IF(_Count_Ref_Valuators > 0, "OK", "WARNING"), "Threshold", "> 0"),
+
+            // Row Counts - Fact Tables
+            ROW("Category", "ROW COUNTS - FACT", "Check", "Fact_Lease_Schedule", "Value", FORMAT(_Count_Fact_Lease_Schedule, "#,##0"), "Status", IF(_Count_Fact_Lease_Schedule > 0, "OK", "ERROR"), "Threshold", "> 0"),
+            ROW("Category", "ROW COUNTS - FACT", "Check", "Fact_Unit_Areas", "Value", FORMAT(_Count_Fact_Unit_Areas, "#,##0"), "Status", IF(_Count_Fact_Unit_Areas > 0, "OK", "ERROR"), "Threshold", "> 0"),
+            ROW("Category", "ROW COUNTS - FACT", "Check", "Fact_Unit_BuiltAreas", "Value", FORMAT(_Count_Fact_Unit_BuiltAreas, "#,##0"), "Status", IF(_Count_Fact_Unit_BuiltAreas > 0, "OK", "WARNING"), "Threshold", "> 0"),
+            ROW("Category", "ROW COUNTS - FACT", "Check", "Fact_Lease_Options", "Value", FORMAT(_Count_Fact_Lease_Options, "#,##0"), "Status", IF(_Count_Fact_Lease_Options > 0, "OK", "WARNING"), "Threshold", "> 0"),
+            ROW("Category", "ROW COUNTS - FACT", "Check", "Fact_Free_Rents", "Value", FORMAT(_Count_Fact_Free_Rents, "#,##0"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "ROW COUNTS - FACT", "Check", "Fact_BankGuarantees", "Value", FORMAT(_Count_Fact_BankGuarantees, "#,##0"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "ROW COUNTS - FACT", "Check", "Fact_Security_Deposit", "Value", FORMAT(_Count_Fact_Security_Deposit, "#,##0"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "ROW COUNTS - FACT", "Check", "Fact_Deposit_Charges", "Value", FORMAT(_Count_Fact_Deposit_Charges, "#,##0"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "ROW COUNTS - FACT", "Check", "Fact_Parking_rented", "Value", FORMAT(_Count_Fact_Parking_rented, "#,##0"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "ROW COUNTS - FACT", "Check", "Fact_FX_rates", "Value", FORMAT(_Count_Fact_FX_rates, "#,##0"), "Status", IF(_Count_Fact_FX_rates > 0, "OK", "ERROR"), "Threshold", "> 0"),
+            ROW("Category", "ROW COUNTS - FACT", "Check", "Fact_UnitsXrefLeases", "Value", FORMAT(_Count_Fact_UnitsXrefLeases, "#,##0"), "Status", IF(_Count_Fact_UnitsXrefLeases > 0, "OK", "ERROR"), "Threshold", "> 0"),
+
+            // Active/Vacancy Records
+            ROW("Category", "ACTIVE RECORDS", "Check", "Active Leases", "Value", FORMAT(_Active_Leases, "#,##0"), "Status", IF(_Active_Leases > 0, "OK", "WARNING"), "Threshold", "> 0"),
+            ROW("Category", "ACTIVE RECORDS", "Check", "Vacancy Records", "Value", FORMAT(_Vacancy_Records, "#,##0"), "Status", "INFO", "Threshold", "-"),
+
+            // Null Checks
+            ROW("Category", "NULL VALUES", "Check", "Null ItemId (Ref_Leases)", "Value", FORMAT(_Null_Lease_ItemId, "#,##0"), "Status", IF(_Null_Lease_ItemId = 0, "OK", "ERROR"), "Threshold", "= 0"),
+            ROW("Category", "NULL VALUES", "Check", "Null Lease Code", "Value", FORMAT(_Null_Lease_Code, "#,##0"), "Status", IF(_Null_Lease_Code = 0, "OK", "ERROR"), "Threshold", "= 0"),
+            ROW("Category", "NULL VALUES", "Check", "Null Asset Code", "Value", FORMAT(_Null_Asset_Code, "#,##0"), "Status", IF(_Null_Asset_Code = 0, "OK", "ERROR"), "Threshold", "= 0"),
+            ROW("Category", "NULL VALUES", "Check", "Null Unit Code", "Value", FORMAT(_Null_Unit_Code, "#,##0"), "Status", IF(_Null_Unit_Code = 0, "OK", "ERROR"), "Threshold", "= 0"),
+            ROW("Category", "NULL VALUES", "Check", "Null Schedule ItemId", "Value", FORMAT(_Null_Schedule_ItemId, "#,##0"), "Status", IF(_Null_Schedule_ItemId = 0, "OK", "ERROR"), "Threshold", "= 0"),
+            ROW("Category", "NULL VALUES", "Check", "Null FX_Rate", "Value", FORMAT(_Null_FX_Rate, "#,##0"), "Status", IF(_Null_FX_Rate = 0, "OK", "WARNING"), "Threshold", "= 0"),
+
+            // Date Consistency
+            ROW("Category", "DATE CHECKS", "Check", "Invalid Lease Dates (Start > End)", "Value", FORMAT(_Invalid_Lease_Dates, "#,##0"), "Status", IF(_Invalid_Lease_Dates = 0, "OK", "ERROR"), "Threshold", "= 0"),
+            ROW("Category", "DATE CHECKS", "Check", "Invalid Schedule Dates", "Value", FORMAT(_Invalid_Schedule_Dates, "#,##0"), "Status", IF(_Invalid_Schedule_Dates = 0, "OK", "ERROR"), "Threshold", "= 0"),
+
+            // Duplicates
+            ROW("Category", "DUPLICATES", "Check", "Duplicate ItemIds", "Value", FORMAT(_Duplicate_ItemIds, "#,##0"), "Status", IF(_Duplicate_ItemIds = 0, "OK", "WARNING"), "Threshold", "= 0"),
+
+            // Orphan Records
+            ROW("Category", "ORPHAN RECORDS", "Check", "Orphan Schedule Records", "Value", FORMAT(_Orphan_Schedule_Records, "#,##0"), "Status", IF(_Orphan_Schedule_Records = 0, "OK", "WARNING"), "Threshold", "= 0"),
+            ROW("Category", "ORPHAN RECORDS", "Check", "Orphan Area Records", "Value", FORMAT(_Orphan_Area_Records, "#,##0"), "Status", IF(_Orphan_Area_Records = 0, "OK", "WARNING"), "Threshold", "= 0"),
+
+            // Currency Checks
+            ROW("Category", "CURRENCY", "Check", "Missing FX Rates (non-EUR)", "Value", FORMAT(_Missing_FX_Rates, "#,##0"), "Status", IF(_Missing_FX_Rates = 0, "OK", "ERROR"), "Threshold", "= 0"),
+
+            // By Country (7 known + Other + Blank)
+            ROW("Category", "BY COUNTRY", "Check", "Leases - Austria", "Value", FORMAT(_Leases_Austria, "#,##0"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "BY COUNTRY", "Check", "Leases - Czech Republic", "Value", FORMAT(_Leases_Czech_Republic, "#,##0"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "BY COUNTRY", "Check", "Leases - France", "Value", FORMAT(_Leases_France, "#,##0"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "BY COUNTRY", "Check", "Leases - Germany", "Value", FORMAT(_Leases_Germany, "#,##0"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "BY COUNTRY", "Check", "Leases - Hungary", "Value", FORMAT(_Leases_Hungary, "#,##0"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "BY COUNTRY", "Check", "Leases - Italy", "Value", FORMAT(_Leases_Italy, "#,##0"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "BY COUNTRY", "Check", "Leases - Poland", "Value", FORMAT(_Leases_Poland, "#,##0"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "BY COUNTRY", "Check", "Leases - OTHER COUNTRIES", "Value", FORMAT(_Leases_Other_Countries, "#,##0"), "Status", IF(_Leases_Other_Countries = 0, "OK", "WARNING"), "Threshold", "= 0 (new country detected)"),
+            ROW("Category", "BY COUNTRY", "Check", "Leases - BLANK Country", "Value", FORMAT(_Leases_Blank_Country, "#,##0"), "Status", IF(_Leases_Blank_Country = 0, "OK", "WARNING"), "Threshold", "= 0"),
+
+            // By Currency (4 known + Other + Blank)
+            ROW("Category", "BY CURRENCY", "Check", "Schedule - EUR", "Value", FORMAT(_Schedule_EUR, "#,##0"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "BY CURRENCY", "Check", "Schedule - HUF", "Value", FORMAT(_Schedule_HUF, "#,##0"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "BY CURRENCY", "Check", "Schedule - CZK", "Value", FORMAT(_Schedule_CZK, "#,##0"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "BY CURRENCY", "Check", "Schedule - PLN", "Value", FORMAT(_Schedule_PLN, "#,##0"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "BY CURRENCY", "Check", "Schedule - OTHER CURRENCIES", "Value", FORMAT(_Schedule_Other_Currencies, "#,##0"), "Status", IF(_Schedule_Other_Currencies = 0, "OK", "WARNING"), "Threshold", "= 0 (new currency detected)"),
+            ROW("Category", "BY CURRENCY", "Check", "Schedule - BLANK Currency", "Value", FORMAT(_Schedule_Blank_Currency, "#,##0"), "Status", IF(_Schedule_Blank_Currency = 0, "OK", "WARNING"), "Threshold", "= 0"),
+
+            // By Lease Type (10 known + Unknown + Blank)
+            ROW("Category", "BY LEASE TYPE", "Check", "Leases - Hotel", "Value", FORMAT(_Leases_Hotel, "#,##0"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "BY LEASE TYPE", "Check", "Leases - Retail c", "Value", FORMAT(_Leases_Retail, "#,##0"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "BY LEASE TYPE", "Check", "Leases - Office c", "Value", FORMAT(_Leases_Office, "#,##0"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "BY LEASE TYPE", "Check", "Leases - Parking", "Value", FORMAT(_Leases_Parking, "#,##0"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "BY LEASE TYPE", "Check", "Leases - Storage", "Value", FORMAT(_Leases_Storage, "#,##0"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "BY LEASE TYPE", "Check", "Leases - Gastro", "Value", FORMAT(_Leases_Gastro, "#,##0"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "BY LEASE TYPE", "Check", "Leases - Medical Practice", "Value", FORMAT(_Leases_Medical, "#,##0"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "BY LEASE TYPE", "Check", "Leases - Fitness", "Value", FORMAT(_Leases_Fitness, "#,##0"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "BY LEASE TYPE", "Check", "Leases - Residential c", "Value", FORMAT(_Leases_Residential, "#,##0"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "BY LEASE TYPE", "Check", "Leases - Other", "Value", FORMAT(_Leases_Other_Type, "#,##0"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "BY LEASE TYPE", "Check", "Leases - UNKNOWN TYPES", "Value", FORMAT(_Leases_Unknown_Types, "#,##0"), "Status", IF(_Leases_Unknown_Types = 0, "OK", "WARNING"), "Threshold", "= 0 (new type detected)"),
+            ROW("Category", "BY LEASE TYPE", "Check", "Leases - BLANK Type", "Value", FORMAT(_Leases_Blank_Type, "#,##0"), "Status", IF(_Leases_Blank_Type = 0, "OK", "WARNING"), "Threshold", "= 0"),
+
+            // Financial Totals
+            ROW("Category", "FINANCIAL TOTALS", "Check", "Total Annual Rent (EUR)", "Value", FORMAT(_Total_Annual_Rent, "#,##0.00"), "Status", IF(_Total_Annual_Rent > 0, "OK", "WARNING"), "Threshold", "> 0"),
+            ROW("Category", "FINANCIAL TOTALS", "Check", "Total Service Charges (EUR)", "Value", FORMAT(_Total_Annual_Service_Charges, "#,##0.00"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "FINANCIAL TOTALS", "Check", "Total Bank Guarantees (EUR)", "Value", FORMAT(_Total_Bank_Guarantees, "#,##0.00"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "FINANCIAL TOTALS", "Check", "Total Security Deposits", "Value", FORMAT(_Total_Security_Deposits, "#,##0.00"), "Status", "INFO", "Threshold", "-"),
+
+            // Area Totals
+            ROW("Category", "AREA TOTALS", "Check", "Total Rentable Area (sqm)", "Value", FORMAT(_Total_Rentable_Area, "#,##0.00"), "Status", IF(_Total_Rentable_Area > 0, "OK", "WARNING"), "Threshold", "> 0"),
+            ROW("Category", "AREA TOTALS", "Check", "Total Built Area (sqm)", "Value", FORMAT(_Total_Built_Area, "#,##0.00"), "Status", "INFO", "Threshold", "-"),
+            ROW("Category", "AREA TOTALS", "Check", "Total Parking Units", "Value", FORMAT(_Total_Parking, "#,##0"), "Status", "INFO", "Threshold", "-")
+        )
+
+EVALUATE
+    _Results
+
+ORDER BY
+    SWITCH([Status], "ERROR", 1, "WARNING", 2, "OK", 3, "INFO", 4, 5),
+    [Category],
+    [Check]
+
+// ============================================================
+// INSTRUCTIONS:
+// 1. Execute this query in DAX Studio after each model refresh
+// 2. Review results:
+//    - ERROR: Critical issue requiring immediate attention
+//    - WARNING: Potential issue to investigate
+//    - OK: Check passed
+//    - INFO: Informational metric
+// 3. Pay special attention to "OTHER" and "UNKNOWN" categories:
+//    - OTHER COUNTRIES: New country added to portfolio
+//    - OTHER CURRENCIES: New currency added
+//    - UNKNOWN TYPES: New lease type added
+// 4. Update known value lists at top of file when adding new values
+//
+// KNOWN VALUES (update when portfolio changes):
+// - Countries: Austria, Czech Republic, France, Germany, Hungary, Italy, Poland
+// - Currencies: EUR, HUF, CZK, PLN
+// - Lease Types: Hotel, Retail c, Office c, Parking, Storage, Gastro,
+//                Medical Practice, Fitness, Residential c, Other
+// ============================================================

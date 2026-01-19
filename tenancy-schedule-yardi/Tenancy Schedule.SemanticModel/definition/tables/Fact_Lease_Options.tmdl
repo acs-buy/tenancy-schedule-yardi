@@ -1,0 +1,170 @@
+/// Fact table containing lease break and renewal options. Tracks option dates, types (Break/Renewal), initiators (Tenant/Landlord), and durations for WALB calculations.
+table Fact_Lease_Options
+	isHidden
+	lineageTag: b484d3d6-ab9a-4617-b7b9-ea83a360a584
+
+	/// Lease sequence code. Foreign key to Ref_Leases table.
+	column Prop_Lease_Seq_code
+		dataType: string
+		isHidden
+		lineageTag: d97f3646-edbf-42b6-bf21-8769b654c21e
+		summarizeBy: none
+		sourceColumn: Prop_Lease_Seq_code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Flag indicating if option applies on or after lease expiration date.
+	column 'On or After Expiration Date'
+		dataType: string
+		isHidden
+		lineageTag: 356e8ab4-2de8-40fe-b0fe-8e88894dc0a3
+		summarizeBy: none
+		sourceColumn: On or After Expiration Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Date when the option expires or must be exercised.
+	column 'Option Expiration Date'
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 41c17b5a-a73d-4bb3-b1be-76297ee6ab8a
+		summarizeBy: none
+		sourceColumn: Option Expiration Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Date by which notice must be given to exercise the option.
+	column 'Option Notice Date'
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: a6a8960f-e90d-42ca-891d-7bb05f5834e5
+		summarizeBy: none
+		sourceColumn: Option Notice Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Current status of the option (Active, Exercised, Expired).
+	column 'Option Status'
+		dataType: string
+		isHidden
+		lineageTag: 62284f9b-444b-42ff-8ea3-b3e7dcde2d96
+		summarizeBy: none
+		sourceColumn: Option Status
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Type of option (Break, Renewal, Tacit Renewal, Purchase).
+	column 'Option Type'
+		dataType: string
+		isHidden
+		lineageTag: 48b21fde-179b-4d34-ab5c-b8af1e222532
+		summarizeBy: none
+		sourceColumn: Option Type
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Type of renewal for renewal options.
+	column 'Option Renewal Type'
+		dataType: string
+		isHidden
+		lineageTag: bfe0e7ee-dd66-431b-93fc-da31136127c9
+		summarizeBy: none
+		sourceColumn: Option Renewal Type
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Party who can initiate the option (Tenant, Landlord, Both).
+	column 'Option Initiator'
+		dataType: string
+		isHidden
+		lineageTag: f26ba57d-1464-48c0-a04f-58417515ad2f
+		summarizeBy: none
+		sourceColumn: Option Initiator
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Penalty amount if option is exercised (break penalty).
+	column 'Option Penalty'
+		dataType: double
+		isHidden
+		lineageTag: 4ce0ff4b-37fd-44b2-92f8-3d7cf72e633e
+		summarizeBy: sum
+		sourceColumn: Option Penalty
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Free-text description of option terms and conditions.
+	column 'Option Description'
+		dataType: string
+		isHidden
+		lineageTag: 8642fff3-0585-4ca2-8e0b-98b479076fdc
+		summarizeBy: none
+		sourceColumn: Option Description
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Additional notes and comments about the option.
+	column 'Option Notes'
+		dataType: string
+		isHidden
+		lineageTag: f382cb05-84d7-4743-9c7e-0c8e25b4b04d
+		summarizeBy: none
+		sourceColumn: Option Notes
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Lease_Options = m
+		mode: import
+		queryGroup: 'Load\Fact tables'
+		source =
+				let
+				    // Step 1: Load the source table
+				    Source = trf_Options,
+				
+				    // Step 2: Generate dynamic list of {column name, null} for all columns
+				    ErrorReplacementList = List.Transform(
+				        Table.ColumnNames(Source),
+				        each {_, null}
+				    ),
+				
+				    // Step 3: Apply error replacement across all columns
+				    ReplacedErrors = Table.ReplaceErrorValues(Source, ErrorReplacementList)
+				in
+				    ReplacedErrors
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

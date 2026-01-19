@@ -1,0 +1,134 @@
+/// Fact table containing contracted/rentable area measurements per unit. Used for rent per sqm calculations and occupancy analysis.
+table Fact_Unit_Areas
+	isHidden
+	lineageTag: dacce7a5-f4d8-40e3-9ea8-1e4faff40627
+
+	/// Unit identifier. Foreign key to Ref_Units table.
+	column Prop_Unit_Code
+		dataType: string
+		isHidden
+		lineageTag: 89bcc1e2-f1f2-46c9-b21c-8461b957a3e0
+		summarizeBy: none
+		sourceColumn: Prop_Unit_Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Start date of the area validity period.
+	column 'Date Start'
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: eefe406f-586c-4983-8466-ba100f073a00
+		summarizeBy: none
+		sourceColumn: Date Start
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// End date of the area validity period.
+	column 'Date End'
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 6861bf5a-eea6-4966-93bb-08528db3b357
+		summarizeBy: none
+		sourceColumn: Date End
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Rentable contracted area in square meters (sqm).
+	column 'Contracted Area'
+		dataType: double
+		isHidden
+		lineageTag: 984dc1ba-a409-47ad-8290-f9ac0f9c22d2
+		summarizeBy: sum
+		sourceColumn: Contracted Area
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Number of parking spaces associated with the unit.
+	column 'Nb Parking'
+		dataType: double
+		isHidden
+		lineageTag: 2e172603-7f80-46fc-9e18-1964bff9a4d5
+		summarizeBy: sum
+		sourceColumn: Nb Parking
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Fact_Unit_Areas = m
+		mode: import
+		queryGroup: 'Load\Fact tables'
+		source = ```
+				let
+				    // Step 1: Load the source SQFTs table
+				    Source = trf_SQFTs,
+				
+				    // Step 2: Merge with enhanced unit table on Property and Unit original code
+				    MergedUnits = Table.NestedJoin(
+				        Source, 
+				        {"Property_Code", "Unit_Code"}, 
+				        trf_Units_enhanced, 
+				        {"Property_Code", "Unit_Code_original"}, 
+				        "trf_Units_enhanced", 
+				        JoinKind.LeftOuter
+				    ),
+				
+				    // Step 3: Remove old identifiers before expanding new Prop_Unit_Code
+				    RemovedRedundantCols = Table.RemoveColumns(
+				        MergedUnits, 
+				        {"Prop_Unit_Code", "Property_Code", "Unit_Code"}
+				    ),
+				
+				    // Step 4: Expand only the Prop_Unit_Code from the joined unit table
+				    ExpandedUnits = Table.ExpandTableColumn(
+				        RemovedRedundantCols, 
+				        "trf_Units_enhanced", 
+				        {"Prop_Unit_Code"}, 
+				        {"Prop_Unit_Code"}
+				    ),
+				
+				    // Step 5: Group by Prop_Unit_Code and period, aggregate numeric fields
+				    Grouped = Table.Group(
+				        ExpandedUnits, 
+				        {"Date Start", "Date End", "Prop_Unit_Code"}, 
+				        {
+				            {"Contracted Area", each List.Sum([Contracted Area]), type nullable number},
+				            {"Nb Parking", each List.Sum([Nb Parking]), type nullable number}
+				        }
+				    ),
+				
+				    // Step 6: Dynamically replace any errors in the resulting grouped table with nulls
+				    ErrorReplacementList = List.Transform(
+				        Table.ColumnNames(Grouped),
+				        each {_, null}
+				    ),
+				    Cleaned = Table.ReplaceErrorValues(Grouped, ErrorReplacementList)
+				
+				in
+				    Cleaned
+				```
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

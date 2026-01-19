@@ -1,0 +1,86 @@
+/// Fact table containing security deposit amounts per lease. Tracks deposit values for tenant security analysis alongside bank guarantees.
+table Fact_Security_Deposit
+	isHidden
+	lineageTag: 8bec3d8d-4069-489f-954e-ad8fbd16f173
+
+	/// Lease identifier. Links to Ref_Leases table.
+	column 'Lease Code'
+		dataType: string
+		isHidden
+		lineageTag: 12b9d046-9217-4abb-a5ec-c35628357b47
+		summarizeBy: none
+		sourceColumn: Lease Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Security deposit amount in EUR.
+	column Dep_Amount
+		dataType: double
+		isHidden
+		lineageTag: 8e086eeb-8f3c-4a55-ad8d-9d93764a8b22
+		summarizeBy: sum
+		sourceColumn: Dep_Amount
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Start date of deposit validity period.
+	column 'Date Start'
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 812ff70c-b23a-41a8-a411-b064211e0f7e
+		summarizeBy: none
+		sourceColumn: Date Start
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// End date of deposit validity period.
+	column 'Date End'
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: e2040df7-233e-4969-b92e-c35ad8f53254
+		summarizeBy: none
+		sourceColumn: Date End
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Fact_Security_Deposit = m
+		mode: import
+		queryGroup: 'Load\Fact tables'
+		source =
+				let
+				    // Step 1: Load the source table
+				    Source = trf_Security_Deposit,
+				
+				    // Step 2: Generate dynamic list of {column name, null} for all columns
+				    ErrorReplacementList = List.Transform(
+				        Table.ColumnNames(Source),
+				        each {_, null}
+				    ),
+				
+				    // Step 3: Apply error replacement across all columns
+				    ReplacedErrors = Table.ReplaceErrorValues(Source, ErrorReplacementList)
+				in
+				    ReplacedErrors
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

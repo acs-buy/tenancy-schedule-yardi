@@ -1,0 +1,103 @@
+/// Fact table containing built area measurements per unit including covered and uncovered areas. Complements Fact_Unit_Areas for comprehensive area analysis.
+table Fact_Unit_BuiltAreas
+	lineageTag: 990131af-8ab3-4535-b5e0-320c573f099e
+
+	measure Built_Area =
+			
+			VAR _Date= SELECTEDVALUE(Fact_Calendar[Date])
+			VAR _Built_Area =CALCULATE(sum(Fact_Unit_BuiltAreas[Build Covered Area]),
+			
+			        Fact_Unit_BuiltAreas[Date Start] <= _Date && Fact_Unit_BuiltAreas[Date End] >= _Date
+			            && Fact_Unit_BuiltAreas[Prop_Unit_Code] IN TREATAS(VALUES(Ref_Leases[Prop_Unit_Code]), Fact_Unit_BuiltAreas[Prop_Unit_Code])
+			    )
+			    RETURN _Built_Area
+		lineageTag: aa4b52e5-aa99-4093-af63-c9f89df099d5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Property identifier code.
+	column Property_Code
+		dataType: string
+		lineageTag: ab5df4bf-d3bc-45e7-ae4b-24cf186bd419
+		summarizeBy: none
+		sourceColumn: Property_Code
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Unit code within the property.
+	column Unit_Code
+		dataType: string
+		lineageTag: ef2bc183-0124-49b5-b2f3-0f4753de84cc
+		summarizeBy: none
+		sourceColumn: Unit_Code
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Built covered area in square meters (sqm).
+	column 'Build Covered Area'
+		dataType: double
+		lineageTag: 733c33db-d626-46be-bda8-f18f57da6fa2
+		summarizeBy: sum
+		sourceColumn: Build Covered Area
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Number of parking spaces for the unit.
+	column 'Nb Parking'
+		dataType: double
+		lineageTag: e3fddf5e-5e78-4b6a-ad18-a2482b53ca7d
+		summarizeBy: sum
+		sourceColumn: Nb Parking
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Composite unit identifier (Property_Unit). Foreign key to Ref_Units.
+	column Prop_Unit_Code
+		dataType: string
+		lineageTag: 44115e15-dbd7-4ed3-af13-7536626edbab
+		summarizeBy: none
+		sourceColumn: Prop_Unit_Code
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Start date of the built area validity period.
+	column 'Date Start'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 855d2567-ef17-435f-a28f-ac6057102861
+		summarizeBy: none
+		sourceColumn: Date Start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// End date of the built area validity period.
+	column 'Date End'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: d9ae41f8-c347-41f5-9129-ac5072ab039f
+		summarizeBy: none
+		sourceColumn: Date End
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Fact_Unit_BuiltAreas = m
+		mode: import
+		queryGroup: 'Load\Fact tables'
+		source =
+				let
+				    Source = trf_SQFTs_BuildArea
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

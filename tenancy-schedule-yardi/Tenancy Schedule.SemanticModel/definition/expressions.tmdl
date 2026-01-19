@@ -1,0 +1,3890 @@
+expression _Latest_ETL_Export_file =
+		// ============================================================
+		// _Latest_ETL_Export_file
+		// Purpose: Retrieves the latest ETL export timestamp from Dataflow
+		// Source: Fabric Dataflow - _Latest_ETL_Export_file entity
+		// ============================================================
+		let
+		    // Step 1: Load the latest ETL export timestamp from Dataflow
+		    Source = Dataflow_Source{[entity="_Latest_ETL_Export_file"]}[Data]
+		in
+		    Source
+	lineageTag: a019645e-65ab-4f28-a2bb-11419c16382d
+	queryGroup: Parameters_sources\sources
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_CommProperties =
+		// ============================================================
+		// stg_CommProperties
+		// Purpose: Staging table for commercial properties from Yardi
+		// Contains: Property codes, names, addresses, and attributes
+		// Source: Fabric Dataflow - stg_CommProperties entity
+		// ============================================================
+		let
+		    // Step 1: Load commercial properties data from Dataflow
+		    Source = Dataflow_Source{[entity="stg_CommProperties"]}[Data]
+		in
+		    Source
+	lineageTag: c08740e8-cadf-41b9-ab3d-613915aa12ce
+	queryGroup: 'Staging\Yardi files'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_CommSQFTs =
+		// ============================================================
+		// stg_CommSQFTs
+		// Purpose: Staging table for commercial square footages from Yardi
+		// Contains: Property codes, unit codes, area measurements, dates
+		// Source: Fabric Dataflow - stg_CommSQFTs entity
+		// ============================================================
+		let
+		    // Step 1: Load square footage data from Dataflow
+		    Source = Dataflow_Source{[entity="stg_CommSQFTs"]}[Data]
+		in
+		    Source
+	lineageTag: ca6d3ffe-de91-4103-92e6-d4d9334d6828
+	queryGroup: 'Staging\Yardi files'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_CommChargeSchedules =
+		// ============================================================
+		// stg_CommChargeSchedules
+		// Purpose: Staging table for commercial charge schedules from Yardi
+		// Contains: Lease charges, rent amounts, billing periods, indexation
+		// Source: Fabric Dataflow - stg_CommChargeSchedules entity
+		// ============================================================
+		let
+		    // Step 1: Load charge schedule data from Dataflow
+		    Source = Dataflow_Source{[entity="stg_CommChargeSchedules"]}[Data]
+		in
+		    Source
+	lineageTag: 6dbbd66d-b10f-4225-bd80-be94c9c02d6d
+	queryGroup: 'Staging\Yardi files'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_CommCPIIndexDetails =
+		// ============================================================
+		// stg_CommCPIIndexDetails
+		// Purpose: Staging table for CPI index details from Yardi
+		// Contains: Index codes (ILC, ILAT, ICC), index values, dates
+		// Source: Fabric Dataflow - stg_CommCPIIndexDetails entity
+		// ============================================================
+		let
+		    // Step 1: Load CPI index details from Dataflow
+		    Source = Dataflow_Source{[entity="stg_CommCPIIndexDetails"]}[Data]
+		in
+		    Source
+	lineageTag: 4e56fd6d-4f88-46d3-8c89-2bb03f4391bd
+	queryGroup: 'Staging\Yardi files'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_CommUnitXrefs =
+		// ============================================================
+		// stg_CommUnitXrefs
+		// Purpose: Staging table for unit cross-references from Yardi
+		// Contains: Lease-Unit associations, start/end dates
+		// Source: Fabric Dataflow - stg_CommUnitXrefs entity
+		// ============================================================
+		let
+		    // Step 1: Load unit cross-reference data from Dataflow
+		    Source = Dataflow_Source{[entity="stg_CommUnitXrefs"]}[Data]
+		in
+		    Source
+	lineageTag: e4142410-c1dd-4324-9df5-24074bc143d2
+	queryGroup: 'Staging\Yardi files'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_CommonChargeCodes =
+		// ============================================================
+		// stg_CommonChargeCodes
+		// Purpose: Staging table for charge codes from Yardi
+		// Contains: Charge code definitions, descriptions, categories
+		// Source: Fabric Dataflow - stg_CommonChargeCodes entity
+		// ============================================================
+		let
+		    // Step 1: Load charge codes reference data from Dataflow
+		    Source = Dataflow_Source{[entity="stg_CommonChargeCodes"]}[Data]
+		in
+		    Source
+	lineageTag: 95523f62-6182-476d-9764-ce6c65f98d33
+	queryGroup: 'Staging\Yardi files'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_CommUnits =
+		// ============================================================
+		// stg_CommUnits
+		// Purpose: Staging table for commercial units from Yardi
+		// Contains: Unit codes, floor codes, rental types, availability
+		// Source: Fabric Dataflow - stg_CommUnits entity
+		// ============================================================
+		let
+		    // Step 1: Load commercial units data from Dataflow
+		    Source = Dataflow_Source{[entity="stg_CommUnits"]}[Data]
+		in
+		    Source
+	lineageTag: 7e31fcb0-a7df-49fa-8a01-1ef8f154c70b
+	queryGroup: 'Staging\Yardi files'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_CommOptions =
+		// ============================================================
+		// stg_CommOptions
+		// Purpose: Staging table for lease options from Yardi
+		// Contains: Break options, renewal options, purchase options
+		// Source: Fabric Dataflow - stg_CommOptions entity
+		// ============================================================
+		let
+		    // Step 1: Load lease options data from Dataflow
+		    Source = Dataflow_Source{[entity="stg_CommOptions"]}[Data]
+		in
+		    Source
+	lineageTag: b63fcaf3-d505-47ea-a2e5-0fcef8b71c10
+	queryGroup: 'Staging\Yardi files'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_IntCurrencyExchangeRates =
+		// ============================================================
+		// stg_IntCurrencyExchangeRates
+		// Purpose: Staging table for currency exchange rates from Yardi
+		// Contains: FX rates (GBP, CHF, USD to EUR), dates, providers
+		// Source: Fabric Dataflow - stg_IntCurrencyExchangeRates entity
+		// ============================================================
+		let
+		    // Step 1: Load currency exchange rates from Dataflow
+		    Source = Dataflow_Source{[entity="stg_IntCurrencyExchangeRates"]}[Data]
+		in
+		    Source
+	lineageTag: e449c6fd-1acf-4109-b3a4-006f9bb23172
+	queryGroup: 'Staging\Yardi files'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_CommBankGuarantees =
+		// ============================================================
+		// stg_CommBankGuarantees
+		// Purpose: Staging table for bank guarantees from Yardi
+		// Contains: Guarantee amounts, expiration dates, issuing banks
+		// Source: Fabric Dataflow - stg_CommBankGuarantees entity
+		// ============================================================
+		let
+		    // Step 1: Load bank guarantees data from Dataflow
+		    Source = Dataflow_Source{[entity="stg_CommBankGuarantees"]}[Data]
+		in
+		    Source
+	lineageTag: 764c9ba7-7e84-422f-a0cb-9f3ea9262b78
+	queryGroup: 'Staging\Yardi files'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_EuroCommLeaseDeposits =
+		// ============================================================
+		// stg_EuroCommLeaseDeposits
+		// Purpose: Staging table for European lease deposits from Yardi
+		// Contains: Security deposit amounts, dates, lease references
+		// Source: Fabric Dataflow - stg_EuroCommLeaseDeposits entity
+		// ============================================================
+		let
+		    // Step 1: Load European lease deposits from Dataflow
+		    Source = Dataflow_Source{[entity="stg_EuroCommLeaseDeposits"]}[Data]
+		in
+		    Source
+	lineageTag: 06a51a22-3a98-4c2e-912f-d1331e65ab3b
+	queryGroup: 'Staging\Yardi files'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_countries_codes =
+		// ============================================================
+		// stg_countries_codes
+		// Purpose: Staging table for country codes reference
+		// Contains: ISO country codes, country names
+		// Source: Fabric Dataflow - stg_countries_codes entity
+		// ============================================================
+		let
+		    // Step 1: Load country codes reference data from Dataflow
+		    Source = Dataflow_Source{[entity="stg_countries_codes"]}[Data]
+		in
+		    Source
+	lineageTag: 5578ba93-5aa7-4e8d-b3ca-cfc3e988ed91
+	queryGroup: 'Staging\Other files'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Asset_List = ```
+		// ============================================================
+		// trf_Asset_List
+		// Purpose: Extracts distinct list of asset codes from SQFT data
+		// Output: Cleaned list of Asset Codes, optionally filtered for testing
+		// Dependencies: stg_CommSQFTs, p_test_mode_asset_code, p_asset_code_for_test
+		// ============================================================
+		let
+		    // Step 1: Load the source table containing square footage data
+		    Source = stg_CommSQFTs,
+		
+		    // Step 2: Keep only the Property_Code column
+		    SelectedPropertyCodes = Table.SelectColumns(Source, {"Property_Code"}),
+		
+		    // Step 3: Remove duplicate values
+		    DistinctPropertyCodes = Table.Distinct(SelectedPropertyCodes),
+		
+		    // Step 4: Rename column to match business terminology
+		    RenamedColumn = Table.RenameColumns(DistinctPropertyCodes, {{"Property_Code", "Asset Code"}}),
+		
+		    // Step 5: Clean values by trimming extra spaces
+		    CleanedAssetCodes = Table.TransformColumns(RenamedColumn, {{"Asset Code", Text.Trim, type text}}),
+		
+		    // Step 6: Apply conditional filter if test mode is active
+		    FilteredAssets = Table.SelectRows(CleanedAssetCodes, each 
+		        if p_test_mode_asset_code 
+		        then [Asset Code] = p_asset_code_for_test 
+		        else true
+		    )
+		
+		in
+		    // Final output: cleaned and optionally filtered list of Asset Codes
+		    FilteredAssets
+		```
+	lineageTag: 0c749cde-d07b-4607-9f05-0a84ece29b9f
+	queryGroup: 'Transform\0-Assets has aera for lease'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_PropAttributes = ```
+		// ============================================================
+		// trf_PropAttributes
+		// Purpose: Pivots property attributes into columns (Fund, Level, etc.)
+		// Output: One row per property with attribute columns
+		// Dependencies: stg_CommPropAttributes
+		// ============================================================
+		let
+		    // Step 1: Load the raw property attributes table
+		    Source = stg_CommPropAttributes,
+		
+		    // Step 2: Keep only relevant columns
+		    SelectedColumns = Table.SelectColumns(Source, {
+		        "Property_Code", "Attribute_Name", "Attribute_Value"
+		    }),
+		
+		    // Step 3: Clean up text values by trimming whitespace
+		    CleanedText = Table.TransformColumns(
+		        SelectedColumns,
+		        {
+		            {"Property_Code", Text.Trim, type text},
+		            {"Attribute_Name", Text.Trim, type text},
+		            {"Attribute_Value", Text.Trim, type text}
+		        }
+		    ),
+		
+		    // Step 4: Filter only the attributes of interest
+		    FilteredAttributes = Table.SelectRows(
+		        CleanedText,
+		        each [Attribute_Value] <> null 
+		            and List.Contains(
+		                {"Asset Class Category", "Asset Class Sub Category", "Fund", "Level"},
+		                [Attribute_Name]
+		            )
+		    ),
+		
+		    // Step 5: Pivot attribute names into columns
+		    PivotedAttributes = Table.Pivot(
+		        FilteredAttributes,
+		        List.Distinct(FilteredAttributes[Attribute_Name]),
+		        "Attribute_Name",
+		        "Attribute_Value"
+		    ),
+		
+		    // Step 6: Remove duplicate Property_Code entries (if any)
+		    DistinctByProperty = Table.Distinct(PivotedAttributes, {"Property_Code"})
+		
+		in
+		    // Final cleaned and deduplicated table
+		    DistinctByProperty
+		```
+	lineageTag: 829160be-7f8a-4205-94ef-23187ddc69a9
+	queryGroup: 'Transform\1-Split properties into assets and legal entities'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_CommProperties = ```
+		// ============================================================
+		// trf_CommProperties
+		// Purpose: Transforms and cleans commercial property data
+		// Output: Cleaned property info with standardized codes
+		// Dependencies: stg_CommProperties, Param_Property_Mappings
+		// ============================================================
+		let
+		    // Step 1: Load source table with raw property data
+		    Source = stg_CommProperties,
+		
+		    // Step 2: Define the list of columns to keep and clean
+		    ColumnsToClean = {
+		        "Property_Code", "Country", "Owner", 
+		        "Addr1", "Addr2", "Addr3", "Addr4", 
+		        "City", "State", "ZipCode","Acquisition_Date","Disposition_Asset_Date"
+		    },
+		
+		    // Step 3: Keep only the relevant columns
+		    SelectedColumns = Table.SelectColumns(Source, ColumnsToClean),
+		
+		    // Step 4: Dynamically apply Text.Trim to all selected columns
+		    TrimmedColumns = Table.TransformColumns(
+		        SelectedColumns,
+		        List.Transform(ColumnsToClean, each {_, Text.Trim, type text})
+		    ),
+		
+		    // Step 5: Dynamically apply Text.Clean to all previously trimmed columns
+		    CleanedColumns = Table.TransformColumns(
+		        TrimmedColumns,
+		        List.Transform(ColumnsToClean, each {_, Text.Clean, type text})
+		    ),
+		    // Step 6: Load mappings from parameter table (centralized for maintenance)
+		    // See Param_Property_Mappings table in Parameters_sources\parameters
+		    Replacements = Table.ToRows(Param_Property_Mappings),
+		
+		    // Step 7: Apply all replacements on "Property_Code" column
+		    // Param_Property_Mappings format: {New_Code, Old_Code}
+		    MultiReplace_CompanyCodes = List.Accumulate(
+		        Replacements,
+		        CleanedColumns,
+		        (state, current) =>
+		            Table.ReplaceValue(
+		                state,
+		                current{1}, // Old_Code (value to be replaced)
+		                current{0}, // New_Code (replacement value)
+		                Replacer.ReplaceValue,
+		                {"Property_Code"}
+		            )
+		    ),
+		    #"Replaced Value" = Table.ReplaceValue(MultiReplace_CompanyCodes,"paris","eurocity",Replacer.ReplaceValue,{"Property_Code"}),
+		    #"Replaced Value1" = Table.ReplaceValue(#"Replaced Value","***","",Replacer.ReplaceText,{"Addr1"})
+		
+		in
+		   #"Replaced Value1"
+		```
+	lineageTag: 9ff0fbbc-9af4-42b5-8ff6-1494bca61e52
+	queryGroup: 'Transform\1-Split properties into assets and legal entities'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Assets = ```
+		// ============================================================
+		// trf_Assets
+		// Purpose: Creates the master asset dimension table
+		// Output: Asset info with address, country, class attributes
+		// Dependencies: trf_CommProperties, trf_Asset_List, stg_countries_codes, trf_PropAttributes
+		// ============================================================
+		let
+		    // Step 1: Load base property data from cleaned properties
+		    Source = trf_CommProperties,
+		
+		    // Step 2: Keep only properties present in the Asset List (inner join)
+		    JoinAssetList = Table.NestedJoin(
+		        Source, {"Property_Code"}, 
+		        trf_Asset_List, {"Asset Code"}, 
+		        "trf_Asset_List", JoinKind.Inner
+		    ),
+		
+		    // Step 3: Remove duplicate Property_Code entries
+		    Deduplicated = Table.Distinct(JoinAssetList, {"Property_Code"}),
+		
+		    // Step 4: Remove the nested column as it's no longer needed
+		    RemoveAssetListColumn = Table.RemoveColumns(Deduplicated, {"trf_Asset_List"}),
+		
+		    // Step 5: Uppercase country codes for consistent matching
+		    UppercaseCountryCode = Table.TransformColumns(
+		        RemoveAssetListColumn,
+		        {{"Country", Text.Upper, type text}}
+		    ),
+		
+		    // Step 6: Join with country label table to get readable country names
+		    JoinCountryLabels = Table.NestedJoin(
+		        UppercaseCountryCode, {"Country"},
+		        stg_countries_codes, {"ISO2 CODE"},
+		        "stg_countries_codes", JoinKind.LeftOuter
+		    ),
+		
+		    // Step 7: Expand to get the country name
+		    AddCountryName = Table.ExpandTableColumn(
+		        JoinCountryLabels, 
+		        "stg_countries_codes", 
+		        {"LABEL EN"}, 
+		        {"Country Name"}
+		    ),
+		
+		    // Step 8: Construct a formatted full address string
+		    AddFormattedAddress = Table.AddColumn(
+		        AddCountryName, 
+		        "Asset Address", 
+		        each 
+		            if Text.Length([Addr2]) > 0 then [Addr2] &
+		                (if Text.Length([Addr3]) > 0 and [Addr3] <> null then " " & [Addr3] else "") &
+		                (if Text.Length([Addr4]) > 0 and [Addr4] <> null then " " & [Addr4] else "") &
+		                (if Text.Length([ZipCode]) > 0 and [ZipCode] <> null then " (" & [ZipCode]& ")" else "") 
+		               //& (if Text.Length([City]) > 0 and [City] <> null  then " " & [City] else "") 
+		                &(if Text.Length([State]) > 0 and [State] <> null then " " & [State] else "") 
+		            else 
+		                "", 
+		        type text
+		    ),
+		
+		    // Step 9: Keep only the final required columns
+		    SelectOutputColumns = Table.SelectColumns(AddFormattedAddress,{"Property_Code", "Owner", "Addr1", "Country Name", "Asset Address","Acquisition_Date",	"Disposition_Asset_Date"}),
+		
+		    // Step 10: Rename columns to business terms
+		    RenameColumns = Table.RenameColumns(
+		        SelectOutputColumns,
+		        {
+		            {"Property_Code", "Asset Code"},
+		{"Addr1", "Asset Name"},
+		            {"Owner", "Legal entity Code"}
+		        }
+		    ),
+		
+		    // Step 11: Join with property attributes to enrich with asset class info
+		    JoinAssetAttributes = Table.NestedJoin(
+		        RenameColumns, {"Asset Code"},
+		        trf_PropAttributes, {"Property_Code"},
+		        "trf_PropAttributes", JoinKind.LeftOuter
+		    ),
+		
+		    // Step 12: Expand only useful attribute columns
+		    AddAssetAttributes = Table.ExpandTableColumn(
+		        JoinAssetAttributes, 
+		        "trf_PropAttributes", 
+		        {"Asset Class Category", "Asset Class Sub Category"},
+		        {"Asset Class Category", "Asset Class Sub Category"}
+		    ),
+		    #"Changed Type with Locale" = Table.TransformColumnTypes(AddAssetAttributes, {{"Acquisition_Date", type date},{"Disposition_Asset_Date", type date}}, "en-US")
+		in
+		    #"Changed Type with Locale"
+		```
+	lineageTag: 858f578d-ac78-43f5-8358-e4ac04fd4689
+	queryGroup: 'Transform\1-Split properties into assets and legal entities'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression fx_Extract_TypeErrors = ```
+		// ============================================================
+		// fx_Extract_TypeErrors (Function)
+		// Purpose: Counts type errors in a table's primitive columns
+		// Input: Any table
+		// Output: Number of cells containing type errors
+		// Usage: Used by Error_Summary to detect data quality issues
+		// ============================================================
+		(tbl as table) as number =>
+		let
+		    // Step 1: Keep only primitive-type columns (text, number, date, logical, etc.)
+		    PrimitiveColumnsOnly = Table.SelectColumns(
+		        tbl, 
+		        Table.ColumnsOfType(
+		            tbl, 
+		            {
+		                type nullable number, 
+		                type nullable text, 
+		                type nullable logical, 
+		                type nullable date, 
+		                type nullable datetime, 
+		                type nullable datetimezone, 
+		                type nullable time, 
+		                type nullable duration
+		            }
+		        )
+		    ),
+		
+		    // Step 2: Get metadata about each column: field names and expected types
+		    ColumnMetadata = Type.RecordFields(Type.TableRow(Value.Type(PrimitiveColumnsOnly))),
+		    ColumnNames = Record.FieldNames(ColumnMetadata),
+		    ColumnTypes = List.Transform(Record.ToList(ColumnMetadata), each [Type]),
+		
+		    // Step 3: Build validation rules for each column
+		    TypeValidationRules = List.Transform(
+		        List.Positions(ColumnNames), 
+		        (i) => {
+		            ColumnNames{i}, 
+		            (v) => if v = null or Value.Is(v, ColumnTypes{i}) then v 
+		                   else error [Message = "Type mismatch in column", Detail = v], 
+		            ColumnTypes{i}
+		        }
+		    ),
+		
+		    // Step 4: Apply the validation rules to the original table to detect errors
+		    ValidatedTable = Table.TransformColumns(tbl, TypeValidationRules),
+		
+		    // Step 5: Add index to locate error rows
+		    WithRowNumber = Table.AddIndexColumn(ValidatedTable, "Row Number", 1),
+		
+		    // Step 6: Keep only rows that contain errors
+		    RowsWithErrors = Table.SelectRowsWithErrors(WithRowNumber, Table.ColumnNames(WithRowNumber)),
+		
+		    // Step 7: Return the count of error rows
+		    ErrorCount = Table.RowCount(RowsWithErrors)
+		in
+		    ErrorCount
+		```
+	lineageTag: ec3fc514-0a3d-4572-bf51-b9948fe0f666
+	queryGroup: Parameters_sources\functions
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+
+expression p_test_mode_asset_code = false meta [IsParameterQuery=true, List={true, false}, DefaultValue=true, Type="Logical", IsParameterQueryRequired=true]
+	lineageTag: 7bf20a98-4d35-432e-b551-d37beee1857a
+	queryGroup: Parameters_sources\parameters
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Logical
+
+expression p_asset_code_for_test = "dekor001" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=false]
+	lineageTag: cd5bbffc-caaa-41fa-95d8-c4b68f89b5d2
+	queryGroup: Parameters_sources\parameters
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression Error_Table_names =
+		// ============================================================
+		// Error_Table_names
+		// Purpose: Generates list of table names for error checking
+		// Output: List of all stg_*, trf_*, fact_*, ref_* table names
+		// Used by: Error_Summary
+		// ============================================================
+		let
+		    // Name of the current query to avoid self-reference
+		    ThisQueryName = "Error_Summary",
+		
+		    // Step 1: Access all objects in the Power Query environment
+		    AllQueries = Record.ToTable(#shared),
+		
+		    // Step 2: Filter to keep only table queries, excluding self
+		    TableQueries = Table.SelectRows(
+		        AllQueries,
+		        each Value.Is([Value], type table) and (       Text.StartsWith(Text.Lower([Name]), "stg_") or
+		            Text.StartsWith(Text.Lower([Name]), "trf_") or
+		            Text.StartsWith(Text.Lower([Name]), "fact_") or
+		            Text.StartsWith(Text.Lower([Name]), "ref_"))
+		    ),
+		
+		    // Step 4: Extract the names
+		    TableNames = TableQueries[Name]
+		in
+		    TableNames
+	lineageTag: 9ef756b7-05cb-4123-a92f-0488020b6d7e
+	queryGroup: 'Load\Error checks'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = List
+
+expression Error_table_list =
+		// ============================================================
+		// Error_table_list
+		// Purpose: Static list of tables to check for errors (compressed)
+		// Output: Sorted list of table names
+		// Used by: Error_Summary
+		// ============================================================
+		let
+		    // Step 1: Decompress the encoded table list
+		    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("jVXbbhoxEP0XnvsTZLkIiTQU0ihShEZT7wSsGHvrHdPw97W9sPZeaPqGzxx7zsycHd7eJjUfoDCn08aaiixLqif7bwne/Vg8d5FAnDJb+ctxj7wmrHtQcUR7oJ04UulUP7ZZrXRJnzNilKob+6klv1p676JGN+8VpqQhv4s8VSyNTthKc+GsJS0u809xRH2gLfYreED9sXRoUTNlobmzpi1wRpWp82zCOO37QbX/ddPF9h2mdU0Ma1lzCyWZ7QlIezGCyhaen1E5ZGPBTwTDIzX4rp9lmZFGxhDgkVG2UpLiWAc8X6orZUsdSjgmpeH0clWUkDUdUMFcs2wTNXBrgXAsUAmnME0i1pdfSo16QeH7cAEcVtXo/YrQHBcoGHYknJV8geuwkguKZbf9wWTZ7djDnscClr6DxLi5+g58PfZv1SHvb0c9L9yCD06Xiso70alSX0Xgj+RjcI40JaAlTF0JcZh6aHj9u2F4dIplpWhXDMIpBEtrXJUZcYRy+xny/YvXNGKUFYsI6mvAU/i+hpIjZRqDoIzwbvQzb1mLV7CYWyTfB3GiYxaJbWrclvNT9x7NmcC4jD1INLJDInEEj+WMbMGAb8nX9X+1btB+SH0Av9x4MJnWjjFL/BTvGva6H1MTLVEUUveyZn3qfAURH5ETcb8MSJeYvZDe75R9q3qGjPerORspKDzhPZSL3sa03T+E7v66t2Sf+EijFHXb4Z1dGG5CvNrmOWEFIgoFF+zCfsVO9vu/", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [TableList = _t]),
+		
+		    // Step 2: Extract the TableList column
+		    TableList = Source[TableList],
+		
+		    // Step 3: Sort alphabetically
+		    #"Sorted Items" = List.Sort(TableList, Order.Ascending)
+		in
+		    #"Sorted Items"
+	lineageTag: 1bbbd5c6-dcf7-4a27-8093-11c811ead80a
+	queryGroup: 'Load\Error checks'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = List
+
+expression stg_Lease_Types =
+		// ============================================================
+		// stg_Lease_Types
+		// Purpose: Staging table for lease type reference
+		// Contains: Lease type codes and descriptions
+		// Source: Fabric Dataflow - stg_Lease_Types entity
+		// ============================================================
+		let
+		    // Step 1: Load lease types reference data from Dataflow
+		    Source = Dataflow_Source{[entity="stg_Lease_Types"]}[Data]
+		in
+		    Source
+	lineageTag: 35923033-2588-46ac-9419-2c967c30c23e
+	queryGroup: 'Staging\Other files'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_CommLeases =
+		// ============================================================
+		// stg_CommLeases
+		// Purpose: Staging table for commercial leases from Yardi
+		// Contains: Lease codes, tenant info, dates, amendments
+		// Source: Fabric Dataflow - stg_CommLeases entity
+		// ============================================================
+		let
+		    // Step 1: Load commercial leases data from Dataflow
+		    Source = Dataflow_Source{[entity="stg_CommLeases"]}[Data]
+		in
+		    Source
+	lineageTag: abe6c035-6a5f-4f4f-a84f-3fcc450e59f9
+	queryGroup: 'Staging\Yardi files'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Units =
+		// ============================================================
+		// trf_Units
+		// Purpose: Transforms and cleans unit data with rental type standardization
+		// Output: Cleaned units with Prop_Unit_Code composite key
+		// Dependencies: stg_CommUnits, p_test_mode_asset_code, p_asset_code_for_test, Param_Unit_Rental_Type_Mappings
+		// ============================================================
+		let
+		    // Step 1: Load the staging source table from Yardi
+		    Source = stg_CommUnits,
+		
+		    // ✂️ Step 2: Clean leading/trailing whitespace in Property and Unit codes
+		    CleanedText = Table.TransformColumns(
+		        Source,
+		        {
+		            {"Property_Code", Text.Trim, type text},
+		            {"Unit_Code", Text.Trim, type text}
+		        }
+		    ),
+		    // 🔍 Step 3: (Optional filtering) Only include a specific asset code when test mode is enabled
+		    // This avoids full table processing during test/debug runs
+		    FilteredAssets = Table.SelectRows(if p_test_mode_asset_code then
+		        Table.SelectRows(CleanedText, each [Property_Code] = p_asset_code_for_test)
+		    else
+		        CleanedText
+		,each[Exclude]="0"),
+		
+		    // 📦 Step 4: Keep only relevant columns for downstream logic
+		    ChooseColumns = Table.SelectColumns(FilteredAssets, {"Property_Code", "Floor_Code", "Unit_Code", "Rental_Type"}),
+		
+		    // 🧠 Step 5: Update 'Rental_Type' based on Unit_Code patterns (PKV, PKM, PKEL)
+		    AddUpdatedRentalType = Table.AddColumn(ChooseColumns, "Updated_Rental_Type", each
+		        if Text.StartsWith([Unit_Code], "PKV") then "Parking Bikes"
+		        else if Text.StartsWith([Unit_Code], "PKM") then "Parking Motorcycles"
+		        else if Text.StartsWith([Unit_Code], "PKEL") then "Parking Electric"
+		        else [Rental_Type],
+		        type text
+		    ),
+		
+		    // 🧹 Step 6: Replace original 'Rental_Type' with the updated one
+		    RemoveOldColumn = Table.RemoveColumns(AddUpdatedRentalType, {"Rental_Type"}),
+		    RenameNewColumn = Table.RenameColumns(RemoveOldColumn, {{"Updated_Rental_Type", "Rental_Type"}}),
+		
+		    // 🔗 Step 7: Add a composite key for joining or identification: PropertyCode_UnitCode
+		    AddMergedKey = Table.AddColumn(RenameNewColumn, "Prop_Unit_Code", each Text.Combine({[Property_Code], [Unit_Code]}, "_"), type text),
+		
+		    // 🏷️ Step 8: Rename columns for clarity and consistency
+		    RenameColumns = Table.RenameColumns(AddMergedKey, {
+		        {"Floor_Code", "Unit Floor_Code"},
+		        {"Rental_Type", "Unit Rental_Type"}
+		    }),
+		
+		    // 🔄 Step 9: Standardize Unit Rental Type values using parameter table
+		    // See Param_Unit_Rental_Type_Mappings in Parameters_sources\parameters
+		    RentalTypeMappings = Table.ToRows(Param_Unit_Rental_Type_Mappings),
+		    StandardizedRentalTypes = List.Accumulate(
+		        RentalTypeMappings,
+		        RenameColumns,
+		        (state, current) =>
+		            Table.ReplaceValue(
+		                state,
+		                current{0}, // Old_Value
+		                current{1}, // New_Value
+		                Replacer.ReplaceText,
+		                {"Unit Rental_Type"}
+		            )
+		    )
+		in
+		    StandardizedRentalTypes
+	lineageTag: 82d3e186-1864-484c-8baf-24a2dfbad807
+	queryGroup: 'Transform\0-Assets has aera for lease'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Entities =
+		// ============================================================
+		// trf_Entities
+		// Purpose: Creates legal entity dimension from property owners
+		// Output: Legal entity codes, names, and Fund associations
+		// Dependencies: trf_CommProperties, trf_Assets, trf_PropAttributes
+		// ============================================================
+		let
+		    // Step 1: Load source table (commercial properties)
+		    Source = trf_CommProperties,
+		    // Step 2: Join with trf_Assets using matching Property_Code and Legal entity Code
+		    JoinWithAssets = Table.NestedJoin(
+		        Source,
+		        {"Property_Code"},
+		        trf_Assets,
+		        {"Legal entity Code"},
+		        "Assets",
+		        JoinKind.Inner
+		    ),
+		
+		    // Step 3: Keep only the columns needed for the next steps
+		    SelectLegalEntityColumns = Table.SelectColumns(
+		        JoinWithAssets,
+		        {"Property_Code", "Addr1"}
+		    ),
+		
+		    // Step 4: Rename columns for business clarity
+		    RenamedColumns = Table.RenameColumns(
+		        SelectLegalEntityColumns,
+		        {
+		            {"Property_Code", "Legal entity Code"},
+		            {"Addr1", "Legal entity"}
+		        }
+		    ),
+		
+		    // Step 5: Remove duplicate legal entities
+		    DistinctEntities = Table.Distinct(RenamedColumns, {"Legal entity Code"}),
+		
+		    // Step 6: Join with property attributes to retrieve the Fund value
+		    JoinWithAttributes = Table.NestedJoin(
+		        DistinctEntities,
+		        {"Legal entity Code"},
+		        trf_PropAttributes,
+		        {"Property_Code"},
+		        "Attributes",
+		        JoinKind.LeftOuter
+		    ),
+		
+		    // Step 7: Expand the Fund attribute from joined table
+		    ExpandFund = Table.ExpandTableColumn(
+		        JoinWithAttributes,
+		        "Attributes",
+		        {"Fund"},
+		        {"Fund"}
+		    ),
+		
+		    // Step 8: Standardize text formatting for consistency
+		    UpperCaseText = Table.TransformColumns(
+		        ExpandFund,
+		        {
+		            {"Legal entity", Text.Upper, type text},
+		            {"Fund", Text.Upper, type text}
+		        }
+		    )
+		in
+		    UpperCaseText
+	lineageTag: 25f406d2-b109-46ec-8a36-73afc17a41ac
+	queryGroup: 'Transform\1-Split properties into assets and legal entities'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Asset_Vacancy_attributes =
+		// ============================================================
+		// trf_Asset_Vacancy_attributes
+		// Purpose: Creates vacancy placeholder records for units without leases
+		// Output: Vacancy items with ItemId format for matching lease structure
+		// Dependencies: trf_Units
+		// ============================================================
+		let
+		    // Step 1: Load the source table with all units
+		    Source = trf_Units,
+		
+		    // Step 2: Exclude Land type units (not rentable)
+		    #"Remove Type = Land" = Table.SelectRows(Source, each [Unit Rental_Type] <> "Land"),
+		
+		    // Step 2: Keep only relevant columns for downstream processing
+		    SelectedColumns = Table.SelectColumns(#"Remove Type = Land", {"Property_Code", "Unit_Code"}),
+		
+		    // Step 3: Add a static "VACANCY" label as Lease Name and duplicate as Lease Code
+		    AddLeaseFields = Table.AddColumn(SelectedColumns, "Lease Name", each "VACANCY", type text),
+		    AddLeaseCode = Table.AddColumn(AddLeaseFields, "Lease Code", each [Lease Name], type text),
+		
+		    // Step 4: Generate "Prop_Lease_Seq_Code" by concatenating Property and Lease Name
+		    AddPropLeaseSeqCode = Table.AddColumn(
+		        AddLeaseCode,
+		        "Prop_Lease_Seq_Code",
+		        each Text.Combine({[Property_Code], [Lease Name]}, "_"),
+		        type text
+		    ),
+		
+		    // Step 5: Create unique ItemId from "Prop_Lease_Seq_Code" and Unit Code
+		    AddItemId = Table.AddColumn(
+		        AddPropLeaseSeqCode,
+		        "ItemId",
+		        each Text.Combine({[Prop_Lease_Seq_Code], [Unit_Code]}, "_"),
+		        type text
+		    ),
+		    #"Inserted Merged Column" = Table.AddColumn(AddItemId, "Prop_Unit_Code", each Text.Combine({[Property_Code], [Unit_Code]}, "_"), type text),
+		
+		    // Step 6: Keep only final output columns
+		    Output = Table.SelectColumns(#"Inserted Merged Column",{"Property_Code", "Lease Name", "Lease Code", "Prop_Lease_Seq_Code", "ItemId", "Prop_Unit_Code"}),
+		    #"Renamed Columns" = Table.RenameColumns(Output,{{"Property_Code", "Asset Code"}})
+		
+		in
+		    #"Renamed Columns"
+	lineageTag: 3c35e1ea-9f54-4e97-a5d5-8432d130249e
+	queryGroup: 'Transform\3-Create lease table and its attributes'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Leases = ```
+		// ============================================================
+		// trf_Leases
+		// Purpose: Master lease transformation with amendments and vacancy records
+		// Output: Cleaned leases with unique Prop_Lease_Seq_Code, including vacancies
+		// Dependencies: stg_CommLeases, trf_Asset_List, stg_Lease_Types, stg_ICG, trf_Lease_Vacancy_attributes
+		// ============================================================
+		let
+		    // Step 1: Load source table with raw lease data from Yardi
+		    Source = stg_CommLeases,
+		
+		    // Step 2: Clean text fields (remove placeholder patterns, trim whitespace)
+		    CleanedLeaseNames = Table.ReplaceValue(Source, "-**-", "", Replacer.ReplaceText, {"Lease_Name"}),
+		    TrimmedText = Table.TransformColumns(CleanedLeaseNames, {
+		        {"Lease_Type", Text.Trim, type text},
+		        {"Lease_Name", Text.Trim, type text},
+		        {"Lease_Code", Text.Trim, type text},
+		        {"Property_Code", Text.Trim, type text},
+		        {"Other_Info_1", Text.Trim, type text},
+		        {"General_Info_10", Text.Trim, type text}
+		
+		
+		    }),
+		
+		    // Step 3: Join with asset list to filter only relevant leases
+		    JoinAssets = Table.NestedJoin(TrimmedText, {"Property_Code"}, trf_Asset_List, {"Asset Code"}, "trf_Asset_List", JoinKind.Inner),
+		
+		    // Step 5: Drop joined tables not needed anymore
+		    CleanedJoin = Table.RemoveColumns(JoinAssets, {"trf_Asset_List"}),
+		
+		    // Step 6: Join lease types to add classification and sustainability labels
+		    JoinLeaseTypes = Table.NestedJoin(CleanedJoin, {"Lease_Type"}, stg_Lease_Types, {"Lease Type"}, "stg_Lease_Types", JoinKind.LeftOuter),
+		    ExpandedLeaseTypes = Table.ExpandTableColumn(JoinLeaseTypes, "stg_Lease_Types", {"Category", "Env Label Group"}, {"Category", "Env Label Group"}),
+		
+		    // Step 7: Translate Amendment_Type codes to human-readable text
+		    AddAmendmentType = Table.AddColumn(ExpandedLeaseTypes, "Amendment Type", each 
+		        Record.FieldOrDefault(
+		            Record.FromList({
+		                "Original Lease", "Renewal", "Expansion", "Contraction", "Termination",
+		                "HoldOver", "Modification", "Assignment", "Remeasure", "Relocation"
+		            }, {
+		                "0", "1", "2", "3", "4", "5", "6", "9", "12", "15"
+		            }),
+		            Text.From([Amendment_Type]),
+		            "Unknown"
+		        ), type text),
+		
+		    // Step 8: Create unique lease identifier (Property + Lease + Amendment sequence)
+		    AddPropLeaseSeq = Table.AddColumn(AddAmendmentType, "Prop_Lease_Seq_Code", each 
+		        Text.Combine({[Property_Code], [Lease_Code], Text.From([Amendment_Sequence], "fr-FR")}, "_"), type text),
+		
+		    // Step 9: Join with tenant activity (ICG) table
+		    JoinICG = Table.NestedJoin(AddPropLeaseSeq, {"ICS_Code"}, stg_ICG, {"ID"}, "stg_ICG", JoinKind.LeftOuter),
+		    ExpandedICG = Table.ExpandTableColumn(JoinICG, "stg_ICG", {"Description"}, {"Tenant activity"}),
+		    LeaseNature = Table.AddColumn(ExpandedICG, "Lease Nature", each if Text.Length([General_Info_10])>0 then [General_Info_10] else if Text.Length([Other_Info_1])>0 then [Other_Info_1] else null, type text),
+		    // Step 10: Select only final required columns
+		    SelectedColumns = Table.SelectColumns(LeaseNature, {
+		        "Property_Code", "Lease_Code", "Lease_Name", "Lease_Start_Date", "Lease_End_Date", "Lease_Move_In_Date", 
+		        "Move_Out_Date", "Lease Nature", "Category", "Env Label Group", "Amendment Type", 
+		        "Prop_Lease_Seq_Code", "Tenant activity"
+		    }),
+		    // Step 11: Rename fields for business-readability
+		    RenamedColumns = Table.RenameColumns(SelectedColumns, {
+		        {"Property_Code", "Asset Code"},
+		        {"Lease_Code", "Lease Code"},
+		        {"Lease_Name", "Lease Name"},
+		        {"Category", "Lease Type Category"},
+		        {"Env Label Group", "Lease Type"}
+		    }),
+		    // Step 12: Convert date fields to proper type
+		    ConvertedDates = Table.TransformColumnTypes(RenamedColumns, {
+		        {"Lease_Start_Date", type date},
+		        {"Lease_End_Date", type date},
+		        {"Lease_Move_In_Date", type date},
+		        {"Move_Out_Date", type date}
+		    }, "en-US"),
+		
+		    // Step 13: Append generated vacancy lease placeholders
+		    AppendedVacancies = Table.Combine({ConvertedDates, trf_Lease_Vacancy_attributes}),
+		
+		    // Step 14: Deduplicate leases on unique Prop_Lease_Seq_Code
+		    FinalOutput = Table.Buffer( Table.Distinct(AppendedVacancies, {"Prop_Lease_Seq_Code"}))
+		in
+		    FinalOutput
+		```
+	lineageTag: 19a9e140-edb3-4e03-b2d0-0e31ea59082f
+	queryGroup: 'Transform\3-Create lease table and its attributes'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Security_Deposit =
+		// ============================================================
+		// trf_Security_Deposit
+		// Purpose: Processes security deposits with date range calculation
+		// Output: Deposit amounts per lease with validity periods
+		// Dependencies: stg_EuroCommLeaseDeposits, trf_Leases
+		// ============================================================
+		let
+		    // Step 1: Load the raw security deposit staging table
+		    Source = stg_EuroCommLeaseDeposits,
+		
+		    // Step 2: Trim whitespace from "Tenant" (which is mapped to Lease Code)
+		    TrimmedText = Table.TransformColumns(Source, {
+		        {"Tenant", Text.Trim, type text}
+		    }),
+		
+		    // Step 3: Join only with valid leases to filter out orphans
+		    MergedLeases = Table.NestedJoin(
+		        TrimmedText, {"Tenant"},
+		        trf_Leases, {"Lease Code"},
+		        "trf_Leases", JoinKind.Inner
+		    ),
+		
+		    // Step 4: Keep only the most recent record by "Already_Charged"
+		    SortedRows = Table.Sort(MergedLeases, {{"Already_Charged", Order.Descending}}),
+		
+		    // Step 5: Deduplicate based on composite key (Tenant + Amend_Date + Increase_Date)
+		    Deduplicated = Table.Distinct(SortedRows, {"Tenant", "Amend_Date", "Increase_Date"}),
+		
+		    // Step 6: Retain only necessary fields
+		    SelectedColumns = Table.SelectColumns(Deduplicated, {
+		        "Tenant", "Dep_Start", "Dep_Amount"
+		    }),
+		    #"Replaced Value" = Table.ReplaceValue(SelectedColumns,".",",",Replacer.ReplaceText,{"Dep_Amount"}),
+		
+		    // Step 7: Enforce date type with locale
+		    ChangedType = Table.TransformColumnTypes(
+		        #"Replaced Value", {{"Dep_Start", type date}}, "en-US"
+		    ),
+		
+		    // Step 8: Sort by Tenant and chronological order of deposit start
+		    SortedTable = Table.Sort(ChangedType, {
+		        {"Tenant", Order.Ascending},
+		        {"Dep_Start", Order.Ascending}
+		    }),
+		
+		    // Step 9: Add index columns to access the next row
+		    WithIndex = Table.AddIndexColumn(SortedTable, "Index", 0, 1, Int64.Type),
+		    WithNextIndex = Table.AddIndexColumn(WithIndex, "NextIndex", 1, 1, Int64.Type),
+		
+		    // Step 10: Self-join on index and Tenant to align current row with next deposit
+		    SelfJoined = Table.NestedJoin(
+		        WithNextIndex, {"NextIndex", "Tenant"},
+		        WithNextIndex, {"Index", "Tenant"},
+		        "NextRow", JoinKind.LeftOuter
+		    ),
+		
+		    // Step 11: Expand only relevant fields from the next row
+		    ExpandedNextRow = Table.ExpandTableColumn(SelfJoined, "NextRow", {
+		        "Tenant", "Dep_Start"
+		    }, {
+		        "Next_Tenant", "Next_Dep_Start"
+		    }),
+		
+		    // Step 12: Create Date Ranges
+		    AddDateStart = Table.AddColumn(ExpandedNextRow, "Date Start", each [Dep_Start], type date),
+		    AddDateEnd = Table.AddColumn(AddDateStart, "Date End",
+		        each if [Tenant] = [Next_Tenant] then Date.AddDays([Next_Dep_Start], -1) else #date(2999,12,31),
+		        type nullable date
+		    ),
+		
+		    // Step 13: Final cleanup – keep only necessary columns and rename
+		    FinalColumns = Table.SelectColumns(AddDateEnd, {
+		        "Tenant", "Dep_Amount", "Date Start", "Date End"
+		    }),
+		    Renamed = Table.RenameColumns(FinalColumns, {
+		        {"Tenant", "Lease Code"}
+		    }),
+		    #"Changed Type" = Table.TransformColumnTypes(Renamed,{{"Dep_Amount", type number}})
+		
+		in
+		    #"Changed Type"
+	lineageTag: 9026730f-b18c-437b-83d1-2e2356459bd1
+	queryGroup: 'Transform\05-Other queries'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_ICG =
+		// ============================================================
+		// stg_ICG
+		// Purpose: Staging table for ICG entity data
+		// Contains: ICG-specific property or lease information
+		// Source: Fabric Dataflow - stg_ICG entity
+		// ============================================================
+		let
+		    // Step 1: Load ICG data from Dataflow
+		    Source = Dataflow_Source{[entity="stg_ICG"]}[Data]
+		in
+		    Source
+	lineageTag: 7369b85c-b80b-4c4a-9e62-f87968874b8f
+	queryGroup: 'Staging\Other files'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_UnitsXrefLeases =
+		// ============================================================
+		// trf_UnitsXrefLeases
+		// Purpose: Creates unit-to-lease cross-reference with date validity
+		// Output: Unit assignments per lease with start/end dates
+		// Dependencies: stg_CommUnitXrefs, trf_Leases
+		// ============================================================
+		let
+		    // Step 1: Load source table with unit-lease associations
+		    Source = stg_CommUnitXrefs,
+		
+		    // Step 2: Trim text fields to clean up whitespace
+		    TrimmedText = Table.TransformColumns(Source, {
+		        {"Property_Code", Text.Trim, type text},
+		        {"Lease_Code", Text.Trim, type text},
+		        {"Unit_Code", Text.Trim, type text}
+		    }),
+		    // Step 3: Convert Amendment_Sequence to text and create a unique lease identifier
+		    AddPropLeaseSeqCode = Table.AddColumn(TrimmedText, "Prop_Lease_Seq_Code", each Text.Combine({[Property_Code], [Lease_Code], [Amendment_Sequence]}, "_"), type text),
+		
+		    // Step 4: Join with lease table to keep only valid lease references
+		    JoinedLeases = Table.NestedJoin(
+		        AddPropLeaseSeqCode,
+		        {"Prop_Lease_Seq_Code"},
+		        trf_Leases,
+		        {"Prop_Lease_Seq_Code"},
+		        "trf_Leases",
+		        JoinKind.Inner
+		    ),
+		
+		    // Step 5: Keep only relevant columns for downstream use
+		    SelectedColumns = Table.SelectColumns(JoinedLeases,{"Property_Code", "Lease_Code", "Unit_Code", "Unit_Start_Date", "Unit_End_Date", "Unit_Move_out_Date", "Prop_Lease_Seq_Code"}),
+		
+		    // Step 6: Ensure correct data type for dates using en-US locale
+		    ConvertedDates = Table.TransformColumnTypes(SelectedColumns, {
+		        {"Unit_Start_Date", type date},
+		        {"Unit_End_Date", type date},
+		        {"Unit_Move_out_Date", type date}
+		
+		
+		    }, "en-US"),
+		
+		    // Step 7: Sort by lease key for organized output
+		    SortedResult = Table.Sort(ConvertedDates, {{"Prop_Lease_Seq_Code", Order.Ascending}}),
+		    #"Replaced Value" = Table.ReplaceValue(SortedResult,null,#date(2999, 12, 31),Replacer.ReplaceValue,{"Unit_End_Date"}),
+		    Custom1 = Table.Buffer(#"Replaced Value"),
+		    #"Remove Lands" = Table.SelectRows(Custom1, each not Text.Contains([Unit_Code], "TER"))
+		in
+		    #"Remove Lands"
+	lineageTag: 3c971b09-eb18-4c66-be57-1e65aa9d83d5
+	queryGroup: 'Transform\4-Enhance charge schedule\4-1-Transform fact tables'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_ChargeCodes = ```
+		// ============================================================
+		// trf_ChargeCodes
+		// Purpose: Classifies charge codes into categories (Rent, Service, Deposit, etc.)
+		// Output: Charge code reference with derived Charge Type classification
+		// Dependencies: stg_CommonChargeCodes
+		// ============================================================
+		let
+		    // Step 1: Load source table with charge code definitions
+		    Source = stg_CommonChargeCodes,
+		
+		    // Step 2: Clean Charge_code column (trim whitespace)
+		    TrimmedText = Table.TransformColumns(Source, {{"Charge_code", Text.Trim, type text}}),
+		    #"Changed Type" = Table.TransformColumnTypes(TrimmedText,{{"Charge_Type", Int64.Type}}),
+		
+		    // Step 3: Add a derived column for human-readable Charge Type
+		    AddChargeType = Table.AddColumn(#"Changed Type", "Charge Type", each let
+		                UpperDesc = Text.Upper([Charge_Description]),
+		                UpperChargeCode = Text.Upper([Charge_code]),
+		                Charge_Type = [Charge_Type],
+		                ListRappelCodes = {"fr140", "fr158", "fr160", "fr161", "fr162", "fr163", "fr164", "fr165", "fr166", "fr167", "fr168", "fr180", "fr182", "fr183", "fr184", "fr185", "fr186", "fr187", "fr188", "fr189", "fr190", "fr191", "fr192", "fr194", "fr195", "fr196", "fr197", "fr220", "fr221", "fr222", "fr322", "fr325", "fr327", "fr332", "fr504", "fr522", "fr524", "fr527", "fr795", "fr796"},
+		                ListFranceSCCodes={"fr500", "fr501", "fr502", "fr503", "fr505", "fr507", "fr521", "fr530", "fr532", "fr533", "fr541", "fr625" },
+		                ListFranceRentCodes={"fr100", "fr101", "fr102", "fr103", "fr104", "fr105", "fr106", "fr107", "fr109", "fr111", "fr112", "fr114", "fr115", "fr116", "fr117", "fr118", "fr121", "fr122", "fr123", "fr127", "fr127**", "fr128", "fr129***", "fr130", "fr131", "fr133", "fr134", "fr136", "fr137", "fr138", "fr139", "fr143", "fr147", "fr148", "fr149", "fr169", "fr170","fr170*****", "fr172", "fr173", "fr174", "fr175", "fr176", "fr178", "fr178****", "fr113", "fr119", "fr120", "fr124", "fr132", "fr135", "fr141", "fr150", "fr151", "fr171", "fr177", "fr179"
+		}
+		            in
+		                if List.Contains(ListRappelCodes,[Charge_code])  or Text.Contains(UpperDesc, "RAPPEL") then "Rent Recall"
+		                
+		                else if Text.StartsWith(UpperChargeCode, "FR") and List.Contains(ListFranceRentCodes,[Charge_code]) then "Rent Charges"
+		                else if Text.StartsWith(UpperChargeCode, "FR") and List.Contains(ListFranceSCCodes,[Charge_code]) then "Service Charges"
+		
+		                else if Text.Contains(UpperDesc, "GARANTIE") or Text.Contains(UpperDesc, "DEPOSIT") then "Deposit Charges"
+		                else if (Charge_Type= 1 or Charge_Type= 2) and (Text.Contains(UpperDesc, "FREE") or Text.Contains(UpperDesc, "FRANCHISE")) then "Rent Free"
+		                else if Text.Contains(UpperDesc, "CAUTION") then "Cautions Charges"
+		                else if (Charge_Type = 1 or [Charge_Type] = 2) and not Text.StartsWith(UpperChargeCode, "FR") then "Rent Charges"
+		                else if Charge_Type = 0 and not Text.StartsWith(UpperChargeCode, "FR") then "Service Charges"
+		
+		                else "Misc Charges"),
+		
+		    // Step 4: Keep only necessary columns
+		    SelectedColumns = Table.SelectColumns(AddChargeType, {"Charge_code", "Charge_Description", "Charge Type"}),
+		
+		    // Step 5: Filter out null or empty Charge codes
+		    CleanedRows = Table.SelectRows(SelectedColumns, each [Charge_code] <> null and [Charge_code] <> ""),
+		
+		    // Step 6: Rename column to clean up header
+		    RenamedColumns = Table.RenameColumns(CleanedRows, {{"Charge_Description", "Charge Description"}}),
+		    #"Sorted Rows" = Table.Sort(RenamedColumns,{ {"Charge_code", Order.Ascending},{"Charge Type", Order.Ascending}})
+		
+		in
+		    #"Sorted Rows"
+		```
+	lineageTag: 6977fd80-69f4-4e73-b4d3-78330f1f066c
+	queryGroup: 'Transform\4-Enhance charge schedule\4-1-Transform fact tables'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_ChargeSchedule = ```
+		// ============================================================
+		// trf_ChargeSchedule
+		// Purpose: Main charge schedule transformation with charge type classification
+		// Output: Normalized charges with annual amounts, CPI index, and invoice frequency
+		// Dependencies: stg_CommChargeSchedules, trf_ChargeCodes
+		// ============================================================
+		let
+		    // Step 1: Load source data and buffer it for performance
+		    Source = Table.Buffer(stg_CommChargeSchedules),
+		    // Step 2: Clean key fields
+		    CleanedText = Table.TransformColumns(Source, {
+		        {"Property_Code", Text.Trim, type text},
+		        {"Lease_Code", Text.Trim, type text},
+		        {"Charge_Code", Text.Trim, type text},
+		        {"CPI_Index1_Code", Text.Trim, type text},
+		        {"Unit_Code", Text.Trim, type text},
+		        {"CPI_Index2_Code", Text.Trim, type text}
+		    }),
+		    JoinAssets = Table.SelectRows(CleanedText, each 
+		        if p_test_mode_asset_code 
+		        then [Property_Code] = p_asset_code_for_test 
+		        else true
+		    ),
+		    #"Filtered Rows" = if p_test_mode_asset_code = true then  Table.SelectRows(JoinAssets, each [Lease_Code] = p_lease_code_for_test) else JoinAssets,
+		    #"Replaced Value1" = Table.ReplaceValue(#"Filtered Rows",".",",",Replacer.ReplaceText,{"Amount"}),
+		    // Step 4: Fix numeric types
+		    FixTypes = Table.TransformColumnTypes(#"Replaced Value1", {
+		        {"Number_of_Months_before_Index_Month", Int64.Type},
+		        {"Next_Increase_Date_After", Int64.Type},
+		        {"Index_Month", Int64.Type},
+		 {"Amount_Period", Int64.Type},
+		        {"Index_Interval", Int64.Type},
+		        {"Invoice_Frequency", Int64.Type},
+		        {"Index_Method", Int64.Type},
+		        {"Amount", type number}
+		    }),
+		    // Step 5: Join with Charge Codes
+		    
+		    JoinChargeCodes = Table.NestedJoin(FixTypes, {"Charge_Code"}, trf_ChargeCodes, {"Charge_code"}, "ChargeInfo", JoinKind.LeftOuter),
+		    ExpandedCharges = Table.ExpandTableColumn(JoinChargeCodes, "ChargeInfo", {"Charge Type", "Charge Description"}),
+		
+		    // Step 6: Join with lookup for Invoice Frequency
+		   lu_InvoiceFrequency= #table({"Code", "Label"}, {
+		        {0, "Monthly"},
+		        {1, "Quarterly"},
+		        {4, "Annual"},
+		        {5, "Half Yearly"}
+		    }),
+		    JoinInvoiceFreq = Table.NestedJoin(ExpandedCharges, {"Invoice_Frequency"}, lu_InvoiceFrequency, {"Code"}, "Freq", JoinKind.LeftOuter),
+		    ExpandedInvoiceFreq = Table.ExpandTableColumn(JoinInvoiceFreq, "Freq", {"Label"}, {"Invoice Frequency"}),
+		
+		    // Step 7: Convert Index_Method to text for join
+		    lu_IndexMethod= #table({"Code", "Label"}, {
+		        {"0", "Relative"},
+		        {"1", "Base Relative"},
+		        {"2", "Fixed"},
+		        {"3", "German (min%)"},
+		        {"4", "German (base)"},
+		        {"5", "Polish Fixed Method"}
+		    }),
+		    ConvertedIndexCode = Table.TransformColumns(ExpandedInvoiceFreq, {{"Index_Method", each Text.From(_, "en-US"), type text}}),
+		    JoinIndexMethod = Table.NestedJoin(ConvertedIndexCode, {"Index_Method"}, lu_IndexMethod, {"Code"}, "Index", JoinKind.LeftOuter),
+		    ExpandedIndex = Table.ExpandTableColumn(JoinIndexMethod, "Index", {"Label"}, {"Index Method"}),
+		
+		    // Step 8: Normalize amount to annual
+		    AddAnnualAmount = Table.AddColumn(ExpandedIndex, "Annual_Amount_cur", each 
+		        [Amount] * (
+		            if [Amount_Period] = 1 then 4 
+		            else if [Amount_Period] = 2 then 12 
+		            else 1
+		        ), type number),
+		
+		    // Step 9: Determine CPI Index fallback logic
+		    AddCPIIndex = Table.AddColumn(AddAnnualAmount, "CPI Index", each 
+		        if [CPI_Index1_Code] = null or [CPI_Index1_Code] = "" then [CPI_Index2_Code] else [CPI_Index1_Code], type text),
+		
+		    // Step 10: Duplicate Property_Code to Asset Code
+		    AddAssetCode = Table.DuplicateColumn(AddCPIIndex, "Property_Code", "Asset Code"),
+		
+		    // Step 11: Create Prop_Lease_Seq_Code
+		    AddPropLeaseSeq = Table.CombineColumns(
+		        Table.TransformColumnTypes(AddAssetCode, {{"Amendment_Sequence", type text}}, "fr-FR"),
+		        {"Property_Code", "Lease_Code", "Amendment_Sequence"},
+		        Combiner.CombineTextByDelimiter("_", QuoteStyle.None),
+		        "Prop_Lease_Seq_Code"
+		    ),
+		
+		    // Step 12: Format dates
+		    FormatDates = Table.TransformColumnTypes(AddPropLeaseSeq, {
+		        {"Index_Date", type date},
+		        {"Rent_Increase_Start_Date", type date},
+		        {"Rent_Increase_End_Date", type date}
+		    }, "en-us"),
+		
+		    // Step 13: Select final relevant fields
+		    KeepRelevantCols = Table.SelectColumns(FormatDates, {
+		        "Charge_Code", "Currency", "Description", 
+		        "Rent_Increase_Start_Date", "Rent_Increase_End_Date", "Unit_Code",
+		        "Index_Month", "Index_Interval", "Index_Date", "Next_Increase_Date_After",
+		        "Number_of_Months_before_Index_Month", "Rate_provider", "Rate_Type", 
+		        "Prop_Lease_Seq_Code", "Charge Type", "Charge Description", 
+		        "Invoice Frequency", "Index Method", "Annual_Amount_cur", 
+		        "CPI Index", "Asset Code"
+		    }),
+		
+		    // Step 14: Add Index column for traceability
+		    AddRowId = Table.AddIndexColumn(KeepRelevantCols, "Id", 1, 1, Int64.Type),
+		    #"Merged Queries" = Table.NestedJoin(AddRowId, {"Prop_Lease_Seq_Code"}, trf_Leases, {"Prop_Lease_Seq_Code"}, "trf_Leases", JoinKind.LeftOuter),
+		    #"Expanded trf_Leases" = Table.ExpandTableColumn(#"Merged Queries", "trf_Leases", {"Lease_Start_Date"}, {"Lease_Start_Date"}),
+		
+		    #"Replaced Value" = Table.ReplaceValue(#"Expanded trf_Leases",null,#date(2999, 12, 31),Replacer.ReplaceValue,{"Rent_Increase_End_Date"}),
+		    Custom1 = Table.Buffer( #"Replaced Value")
+		in
+		    Custom1
+		```
+	lineageTag: c2b92e27-0dd6-4540-8fc2-ec28dc1a9a9f
+	queryGroup: 'Transform\4-Enhance charge schedule\4-1-Transform fact tables'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_ChargeSchedule_Charges =
+		let
+		    // Step 1: Load the source table containing detailed charge schedule data
+		    Source = Table.Buffer(trf_ChargeSchedule),
+		
+		    // Step 2: Select only relevant columns needed for further transformations or modeling.
+		    // This improves performance by reducing memory usage.
+		    SelectedColumns = Table.SelectColumns(
+		        Source,
+		        {
+		            "Charge_Code",                // Identifier of the charge
+		            "Rent_Increase_Start_Date",   // Start date of the rent increase period
+		            "Rent_Increase_End_Date",     // End date of the rent increase period
+		            "Unit_Code",                  // Code identifying the unit
+		            "Prop_Lease_Seq_Code",        // Composite key for property/lease/amendment
+		            "Charge Type",                // Categorization of the charge (e.g., Rent, Deposit)
+		            "Charge Description",         // Detailed label of the charge
+		            "Annual_Amount_cur",          // Annual charge amount in current currency
+		            "Asset Code",                 // Identifier of the related asset
+		            "Id"                          // Unique row identifier
+		        }
+		    )
+		in
+		    SelectedColumns
+	lineageTag: 5665586c-7817-4d6f-9ded-2aece6730eae
+	queryGroup: 'Transform\4-Enhance charge schedule\4-2-Split Charge Schedule between charges and other infos'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Charges_All_Units = ```
+		let
+		    // Step 1: Combine charge records from unique units and bundled units
+		    CombinedCharges = Table.Combine({
+		        trf_Rent_Charges_Unique_Units, 
+		        trf_Rent_Charges_Multiple_Units,
+		        trf_Service_Charges_Unique_Units,
+		        trf_Service_Charges_Multiple_Units
+		            }),
+		
+		    // Step 2: Create a unified unit identifier by combining Asset Code and Unit Code
+		    AddPropUnitCode = Table.CombineColumns(
+		        CombinedCharges,
+		        {"Asset Code", "Unit_Code"},
+		        Combiner.CombineTextByDelimiter("_", QuoteStyle.None),
+		        "Prop_Unit_Code"
+		    ),
+		    #"Sorted Rows" = Table.Sort(AddPropUnitCode,{{"Prop_Unit_Code", Order.Ascending}})
+		in
+		    #"Sorted Rows"
+		```
+	lineageTag: b3a3052f-f87e-428b-8caf-43b340228c44
+	queryGroup: 'Transform\4-Enhance charge schedule\4-3-Get data of Units'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_SQFTs = ```
+		let
+		    // Step 1: Load source data
+		    Source = trf_SQFTs_raw,
+		
+		    // Step 6: Keep only relevant columns for further processing
+		    SelectedColumns = Table.SelectColumns(Source, {
+		        "Property_Code", "Unit_Code", "As of Date", "Contracted Area", "Nb Parking"
+		    }),
+		
+		    // Step 9: Combine property and unit codes into a single identifier
+		    CombinedKeys = Table.AddColumn(
+		    SelectedColumns, 
+		    "Prop_Unit_Code", 
+		    each Text.Combine({[Property_Code], [Unit_Code]}, "_"), 
+		    type text
+		),
+		
+		    // Step 10: Sort data to ensure correct chronological order within each unit
+		    SortedTable = Table.Sort(CombinedKeys, {
+		        {"Prop_Unit_Code", Order.Ascending},
+		        {"As of Date", Order.Ascending}
+		    }),
+		
+		    // Step 11: Add index columns to reference the next row
+		    IndexedTable = Table.AddIndexColumn(SortedTable, "Index", 0, 1, Int64.Type),
+		    IndexedTableNext = Table.AddIndexColumn(IndexedTable, "NextIndex", 1, 1, Int64.Type),
+		
+		    // Step 12: Join table with itself to access next row’s values
+		    SelfJoined = Table.NestedJoin(IndexedTableNext, {"NextIndex", "Prop_Unit_Code"}, IndexedTableNext, {"Index", "Prop_Unit_Code"}, "NextRow", JoinKind.LeftOuter),
+		    ExpandedNextRow = Table.ExpandTableColumn(SelfJoined, "NextRow", {
+		        "Prop_Unit_Code", "As of Date"
+		    }, {
+		        "Next_Prop_Unit_Code", "Next_As of Date"
+		    }),
+		
+		    // Step 13: Create Start and End date ranges
+		    WithDateStart = Table.AddColumn(ExpandedNextRow, "Date Start", each [As of Date], type date),
+		    WithDateEnd = Table.AddColumn(WithDateStart, "Date End", each if [Prop_Unit_Code] = [Next_Prop_Unit_Code] then Date.AddDays([Next_As of Date], -1) else #date(2999,12,31), type nullable date),
+		
+		    // Step 14: Final cleanup: remove technical/helper columns
+		    FinalResult = Table.RemoveColumns(WithDateEnd, {
+		        "Index", "NextIndex", "As of Date", "Next_As of Date", "Next_Prop_Unit_Code"
+		    })
+		
+		in
+		    FinalResult
+		```
+	lineageTag: 866f2efc-fd16-4602-a04b-520d81418cc1
+	queryGroup: 'Transform\4-Enhance charge schedule\4-1-Transform fact tables'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_FX_rates =
+		// ============================================================
+		// trf_FX_rates
+		// Purpose: Transforms FX rates for EUR conversion
+		// Output: Clean FX rates table with From_Currency, FX_Date, FX_Rate
+		// Dependencies: stg_IntCurrencyExchangeRates
+		// ============================================================
+		let
+		    // Step 1: Load source table from staging (currency exchange rates)
+		    Source = stg_IntCurrencyExchangeRates,
+		
+		    // Step 2: Keep only relevant columns to reduce memory load early
+		    SelectedColumns = Table.SelectColumns(
+		        Source,
+		        {"Provider_Name", "Rate_Type", "From_Currency", "To_Currency", "Current_Date", "Exchange_Rate"}
+		    ),
+		
+		    // Step 3: Filter only EUR conversion and valid date values
+		    FilteredRows = Table.SelectRows(
+		        SelectedColumns,
+		        each [To_Currency] = "eur" and Text.Trim(Text.From([Current_Date])) <> ""
+		    ),
+		    #"Replaced Value" = Table.ReplaceValue(FilteredRows,".",",",Replacer.ReplaceText,{"Exchange_Rate"}),
+		
+		    // Step 4: Dynamically detect all date-like columns (except technical date fields)
+		    DateColumns = List.Select(
+		        Table.ColumnNames(#"Replaced Value"),
+		        each Text.Contains(Text.Lower(_), "date") and not Text.Contains(_, "Src_Version_Date")
+		    ),
+		
+		    // Step 5: Convert all date columns using US locale
+		    ConvertedDates = Table.TransformColumnTypes(
+		        #"Replaced Value",
+		        List.Transform(DateColumns, each {_, type date}),
+		        "en-US"
+		    ),
+		
+		    // Step 6: Rename columns for clarity
+		    Renamed = Table.RenameColumns(
+		        ConvertedDates,
+		        {
+		            {"Current_Date", "FX_Date"},
+		            {"Exchange_Rate", "FX_Rate"}
+		        }
+		    ),
+		
+		    // Step 7: Ensure FX_Rate is numeric
+		    TypedFXRate = Table.TransformColumnTypes(Renamed, {{"FX_Rate", type number}}),
+		
+		    // Step 8: Remove any duplicate records
+		    FinalTable = Table.Distinct(TypedFXRate)
+		
+		in
+		    FinalTable
+	lineageTag: fa30a21d-9ecd-4154-aacc-23fb378dfa60
+	queryGroup: 'Transform\05-Other queries'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+
+expression trf_Options = ```
+		// ============================================================
+		// trf_Options
+		// Purpose: Transforms lease options (break, renewal, termination)
+		// Output: Decoded option types, statuses, and notice dates
+		// Dependencies: stg_CommOptions, trf_Asset_List
+		// ============================================================
+		let
+		    // Step 1: Load the source staging table (raw lease options from Yardi)
+		    Source = stg_CommOptions,
+		
+		    // Step 2: Clean text columns for reliable joins and consistency
+		    TrimmedText = Table.TransformColumns(Source, {
+		        {"Property_Code", Text.Trim, type text}, 
+		        {"Lease_Code", Text.Trim, type text}
+		    }),
+		
+		    // Step 3: Join with asset list to restrict to active/valid properties
+		    JoinedAssets = Table.NestedJoin(
+		        TrimmedText, {"Property_Code"},
+		        trf_Asset_List, {"Asset Code"},
+		        "trf_Asset_List", JoinKind.Inner
+		    ),
+		
+		    // Step 4: Identify date columns dynamically (excluding specific case)
+		    DateColumns = List.Select(
+		        Table.ColumnNames(JoinedAssets),
+		        each Text.Contains(Text.Lower(_), "date") and not Text.Contains(_, "On or After Expiration Date")
+		    ),
+		
+		    // Step 5: Convert all detected date columns using locale "en-US"
+		    ConvertedDates = Table.TransformColumnTypes(
+		        JoinedAssets, 
+		        List.Transform(DateColumns, each {_, type date}), 
+		        "en-US"
+		    ),
+		    #"Replaced Value" = Table.ReplaceValue(ConvertedDates,".",",",Replacer.ReplaceText,{"Penalty"}),
+		
+		    // Step 6: Convert numeric fields explicitly
+		    ConvertedNumbers = Table.TransformColumnTypes(
+		        #"Replaced Value",
+		        {
+		            {"Penalty", type number}, 
+		            {"Latest_Notice_days", Int64.Type}
+		        }
+		    ),
+		
+		    // Step 7: Create unique Prop_Lease_Seq_code used throughout the model
+		    AddPropLeaseSeq = Table.AddColumn(
+		        ConvertedNumbers,
+		        "Prop_Lease_Seq_code",
+		        each Text.Combine({[Property_Code], [Lease_Code], Text.From([Amendment_Sequence], "fr-FR")}, "_"),
+		        type text
+		    ),
+		
+		    // Step 8: Calculate notice date for exercising the option
+		    AddOptionNoticeDate = Table.AddColumn(
+		        AddPropLeaseSeq,
+		        "Option Notice Date",
+		        each Date.AddDays([Expiration_Date], -[Latest_Notice_days]),
+		        type date
+		    ),
+		
+		    // Step 9: Decode Option Status
+		    AddOptionStatus = Table.AddColumn(
+		        AddOptionNoticeDate,
+		        "Option Status",
+		        each Record.FieldOrDefault(
+		            Record.FromList(
+		                {"Active", "Exercised", "Declined", "Expired", "Canceled", "Notice"},
+		                {"0", "1", "2", "3", "4", "5"}
+		            ),
+		            Text.From([Option_Status]),
+		            "Unknown"
+		        ),
+		        type text
+		    ),
+		
+		    // Step 10: Decode Option Type
+		    AddOptionType = Table.AddColumn(
+		        AddOptionStatus,
+		        "Option Type",
+		        each Record.FieldOrDefault(
+		            Record.FromList(
+		                {"Renewal", "Expansion", "Contraction", "Termination", "Right of First Offer", "Right of First Refusal"},
+		                {"0", "1", "2", "3", "4", "5"}
+		            ),
+		            Text.From([Option_Type]),
+		            "Unknown"
+		        ),
+		        type text
+		    ),
+		
+		    // Step 11: Decode Renewal Type
+		    AddRenewalType = Table.AddColumn(
+		        AddOptionType,
+		        "Option Renewal Type",
+		        each Record.FieldOrDefault(
+		            Record.FromList(
+		                {"Automatic", "Normal", "Rolling"},
+		                {"0", "1", "2"}
+		            ),
+		            Text.From([Renewal_Type]),
+		            "Unknown"
+		        ),
+		        type text
+		    ),
+		
+		    // Step 12: Decode Option Term Timing (on/after expiration)
+		    AddExpirationPosition = Table.AddColumn(
+		        AddRenewalType,
+		        "On or After Expiration Date",
+		        each Record.FieldOrDefault(
+		            Record.FromList({"On", "After"}, {"0", "1"}),
+		            Text.From([Option_Term_Type]),
+		            "Unknown"
+		        ),
+		        type text
+		    ),
+		
+		    // Step 13: Retain only useful columns for the output
+		    SelectedColumns = Table.SelectColumns(
+		        AddExpirationPosition,
+		        {
+		            "Prop_Lease_Seq_code", "On or After Expiration Date", "Expiration_Date", "Option Notice Date",
+		            "Option Status", "Option Type", "Option Renewal Type", "Who", "Penalty",
+		            "Brief_Description_Of_The_Option", "Notes"
+		        }
+		    ),
+		
+		    // Step 14: Rename columns to clean and meaningful names
+		    RenamedColumns = Table.RenameColumns(
+		        SelectedColumns,
+		        {
+		            {"Expiration_Date", "Option Expiration Date"},
+		            {"Brief_Description_Of_The_Option", "Option Description"},
+		            {"Notes", "Option Notes"},
+		            {"Who", "Option Initiator"},
+		            {"Penalty", "Option Penalty"}
+		        }
+		    )
+		in
+		    RenamedColumns
+		```
+	lineageTag: 708e8852-b7be-4dd4-a75d-3b9ae01b2dfe
+	queryGroup: 'Transform\05-Other queries'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_BankGuarantees =
+		// ============================================================
+		// trf_BankGuarantees
+		// Purpose: Aggregates bank guarantees per lease with issuer info
+		// Output: Grouped guarantees with validity periods and amounts
+		// Dependencies: stg_CommBankGuarantees, stg_CommChargeSchedules
+		// ============================================================
+		let
+		    // Step 1: Load the source staging table of bank guarantees
+		    Source = stg_CommBankGuarantees,
+		
+		    // Step 2: Clean string fields by trimming unnecessary whitespace
+		    TrimmedText = Table.TransformColumns(Source, {
+		        {"Lease_Code", Text.Trim, type text},
+		        {"Issuing_Bank", Text.Trim, type text}
+		    }),
+		    #"Filtered Rows" = Table.SelectRows(TrimmedText, each if p_test_mode_asset_code=true then  [Lease_Code] = p_lease_code_for_test else true),
+		    #"Removed Duplicates" = Table.Distinct(#"Filtered Rows"),
+		    // Step 3: Standardize issuer naming conventions (correct typo: Commmerzbank → Commerzbank)
+		    StandardizedIssuer = Table.ReplaceValue(
+		        #"Removed Duplicates",
+		        "Commmerzbank", "Commerzbank",
+		        Replacer.ReplaceText,
+		        {"Issuing_Bank"}
+		    ),
+		    #"Replaced Value1" = Table.ReplaceValue(StandardizedIssuer,".",",",Replacer.ReplaceText,{"Amount", "Amount_Received"}),
+		
+		    // Step 4: Ensure Amount is properly typed as number
+		    ChangedAmountType = Table.TransformColumnTypes(#"Replaced Value1", {
+		        {"Amount", type number}
+		    }),
+		
+		    // Step 5: Replace null currency codes with default "eur" to avoid blanks in logic
+		    DefaultCurrency = Table.ReplaceValue(
+		        ChangedAmountType,
+		        null, "eur",
+		        Replacer.ReplaceValue,
+		        {"Currency_Code"}
+		    ),
+		
+		    // Step 6: Group records to aggregate total bank guarantee per lease, period, currency, and bank
+		    GroupedGuarantees = Table.Group(
+		        DefaultCurrency,
+		        {"Lease_Code", "From_Date", "To_Date", "Currency_Code", "Issuing_Bank"},
+		        {{"Bank guarantee", each List.Sum([Amount]), type number}}
+		    ),
+		
+		    // Step 7: Optional inner join with stg_CommChargeSchedules to validate lease codes (or filter valid ones)
+		   // Consider buffering both tables before join if datasets are large or dynamic --
+		    MergedLeases = Table.NestedJoin(
+		        GroupedGuarantees,
+		        {"Lease_Code"},
+		        stg_CommChargeSchedules,
+		        {"Lease_Code"},
+		        "stg_CommChargeSchedules",
+		        JoinKind.Inner
+		    ),
+		
+		    // Step 8: Remove the joined charge schedule table if not used further (was used only for filtering)
+		    Cleaned = Table.RemoveColumns(MergedLeases, {"stg_CommChargeSchedules"}),
+		
+		    // Step 9: Dynamically find all date-like columns (excluding unwanted ones like version tracking)
+		    DateColumns = List.Select(
+		        Table.ColumnNames(Cleaned),
+		        each Text.Contains(Text.Lower(_), "date") and not Text.Contains(_, "src_version_date")
+		    ),
+		
+		    // Step 10: Convert all identified date columns using US date format (ensures locale consistency)
+		    TransformedDates = Table.TransformColumnTypes(
+		        Cleaned,
+		        List.Transform(DateColumns, each {_, type date}),
+		        "en-US"
+		    ),
+		    #"Replaced Value" = Table.ReplaceValue(TransformedDates,"","eur",Replacer.ReplaceValue,{"Currency_Code"})
+		
+		in
+		    #"Replaced Value"
+	lineageTag: c86f9853-5d70-489e-a245-5e5b49b306db
+	queryGroup: 'Transform\05-Other queries'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_CPIIndexDetails = ```
+		// ============================================================
+		// trf_CPIIndexDetails
+		// Purpose: Unpivots CPI index values from monthly columns to rows
+		// Output: Index code, year, month, and CPI value per row
+		// Dependencies: stg_CommCPIIndexDetails
+		// ============================================================
+		let
+		    // Step 1: Load CPI index source data
+		    Source = stg_CommCPIIndexDetails,
+		
+		    // Step 2: Keep only relevant columns (index code, year, description, and monthly values)
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"Indexation_Code", "Year", "Indexation_Description", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"}),
+		    #"Unpivoted Columns" = Table.UnpivotOtherColumns(#"Removed Other Columns", {"Indexation_Code", "Year", "Indexation_Description"}, "Month Name", "CPI Value"),
+		    #"Replaced Value" = Table.ReplaceValue(#"Unpivoted Columns",".",",",Replacer.ReplaceText,{"CPI Value"}),
+		    #"Added Custom" = Table.AddColumn(#"Replaced Value", "Indexation_month", each Record.FieldOrDefault(
+		    Record.FromList(
+		       { "1", "2", "3", "4","5", "6", "7", "8", "9","10", "11","12"} , 
+		        {"Jan", "Feb", "Mar", "Apr", "May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"})
+		        , Text.From([Month Name]), "Unknown")),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom",{{"Indexation_month", Int64.Type}, {"CPI Value", type number}, {"Year", Int64.Type}}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Month Name"})
+		in
+		    #"Removed Columns"
+		```
+	lineageTag: 1f89068a-cfc6-4e7f-9b65-f9bbc44609d8
+	queryGroup: 'Transform\05-Other queries'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Units_enhanced = ```
+		// ============================================================
+		// trf_Units_enhanced
+		// Purpose: Enhances units with normalized parking codes
+		// Output: Units with cleaned Unit_Code and Prop_Unit_Code keys
+		// Dependencies: trf_Units
+		// ============================================================
+		let
+		    // Step 1: Load the source table with base unit data
+		    Source = trf_Units,
+		
+		    // Step 2: Rename Unit_Code to preserve the original before transformation
+		    Renamed = Table.RenameColumns(Source,{{"Unit_Code", "Unit_Code_original"}, {"Prop_Unit_Code", "Prop_Unit_Code_original"}}),
+		
+		    // Step 4: Create new Unit_Code based on Parking logic
+		    AddCleanedUnitCode = Table.AddColumn(
+		        Renamed,
+		        "Unit_Code",
+		        each 
+		            if Text.Contains([Unit Rental_Type], "Parking") then 
+		                [Unit Floor_Code] & "." &
+		                (                
+		 if [Unit Rental_Type] = "Parking Electric" then "PKEL"
+		else if [Unit Rental_Type] = "Parking Motorcycles" then "PKGM"
+		else if [Unit Rental_Type] = "Parking Bikes" then "PKGV"
+		else if [Unit Rental_Type] = "Parking Covered" then "PKGC"
+		else if [Unit Rental_Type] = "Parking Uncovered" then "PKGU"
+		                    else "PKG"
+		                )
+		            else [Unit_Code_original],
+		        type text
+		    ),
+		    #"Added Custom" = Table.AddColumn(AddCleanedUnitCode, "Custom", each if Text.Contains([Unit_Code],"PKEL") then "Parking Electric" else [Unit Rental_Type],type text),
+		    #"Removed Columns" = Table.RemoveColumns(#"Added Custom",{"Unit Rental_Type"}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns",{{"Custom", "Unit Rental_Type"}}),
+		
+		    // Step 5: Create Prop_Unit_Code by combining Property and Unit codes
+		    AddPropUnitCode = Table.AddColumn(
+		        #"Renamed Columns",
+		        "Prop_Unit_Code",
+		        each Text.Combine({[Property_Code], [Unit_Code]}, "_"),
+		        type text
+		    )
+		in
+		    AddPropUnitCode
+		```
+	lineageTag: 57f1ada5-f193-4c91-83ed-5f5fbfb9f8da
+	queryGroup: 'Transform\0-Assets has aera for lease'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Lease_Vacancy_attributes =
+		// ============================================================
+		// trf_Lease_Vacancy_attributes
+		// Purpose: Creates vacancy lease records for append to trf_Leases
+		// Output: Minimal lease attributes for vacancy placeholders
+		// Dependencies: trf_Asset_Vacancy_attributes
+		// ============================================================
+		let
+		    // Step 1: Load the source vacancy attributes table
+		    Source = trf_Asset_Vacancy_attributes,
+		
+		    // Step 2: Keep only the columns needed for output
+		    SelectColumns = Table.SelectColumns(Source,{"Asset Code", "Lease Name", "Lease Code", "Prop_Lease_Seq_Code"}),
+		
+		    // Step 3: Remove duplicate rows to ensure unique combinations
+		    RemoveDuplicates = Table.Distinct(SelectColumns)
+		
+		in
+		    // Final output
+		    RemoveDuplicates
+	lineageTag: 56b7a9fb-061e-4a99-a71c-85b52d0284c7
+	queryGroup: 'Transform\3-Create lease table and its attributes'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Rent_Charges_with_Amount_local_cur =
+		// ============================================================
+		// trf_Rent_Charges_with_Amount_local_cur
+		// Purpose: Groups rent charges by key dimensions (excluding Free Rent)
+		// Output: Aggregated annual rent amounts per lease/unit
+		// Dependencies: trf_Charges_with_Amount_local_cur
+		// ============================================================
+		let
+		    // Step 1: Load base data with allocated charges per unit
+		    Source = trf_Charges_with_Amount_local_cur,
+		    #"Filtered Rows" = Table.SelectRows(Source, each ([Charge Type] <> "Rent Free")),
+		
+		    // Step 7: Dynamically compute columns to group by (exclude measure columns only)
+		    GroupingColumns = List.RemoveItems(
+		        Table.ColumnNames(#"Filtered Rows"),
+		        {"Annual_Amount_cur", "Lease Name", "Lease Code", "Id","Charge Description","Charge_Code","Contracted Area","Nb Parking","Unit_Code", "Unit Floor_Code","Unit Rental_Type"}
+		    ),
+		
+		    // Step 8: Group and sum annual amounts
+		    Grouped = Table.Group(
+		        #"Filtered Rows",
+		        GroupingColumns,
+		        {{"Annual_Amount_cur", each List.Sum([Annual_Amount_cur]), type nullable number}}
+		    ),
+		
+		    FinalTable= Table.SelectRows(Grouped, each ([Annual_Amount_cur] <> 0))
+		in
+		    FinalTable
+	lineageTag: a60008da-8f40-434a-8abf-57dbd18daf53
+	queryGroup: 'Transform\4-Enhance charge schedule\4-5-Calculate final Charges and add vacancy items'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Parking_rented =
+		let
+		    // Step 1: Load the base source table containing charge details with area info
+		    Source = Table.Buffer( trf_UnitsXrefLeases_Parkings_with_period_area),
+		
+		    // Step 2: Keep only rows where parking is actually present
+		    FilteredParking = Table.SelectRows(Source, each [Nb Parking] <> 0),
+		    #"Sorted Rows" = Table.Sort(FilteredParking,{{"Prop_Unit_Code", Order.Ascending}}),
+		    // Step 4: Keep only necessary columns for joining and aggregation
+		    ReducedColumns = Table.SelectColumns(#"Sorted Rows",{"Unit_Code", "Rent_Increase_Start_Date", "Rent_Increase_End_Date", "Prop_Lease_Seq_Code", "Unit Floor_Code", "Unit_Code_New", "Unit Rental_Type", "Prop_Unit_Code", "Nb Parking"}),
+		
+		    // Step 3: Remove duplicates based on Lease/Unit/Start date to avoid double counting
+		    UniqueByLeaseUnitDate = Table.Distinct(
+		        ReducedColumns,
+		        {"Prop_Lease_Seq_Code", "Unit_Code", "Rent_Increase_Start_Date"}
+		    ),
+		
+		    // Step 8: Create a unique identifier at the lease+unit level
+		    AddItemId = Table.AddColumn(
+		        UniqueByLeaseUnitDate,
+		        "ItemId",
+		        each Text.Combine({[Prop_Lease_Seq_Code], [Unit_Code_New]}, "_"),
+		        type text
+		    ),
+		
+		    // Step 9: Group by lease period and ItemId to calculate total Nb Parking per combination
+		    Grouped = Table.Group(AddItemId, {"Rent_Increase_Start_Date", "Rent_Increase_End_Date", "ItemId", "Prop_Unit_Code", "Prop_Lease_Seq_Code", "Unit_Code_New", "Unit Floor_Code", "Unit Rental_Type"}, {{"Nb Parking", each List.Sum([Nb Parking]), type nullable number}}),
+		    #"Renamed Columns" = Table.RenameColumns(Grouped,{{"Unit_Code_New", "Unit_Code"}})
+		in
+		    #"Renamed Columns"
+	lineageTag: 2f69aaa7-72b3-4586-9e2d-92966166771e
+	queryGroup: 'Transform\4-Enhance charge schedule\4-6-Parkings'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_ChargeSchedule_Currency =
+		let
+		    Source = Table.Buffer(trf_ChargeSchedule),
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"Currency", "Rate_provider", "Rate_Type", "Id"})
+		in
+		    #"Removed Other Columns"
+	lineageTag: 012e8d50-08d8-4325-8dd3-691c28fd9d5e
+	queryGroup: 'Transform\4-Enhance charge schedule\4-2-Split Charge Schedule between charges and other infos'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Charges_All_Units_with_period_area = ```
+		let
+		    // Step 1: Load source table containing charges with unit codes
+		    Source = trf_Charges_All_Units,
+		
+		    // Step 2: Join with surface area data on Prop_Unit_Code to retrieve area and date ranges
+		    JoinWithSQFT = Table.NestedJoin(
+		        Source,
+		        {"Prop_Unit_Code"},
+		        trf_SQFTs,
+		        {"Prop_Unit_Code"},
+		        "trf_SQFT_From_to",
+		        JoinKind.LeftOuter
+		    ),
+		
+		    // Step 3: Expand the relevant fields from SQFT table (duplicates rows when multiple SQFT periods)
+		    ExpandedSQFT = Table.ExpandTableColumn(
+		        JoinWithSQFT,
+		        "trf_SQFT_From_to",
+		        {"Date Start","Date End","Contracted Area","Nb Parking"},
+		        {"Date Start","Date End","Contracted Area","Nb Parking"}
+		    ),
+		
+		    // Step 4: Duplicate original rent increase dates
+		    AddStartOriginal = Table.AddColumn(
+		        ExpandedSQFT,
+		        "Rent_Increase_Start_Date_original",
+		        each [Rent_Increase_Start_Date],
+		        type date
+		    ),
+		    AddEndOriginal = Table.AddColumn(
+		        AddStartOriginal,
+		        "Rent_Increase_End_Date_original",
+		        each [Rent_Increase_End_Date],
+		        type date
+		    ),
+		
+		    // Step 5: Replace null Rent Increase End Dates with a default far future date (work column)
+		    AddRentEndCopy = Table.AddColumn(
+		        AddEndOriginal,
+		        "Rent_Increase_End_Date_Copy",
+		        each if [Rent_Increase_End_Date] = null then #date(2999, 12, 31) else [Rent_Increase_End_Date],
+		        type date
+		    ),
+		
+		    // Step 6: Replace null Area End Dates with far future date (work column)
+		    AddAreaEndCopy = Table.AddColumn(
+		        AddRentEndCopy,
+		        "Area_End_Copy",
+		        each if [Date End] = null then #date(2999, 12, 31) else [Date End],
+		        type date
+		    ),
+		
+		    // Step 7: Overlap check between rent increase period and area period
+		    AddIsOverlap = Table.AddColumn(
+		        AddAreaEndCopy,
+		        "Is Overlap",
+		        each
+		            if [Contracted Area] = null or [Date Start] = null then
+		                true
+		            else
+		                ([Rent_Increase_Start_Date] <= [Area_End_Copy])
+		                and ([Rent_Increase_End_Date_Copy] >= [Date Start]),
+		        type logical
+		    ),
+		
+		    // Step 8: Compute split start/end (max/min on overlap)
+		    AddSplitStart = Table.AddColumn(
+		        AddIsOverlap,
+		        "Rent_Increase_Start_Split",
+		        each
+		            if [Contracted Area] = null or [Date Start] = null then
+		                [Rent_Increase_Start_Date]
+		            else if [Is Overlap] then
+		                if [Rent_Increase_Start_Date] >= [Date Start] then [Rent_Increase_Start_Date] else [Date Start]
+		            else
+		                null,
+		        type date
+		    ),
+		
+		    AddSplitEnd = Table.AddColumn(
+		        AddSplitStart,
+		        "Rent_Increase_End_Split",
+		        each
+		            if [Contracted Area] = null or [Date Start] = null then
+		                [Rent_Increase_End_Date_Copy]
+		            else if [Is Overlap] then
+		                if [Rent_Increase_End_Date_Copy] <= [Area_End_Copy] then [Rent_Increase_End_Date_Copy] else [Area_End_Copy]
+		            else
+		                null,
+		        type date
+		    ),
+		
+		    // Step 9: Keep only relevant rows (overlap OR no area provided)
+		    KeepRelevant = Table.SelectRows(
+		        AddSplitEnd,
+		        each ([Contracted Area] = null) or ([Is Overlap] = true)
+		    ),
+		
+		    // Step 10: Replace original columns with split values
+		    ReplaceStartWithSplit = Table.RemoveColumns(KeepRelevant, {"Rent_Increase_Start_Date"}),
+		    RenameSplitStartToOriginal = Table.RenameColumns(
+		        ReplaceStartWithSplit,
+		        {{"Rent_Increase_Start_Split", "Rent_Increase_Start_Date"}}
+		    ),
+		
+		    ReplaceEndWithSplit = Table.RemoveColumns(RenameSplitStartToOriginal, {"Rent_Increase_End_Date"}),
+		    RenameSplitEndToOriginal = Table.RenameColumns(
+		        ReplaceEndWithSplit,
+		        {{"Rent_Increase_End_Split", "Rent_Increase_End_Date"}}
+		    ),
+		
+		    // Step 11: Cleanup technical columns (optional)
+		    Cleanup = Table.RemoveColumns(
+		        RenameSplitEndToOriginal,
+		        {"Rent_Increase_End_Date_Copy", "Area_End_Copy", "Is Overlap", "Date End", "Date Start"}
+		    ),
+		
+		    // Step 12: Rename the annual amount column to rerealestatect its upcoming use for splitting
+		    RenamedAmountColumn = Table.RenameColumns(
+		        Cleanup, 
+		        {{"Annual_Amount_cur", "Annual_Amount_cur_to_split"}}
+		    ),
+		    #"Sorted Rows" = Table.Sort(RenamedAmountColumn,{{"Rent_Increase_Start_Date_original", Order.Ascending},{"Charge Type", Order.Ascending},{"Prop_Lease_Seq_Code", Order.Ascending}})
+		in
+		    #"Sorted Rows"
+		```
+	lineageTag: e3ff4535-f6d4-49a8-aefd-741864391600
+	queryGroup: 'Transform\4-Enhance charge schedule\4-4-For multiple unit count, split amount per area'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Charges_Not_MultipleSC =
+		let
+		    // Step 1: Load the base table containing charge schedules with area/period information
+		    Source = trf_Charges_All_Units_with_period_area,
+		
+		    // Step 2: Filter to keep only rows where either:
+		    // - Charge Type is not "Service Charges", or
+		    // - Id = 1 (preserving the first row even if it's a Service Charge)
+		    FilteredRows = Table.SelectRows(Source, each not([Count] <> 1 and [Charge Type] = "Service Charges"))
+		in
+		    FilteredRows
+	lineageTag: edfa0410-39f7-4c35-99aa-03f54b5f5041
+	queryGroup: 'Transform\4-Enhance charge schedule\4-4-For multiple unit count, split amount per area'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Charges_MultipleSC_Grouped = ```
+		let
+		    // Step 1: Load source data containing all unit charges with area info
+		    Source = trf_Charges_All_Units_with_period_area,
+		    // Step 2: Filter only service charges that are NOT the first row (Id <> 1)
+		    FilteredServiceCharges = Table.SelectRows(Source, each [Count] <> 1 and [Charge Type] = "Service Charges"),
+		
+		    // Step 3: Add rental type info from unit reference table
+		    JoinedWithUnits = Table.NestedJoin(FilteredServiceCharges, {"Prop_Unit_Code"}, trf_Units, {"Prop_Unit_Code"}, "trf_Units", JoinKind.LeftOuter),
+		    ExpandedUnits = Table.ExpandTableColumn(JoinedWithUnits, "trf_Units", {"Unit Rental_Type"}, {"Unit Rental_Type"}),
+		
+		    // Step 4: Group by unit and charge info, aggregating area and parking by unit type
+		    GroupedByUnitType = Table.Group(
+		        ExpandedUnits, 
+		        {"Charge_Code", "Rent_Increase_Start_Date", "Rent_Increase_End_Date","Prop_Lease_Seq_Code", "Annual_Amount_cur_to_split", "Id", "Unit Rental_Type"}, 
+		        {
+		            {"Sum Area Unit Type", each List.Sum([Contracted Area]), type nullable number},
+		            {"Sum ParkingUnit Type", each List.Sum([Nb Parking]), type nullable number},
+		            {"Data", each _, type table [Charge_Code=text, Rent_Increase_Start_Date=nullable date, Rent_Increase_End_Date=nullable date, Prop_Unit_Code=text, Prop_Lease_Seq_Code=text, Charge Type=nullable text, Charge Description=nullable text, Annual_Amount_cur_to_split=number, Id=number, Count=number, Contracted Area=nullable number, Nb Parking=nullable number, Unit Rental_Type=nullable text]}
+		        }
+		    ),
+		    // Step 5: Group again to find the max area per lease/charge/period combination
+		    GroupedByMaxArea = Table.Group(
+		        GroupedByUnitType, 
+		        {"Charge_Code", "Rent_Increase_Start_Date", "Rent_Increase_End_Date", "Annual_Amount_cur_to_split", "Prop_Lease_Seq_Code", "Id"}, 
+		        {
+		            {"Max Area", each List.Max([Sum Area Unit Type]), type nullable number},
+		            {"Data2", each _, type table [Charge_Code=text, Rent_Increase_Start_Date=nullable date, Rent_Increase_End_Date=nullable date, Prop_Unit_Code=text, Prop_Lease_Seq_Code=text, Annual_Amount_cur_to_split=number, Id=number, Unit Rental_Type=nullable text, Sum Area Unit Type=nullable number, Sum ParkingUnit Type=nullable number, Data=table]}
+		        }
+		    ),
+		
+		    // Step 6: Expand inner grouping to retrieve necessary fields
+		    ExpandedData2 = Table.ExpandTableColumn(GroupedByMaxArea, "Data2", {"Unit Rental_Type", "Sum Area Unit Type", "Data"}, {"Unit Rental_Type", "Sum Area Unit Type", "Data"}),
+		
+		    // Step 7: Final grouping to prepare for split logic (or for next transformations)
+		    FinalGrouping = Table.Group(
+		        ExpandedData2, 
+		        {"Charge_Code", "Rent_Increase_Start_Date", "Rent_Increase_End_Date", "Annual_Amount_cur_to_split", "Prop_Lease_Seq_Code", "Id"}, 
+		        {
+		            {"Count", each Table.RowCount(_), Int64.Type},
+		            {"DataCount", each _, type table [Charge_Code=text, Rent_Increase_Start_Date=nullable date, Rent_Increase_End_Date=nullable date, Annual_Amount_cur_to_split=number, Prop_Lease_Seq_Code=text, Id=number, Max Area=nullable number, Unit Rental_Type=nullable text, Sum Area Unit Type=nullable number, Data=nullable table]}
+		        }
+		    )
+		in
+		    FinalGrouping
+		```
+	lineageTag: 538402ae-d989-4d4d-927b-c7107649dc2c
+	queryGroup: 'Transform\4-Enhance charge schedule\4-4-For multiple unit count, split amount per area'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Charges_MultipleSC_MultipleUnit = ```
+		let
+		    // Step 1: Load grouped service charges (filtered for multiple service charge units)
+		    Source = trf_Charges_MultipleSC_Grouped,
+		
+		    // Step 2: Keep only cases where multiple rows (units) exist in the group
+		    FilteredMultipleUnits = Table.SelectRows(Source, each [Count] <> 1),
+		
+		    // Step 3: Expand the grouped "DataCount" table to access nested values
+		    ExpandedDataCount = Table.ExpandTableColumn(
+		        FilteredMultipleUnits, 
+		        "DataCount", 
+		        {"Max Area", "Unit Rental_Type", "Sum Area Unit Type", "Data"}, 
+		        {"Max Area", "Unit Rental_Type", "Sum Area Unit Type", "Data"}
+		    ),
+		
+		    // Step 4: Keep only records where the sum of unit type area equals the max area
+		    // → implies this unit type has the largest share of space
+		    FilteredByAreaMatch = Table.SelectRows(ExpandedDataCount, each [Max Area] = [Sum Area Unit Type]),
+		
+		    // Step 5: Expand the inner grouped "Data" table to get back original fields
+		    ExpandedData = Table.ExpandTableColumn(
+		        FilteredByAreaMatch, 
+		        "Data", 
+		        {"Charge Description", "Charge Type", "Prop_Unit_Code", "Contracted Area", "Nb Parking"}, 
+		        {"Charge Description", "Charge Type", "Prop_Unit_Code", "Contracted Area", "Nb Parking"}
+		    ),
+		
+		    // Step 6: Remove intermediate columns that are no longer useful
+		    CleanedResult = Table.RemoveColumns(
+		        ExpandedData, 
+		        {"Count", "Max Area", "Unit Rental_Type", "Sum Area Unit Type"}
+		    )
+		in
+		    CleanedResult
+		```
+	lineageTag: 5a222d7f-b608-4707-aad4-3f7841f1d514
+	queryGroup: 'Transform\4-Enhance charge schedule\4-4-For multiple unit count, split amount per area'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Charges_MultipleSC_UniqueUnit =
+		let
+		    // Step 1: Load preprocessed grouped charges with multiple unit types
+		    Source = trf_Charges_MultipleSC_Grouped,
+		
+		    // Step 2: Keep only those with a unique rental type (Count = 1)
+		    FilteredUniqueUnits = Table.SelectRows(Source, each [Count] = 1),
+		
+		    // Step 3: Expand the inner "DataCount" table to access the "Data" field
+		    ExpandedDataCount = Table.ExpandTableColumn(FilteredUniqueUnits, "DataCount", {"Data"}, {"Data"}),
+		
+		    // Step 4: Expand the nested "Data" column to flatten the charge and unit info
+		    ExpandedData = Table.ExpandTableColumn(
+		        ExpandedDataCount,
+		        "Data",
+		        {"Charge Description", "Charge Type", "Prop_Unit_Code", "Contracted Area", "Nb Parking"},
+		        {"Charge Description", "Charge Type", "Prop_Unit_Code", "Contracted Area", "Nb Parking"}
+		    ),
+		
+		    // Step 5: Remove the now-unnecessary Count column
+		    CleanedTable = Table.RemoveColumns(ExpandedData, {"Count"})
+		
+		in
+		    CleanedTable
+	lineageTag: 2cf7da81-d5b7-4f79-b791-5af87b275f76
+	queryGroup: 'Transform\4-Enhance charge schedule\4-4-For multiple unit count, split amount per area'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Charges_with_areas_amounts = ```
+		let
+		    // Step 1: Combine charge datasets that were processed under different split logic
+		    Source = trf_Charges_Combine,
+		    #"Sorted Rows" = Table.Sort(Source,{{"Charge Type", Order.Ascending}}),
+		
+		    // Step 2: Group by lease + charge key to aggregate total area and parking per group
+		    GroupedByLease = Table.Group(
+		        #"Sorted Rows",
+		        {"Charge Type", "Rent_Increase_Start_Date", "Rent_Increase_End_Date", "Rent_Increase_Start_Date_original", "Rent_Increase_End_Date_original",  "Prop_Lease_Seq_Code", "Id"},
+		        {
+		            {"Total Contracted Area", each List.Sum([Contracted Area]), type nullable number},
+		            {"Total Parking", each List.Sum([Nb Parking]), type nullable number},
+		            {"Data", each _, type table [
+		                Charge_Code=text, Rent_Increase_Start_Date=nullable date, Rent_Increase_End_Date=nullable date,
+		                Prop_Unit_Code=text, Prop_Lease_Seq_Code=text, Charge Type=text, Charge Description=text,
+		                Annual_Amount_cur_to_split=number, Id=number, Count=number, Contracted Area=number, Nb Parking=number
+		            ]}
+		        }
+		    ),
+		
+		    // Step 3: Flatten back to row level from grouped structure
+		    ExpandedData = Table.ExpandTableColumn(
+		        GroupedByLease,
+		        "Data",
+		        {"Charge_Code", "Annual_Amount_cur_to_split", "Charge Description", "Prop_Unit_Code", "Count", "Contracted Area", "Nb Parking"}
+		    ),
+		
+		    // Step 4: Allocate amount per unit using area or parking weight
+		    AllocatedAmounts = Table.AddColumn(
+		        ExpandedData,
+		        "Annual_Amount_cur",
+		        each 
+		            if [Count] = 1 then [Annual_Amount_cur_to_split]
+		            else if ([Total Contracted Area] = null or [Total Contracted Area] = 0) then
+		                if [Total Parking] = 0 then 0 
+		                else [Annual_Amount_cur_to_split] * [Nb Parking] / [Total Parking]
+		            else 
+		                [Annual_Amount_cur_to_split] * [Contracted Area] / [Total Contracted Area],
+		        type number
+		    ),
+		
+		    // Step 6: Buffer the currency table for better performance in join
+		    BufferedCurrency = Table.Buffer(trf_ChargeSchedule_Currency),
+		
+		    // Step 7: Join with currency info using charge ID
+		    JoinCurrency = Table.NestedJoin(AllocatedAmounts, {"Id"}, BufferedCurrency, {"Id"}, "CurrencyInfo", JoinKind.LeftOuter),
+		    // Step 5: Remove temporary columns used for allocation
+		    Cleaned = Table.RemoveColumns(
+		        JoinCurrency,
+		        {"Annual_Amount_cur_to_split", "Total Contracted Area", "Total Parking", "Count", "Contracted Area", "Nb Parking","Id"}
+		    ),
+		    ExpandedCurrency = Table.ExpandTableColumn(Cleaned, "CurrencyInfo", {"Currency", "Rate_provider", "Rate_Type"}),
+		    #"Added Index" = Table.AddIndexColumn(ExpandedCurrency, "Index", 1, 1, Int64.Type),
+		
+		    // Step 8: Join with indexation metadata (CPI name, method, and value)
+		    JoinIndexation = Table.NestedJoin(
+		        #"Added Index",
+		        {"Prop_Lease_Seq_Code", "Rent_Increase_Start_Date_original", "Rent_Increase_End_Date_original"},
+		        trf_ChargeSchedule_Indexation,
+		        {"Prop_Lease_Seq_Code", "Rent_Increase_Start_Date", "Rent_Increase_End_Date"},
+		        "IndexationInfo",
+		        JoinKind.LeftOuter
+		    ),
+		    ExpandedIndexation = Table.ExpandTableColumn(
+		        JoinIndexation, 
+		        "IndexationInfo", 
+		        {
+		            "Rent Indexation Increase", 
+		            "Index_Date", 
+		            "CPI Index", "Previous Indexation date", 
+		            "Last Index Value",  "Next Indexation date"
+		        }
+		    ),
+		    JoinIndexationMethod = Table.NestedJoin(
+		        ExpandedIndexation,
+		        {"Prop_Lease_Seq_Code"},
+		        trf_RentCharges_IndexationMethod,
+		        {"Prop_Lease_Seq_Code"},
+		        "IndexationInfo",
+		        JoinKind.LeftOuter
+		    ),
+		    ExpandedIndexationMethod = Table.ExpandTableColumn(
+		        JoinIndexationMethod, 
+		        "IndexationInfo", 
+		        {
+		            "Index_Month", 
+		            "Index Method", 
+		            "Index Name", 
+		            "Next Indexation month"
+		        }
+		    ),
+		    // Step 9: Join with invoice frequency table (if separate from indexation logic)
+		    Join_Invoice_Frequency = Table.NestedJoin(
+		        ExpandedIndexationMethod,
+		        {"Prop_Lease_Seq_Code", "Rent_Increase_Start_Date_original", "Rent_Increase_End_Date_original"},
+		        trf_ChargeSchedule_Invoice_Frequency,
+		        {"Prop_Lease_Seq_Code", "Rent_Increase_Start_Date", "Rent_Increase_End_Date"},
+		        "Invoice_Frequency_Info",
+		        JoinKind.LeftOuter
+		    ),
+		    Expanded_Invoice_Frequency = Table.ExpandTableColumn(
+		        Join_Invoice_Frequency, 
+		        "Invoice_Frequency_Info", 
+		        {"Invoice Frequency"}
+		    ),
+		    #"Removed Duplicates" = Table.Distinct(Expanded_Invoice_Frequency, {"Index"}),
+		
+		    // Step 10: Append asset-level vacancies (VACANCY rows are treated like charge rows)
+		    AppendedVacancies = Table.Combine({#"Removed Duplicates", trf_Asset_Vacancy_attributes}),
+		
+		    // Step 11: Remove context columns not needed in visual/reporting layer
+		    FinalTable = Table.RemoveColumns(AppendedVacancies, {"Lease Name", "Lease Code", "ItemId", "Asset Code","Index"}),
+		    #"Changed Type" = Table.TransformColumnTypes(FinalTable,{{"Index Method", type text}, {"Invoice Frequency", type text}, {"Charge Type", type text}})
+		in
+		    #"Changed Type"
+		```
+	lineageTag: e8017620-bc73-4299-b3cd-23730c94446e
+	queryGroup: 'Transform\4-Enhance charge schedule\4-5-Calculate final Charges and add vacancy items'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Free_Rents_local_cur = ```
+		let
+		    // Step 1: Load source data with all local currency charge allocations
+		    Source = trf_Charges_with_Amount_local_cur,
+		
+		    // Step 2: Filter to keep only Rent Free charges
+		    FilteredRentFree = Table.SelectRows(Source, each ([Charge Type] = "Rent Free")),
+		
+		    // Step 3: Group by detailed breakdown (period, lease, unit, charge) to compute total rent-free value
+		    Grouped = Table.Group(
+		        FilteredRentFree,
+		        {
+		            "Rent_Increase_Start_Date", "Rent_Increase_End_Date", "Rent_Increase_Start_Date_original", "Rent_Increase_End_Date_original", 
+		            "Charge_Code", "Charge Description", "Prop_Unit_Code", "ItemId",
+		            "Currency", "Rate_provider", "Rate_Type"
+		        },
+		        {{"Rent_Free_cur", each List.Sum([Annual_Amount_cur]), type nullable number}}
+		    ),
+		
+		    // Step 4: Optional cleanup — remove rows with 0 rent-free value
+		    Cleaned = Table.SelectRows(Grouped, each ([Rent_Free_cur] <> 0))
+		
+		in
+		    Cleaned
+		```
+	lineageTag: 47ef8e2e-0ba8-4d08-9d48-90be02ab366c
+	queryGroup: 'Transform\4-Enhance charge schedule\4-5-Calculate final Charges and add vacancy items'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+
+expression trf_ChargeSchedule_Indexation = ```
+		let
+		    // STEP 1: Load and buffer the source table to prevent recomputation in later steps
+		    Source = Table.Buffer(trf_RentCharges_Data),
+		    // STEP 2: Identify rows that are "Indexation Increase" based on description or presence of Index_Date
+		    Add_Rent_Indexation_Label = Table.AddColumn(Source, "Rent Indexation Increase", each 
+		        if Text.Contains(Text.Upper([Description]), "INDEX") //or [Index_Date] <> null  
+		           then  "Indexation Increase" 
+		        else null, 
+		        type text
+		    ),
+		
+		    // STEP 3: Filter rows with non-empty CPI Index
+		    Filter_On_CPI_Index_Not_Empty = Table.SelectRows(Add_Rent_Indexation_Label, each 
+		        Text.Trim(Text.From([CPI Index])) <> "" and [CPI Index] <> null
+		    ),
+		
+		    // STEP 4: Keep only the relevant columns for indexation processing
+		    Select_Indexation_Columns = Table.SelectColumns(Filter_On_CPI_Index_Not_Empty, {
+		        "Prop_Lease_Seq_Code", "Rent_Increase_Start_Date", "Rent_Increase_End_Date",
+		        "Index_Month", "Rent Indexation Increase", "Index_Interval", "Index_Date",
+		        "Next_Increase_Date_After", "Number_of_Months_before_Index_Month",
+		        "Index Method", "CPI Index","Lease_Start_Date"
+		    }),
+		
+		    // STEP 5: Remove duplicates to clean data
+		    Remove_Duplicates = Table.Distinct(Select_Indexation_Columns),
+		
+		    // STEP 6: Sort by lease and increase start date
+		    Sort_By_Lease_And_Date = Table.Sort(Remove_Duplicates, {
+		        {"Rent_Increase_Start_Date", Order.Ascending}
+		    }),
+		
+		    // STEP 7: Add previous indexation date per lease
+		    // This uses a local row index and shifts to get previous values
+		    Grouped = Table.Group(Sort_By_Lease_And_Date, {"Prop_Lease_Seq_Code"}, {
+		        {"WithPrevious", (tbl) =>
+		            let
+		                Buffered = Table.Buffer(tbl),
+		                Indexed = Table.AddIndexColumn(Buffered, "RowIndex", 0, 1),
+		                WithPrevious = Table.AddColumn(Indexed, "Previous Indexation date", 
+		                    each if [Lease_Start_Date]>=[Rent_Increase_Start_Date] then null else
+		                    try Indexed{[RowIndex]-1}[Rent_Increase_Start_Date] otherwise null, type date),
+		                Cleaned = Table.RemoveColumns(WithPrevious, {"RowIndex"})
+		            in
+		                Cleaned,
+		        type table [any=any]}
+		    }),
+		
+		    // STEP 8: Recombine grouped tables
+		    Combine_Previous_Indexation_Results = Table.Combine(Grouped[WithPrevious]),
+		    #"Removed Columns1" = Table.RemoveColumns(Combine_Previous_Indexation_Results,{"Previous Indexation date"}),
+		    #"Duplicated Column" = Table.DuplicateColumn(#"Removed Columns1", "Rent_Increase_Start_Date", "Previous Indexation date"),
+		
+		    // STEP 9: Add year of previous indexation date
+		    Add_Previous_Indexation_Year = Table.AddColumn(#"Duplicated Column", "Previous Indexation Year", each 
+		        Date.Year([Previous Indexation date]), Int64.Type
+		    ),
+		
+		    // STEP 10: Compute CPI Month for this indexation
+		    Current_CPI_Month = Table.AddColumn(Add_Previous_Indexation_Year, "CPI Month of this indexation", each 
+		    if [Index Method] = "Relative" or [Index Method] = "Base Relative" then
+		        if [Index_Month] <> null and [Index_Month] <> 0  and [Number_of_Months_before_Index_Month] <> null then
+		            Date.Month(Date.AddMonths(#date(2000, [Index_Month], 1), -[Number_of_Months_before_Index_Month]))
+		        else 
+		            0
+		    else
+		        if [Index_Date] <> null then 
+		            Date.Month([Index_Date])
+		        else 
+		            0,
+		    Int64.Type
+		),
+		    // STEP 11: Compute next indexation date
+		    Next_Indexation_Date = Table.AddColumn(Current_CPI_Month, "Next Indexation date", each 
+		        let
+		            baseDate = Date.AddMonths([Rent_Increase_Start_Date], [Next_Increase_Date_After]),
+		finalDate = if baseDate <=[Rent_Increase_Start_Date] then Date.AddMonths(baseDate, 12) else baseDate
+		        in
+		            #date(Date.Year(finalDate), 
+		                  if [Index Method]="Base Relative" then [Index_Month] else Date.Month(finalDate), 
+		                  Date.Day(finalDate)),
+		        type date
+		    ),
+		
+		    // STEP 12: Compute date to retrieve index value (date used for CPI lookup)
+		    Add_Next_Index_Value_Date = Table.AddColumn(Next_Indexation_Date, "Next Index value date", each
+		        let
+		            nextDate = [Next Indexation date],
+		            indexMonth = if [CPI Month of this indexation]<> 0 then [CPI Month of this indexation] else 1,
+		            yearOffset = if indexMonth > Date.Month(nextDate) then -1 else 0,
+		            indexYear = Date.Year(nextDate) + yearOffset,
+		            offset = if [CPI Month of this indexation]<> 0 then (if [Index Method] = "Relative" then [Index_Interval] else [Number_of_Months_before_Index_Month]) else 0
+		        in
+		            Date.AddMonths(#date(indexYear, indexMonth, 1), -offset),
+		        type date
+		    ),
+		
+		    // STEP 13: Create CPI Index name used for joining with reference table
+		    Add_CPI_Index_Name = Table.AddColumn(Add_Next_Index_Value_Date, "CPI Index Name", each 
+		        if [CPI Index] <> null and [Next Indexation date] <> null then
+		            Text.Upper(
+		                [CPI Index] & "-Q" & 
+		                Text.From(Date.QuarterOfYear([Next Index value date])) & "-" &
+		                Text.From(Date.Year([Next Index value date]))
+		            )
+		        else null,
+		        type text
+		    ),
+		
+		    // STEP 14: Sort by lease code before joining
+		    ReSort_By_Lease_Code = Table.Sort(Add_CPI_Index_Name, {{"Prop_Lease_Seq_Code", Order.Ascending}}),
+		
+		    // STEP 15: Extract year part from CPI Index name to join with reference table
+		    Add_Index_Year = Table.AddColumn(ReSort_By_Lease_Code, "Index Year", each 
+		        Int64.From(Text.End([CPI Index Name], 4)) - 1, Int64.Type
+		    ),
+		
+		    // STEP 16: Clean "Rent Indexation Increase" if there's no previous date
+		    Clean_Indexation_Label = Table.AddColumn(Add_Index_Year, "Rent Indexation Increase (Cleaned)", each 
+		        if [Previous Indexation date] = null then null else [Rent Indexation Increase], 
+		        type text
+		    ),
+		    Removed_Original_Label = Table.RemoveColumns(Clean_Indexation_Label, {"Rent Indexation Increase"}),
+		    Renamed_Label = Table.RenameColumns(Removed_Original_Label, {{"Rent Indexation Increase (Cleaned)", "Rent Indexation Increase"}}),
+		
+		    // STEP 17: Join with CPI reference table (buffered to improve performance)
+		    Buffered_CPI = Table.Buffer(trf_CPIIndexDetails),
+		    Join_With_CPI = Table.NestedJoin(Renamed_Label,
+		        {"CPI Index", "CPI Month of this indexation", "Index Year"},
+		        Buffered_CPI,
+		        {"Indexation_Code", "Indexation_month", "Year"},
+		        "CPI_Details",
+		        JoinKind.LeftOuter
+		    ),
+		
+		    // STEP 18: Expand to get CPI value
+		    Expand_CPI_Value = Table.ExpandTableColumn(Join_With_CPI, "CPI_Details", {"CPI Value"}, {"Last Index Value"}),
+		
+		    // STEP 20: Final clean up: remove unused column and rename for output
+		    Final_Table = Table.RemoveColumns(Expand_CPI_Value, {"CPI Index"}),
+		    Renamed_Output = Table.RenameColumns(Final_Table, {{"CPI Index Name", "CPI Index"}}),
+		    #"Removed Columns" = Table.SelectColumns(Renamed_Output,{
+		            "Rent Indexation Increase", // optional, based on detection
+		            "Index_Date",  
+		            "CPI Index", "Previous Indexation date", 
+		            "Last Index Value",  "Next Indexation date"
+		,"Prop_Lease_Seq_Code", "Rent_Increase_Start_Date", "Rent_Increase_End_Date"
+		        }),
+		    #"Removed Duplicates" = Table.Distinct(#"Removed Columns")
+		
+		in
+		    #"Removed Duplicates"
+		```
+	lineageTag: 8b3f4c1e-8098-43be-8427-363dc311a634
+	queryGroup: 'Transform\4-Enhance charge schedule\4-2-Split Charge Schedule between charges and other infos'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_CommPropAttributes =
+		// ============================================================
+		// stg_CommPropAttributes
+		// Purpose: Staging table for property attributes from Yardi
+		// Contains: Additional property metadata and attributes
+		// Source: Fabric Dataflow - stg_CommPropAttributes entity
+		// ============================================================
+		let
+		    // Step 1: Load property attributes from Dataflow
+		    Source = Dataflow_Source{[entity="stg_CommPropAttributes"]}[Data]
+		in
+		    Source
+	lineageTag: 7c119b7d-fbde-4d7c-8da1-4b4f83542ad9
+	queryGroup: 'Staging\Yardi files'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Error_Summary =
+		// ============================================================
+		// Error_Summary
+		// Purpose: Counts type errors in each table for data quality monitoring
+		// Output: Table with Source name and ErrorCount, sorted by errors descending
+		// Dependencies: Error_table_list, fx_Extract_TypeErrors
+		// ============================================================
+		let
+		    // Step 1: Get list of table names to check
+		    TableNames = Error_table_list,
+		
+		    // Step 2: Apply error counting function to each table
+		    ErrorTableList = List.Transform(
+		        TableNames,
+		        each [
+		            Source = _,
+		            ErrorCount = fx_Extract_TypeErrors(Record.Field(#shared, _))
+		        ]
+		    ),
+		
+		    // Step 3: Convert list to table and sort by error count
+		    Result = Table.FromRecords(ErrorTableList),
+		    #"Changed Type" = Table.TransformColumnTypes(Result, {{"ErrorCount", type number}}),
+		    #"Sorted Rows" = Table.Sort(#"Changed Type", {{"ErrorCount", Order.Descending}})
+		in
+		    #"Sorted Rows"
+	lineageTag: 84a546bf-64dc-49b4-9884-9bc46030fc35
+	queryGroup: 'Load\Error checks'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Charges_with_Amount_local_cur =
+		let
+		    // Step 1: Load base data with allocated charges per unit
+		    Source = trf_Charges_with_areas_amounts,
+		
+		    // Step 2: Join with enhanced unit information (floor, type, etc.)
+		    JoinedUnits = Table.NestedJoin(
+		        Source,
+		        {"Prop_Unit_Code"},
+		        trf_Units_enhanced,
+		        {"Prop_Unit_Code_original"},
+		        "trf_Units_enhanced",
+		        JoinKind.LeftOuter
+		    ),
+		
+		    // Step 3: Remove old Prop_Unit_Code before expanding to avoid duplication/conflict
+		    RemovedOldPUC = Table.RemoveColumns(JoinedUnits, {"Prop_Unit_Code"}),
+		
+		    // Step 4: Expand relevant unit info (including cleaned Prop_Unit_Code and Unit_Code)
+		    ExpandedUnits = Table.ExpandTableColumn(
+		        RemovedOldPUC,
+		        "trf_Units_enhanced",
+		        {"Unit_Code", "Prop_Unit_Code","Unit Floor_Code","Unit Rental_Type"}
+		    ),
+		
+		    // Step 5: Add ItemId for allocation tracking (based on lease and unit code)
+		    AddItemId = Table.AddColumn(
+		        ExpandedUnits,
+		        "ItemId",
+		        each Text.Combine({[Prop_Lease_Seq_Code], [Unit_Code]}, "_"),
+		        type text
+		    ),
+		    Custom1 = Table.Buffer(AddItemId)
+		in
+		    Custom1
+	lineageTag: 1d3a6d2a-613b-4910-9d0f-a496068ce3f5
+	queryGroup: 'Transform\4-Enhance charge schedule\4-5-Calculate final Charges and add vacancy items'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Dataflow_Source = ```
+		let
+		    Source = PowerPlatform.Dataflows(null),
+		    Workspaces = Source{[Id="Workspaces"]}[Data],
+		    #"Filtered Rows" = Table.SelectRows(Workspaces, each [workspaceName] = p_workspaceName),
+		    OpenWorkspace = #"Filtered Rows"{0}[Data],
+		    #"Filtered Rows1" = Table.SelectRows(OpenWorkspace, each ([dataflowName] = "dataflow_staging_yardi")),
+		    OpenDataFlow = #"Filtered Rows1"{0}[Data]
+		 
+		in
+		    OpenDataFlow
+		```
+	lineageTag: e3267a7a-a08f-4bf7-bbce-f910ce2ea114
+	queryGroup: Parameters_sources\sources
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression p_workspaceName = "Tenancy Schedule Real Estate" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=false]
+	lineageTag: 8561e13f-99f8-4bcb-a957-cfa001a1ab66
+	queryGroup: Parameters_sources\parameters
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression trf_RentCharges_Data = ```
+		let
+		    // Step 1: Load the transformed charge schedule source
+		    Source = trf_ChargeSchedule,
+		
+		    // Step 2: Filter only rows with "Rent Charges" type
+		    FilterOnCharges = Table.SelectRows(
+		        Source, 
+		        each [Charge Type] = "Rent Charges"
+		    ),
+		
+		    // Step 3: Sort the remaining rows in descending order of annual rent amount
+		    SortedDescending = Table.Sort(
+		        FilterOnCharges, 
+		        {{"Annual_Amount_cur", Order.Descending}}
+		    )
+		
+		in
+		    SortedDescending
+		```
+	lineageTag: 9f340816-2c25-4cb0-9db2-019ea326d734
+	queryGroup: 'Transform\4-Enhance charge schedule\4-2-Split Charge Schedule between charges and other infos'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_ChargeSchedule_Invoice_Frequency = ```
+		let
+		    // Step 1: Load source table
+		    Source = trf_RentCharges_Data,
+		
+		    // Step 2: Select only relevant columns for analysis
+		    SelectedColumns = Table.SelectColumns(Source, {
+		        "Prop_Lease_Seq_Code", 
+		        "Rent_Increase_Start_Date", 
+		        "Rent_Increase_End_Date", 
+		        "Invoice Frequency"
+		    }),
+		
+		    // Step 3: Remove duplicates based on the selected columns
+		    RemovedDuplicates = Table.Distinct(SelectedColumns)
+		
+		in
+		    RemovedDuplicates
+		```
+	lineageTag: 79bb864e-ed34-4a8e-b599-45605cdc5c6f
+	queryGroup: 'Transform\4-Enhance charge schedule\4-2-Split Charge Schedule between charges and other infos'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_Valuators =
+		let
+		    Source = Dataflow_Source{[entity="stg_Valuators"]}[Data]
+		in
+		    Source
+	lineageTag: 2d3f1929-ee51-4f30-9cd0-662c8230c44e
+	queryGroup: 'Staging\Other files'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Evaluator_perassets_Provided =
+		let
+		    Source = stg_Valuators,
+		    #"Renamed Columns" = Table.RenameColumns(Source,{{"Asset code", "Asset Code"}, {"Evaluator", "Valuator"}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Renamed Columns",{{"Valuator", Text.Trim, type text}}),
+		    #"Removed Duplicates" = Table.Distinct(#"Trimmed Text", {"Asset Code"})
+		in
+		    #"Removed Duplicates"
+	lineageTag: db1c3306-957c-450d-aa6c-288b77c4281f
+	queryGroup: Transform\06-Valuators
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Evaluator_perassets_Others =
+		let
+		    Source = trf_Asset_List,
+		    #"Merged Queries" = Table.NestedJoin(Source, {"Asset Code"}, stg_Valuators, {"Asset code"}, "stg_Valuators", JoinKind.LeftAnti),
+		    #"Removed Columns" = Table.RemoveColumns(#"Merged Queries",{"stg_Valuators"}),
+		    #"Added Custom" = Table.AddColumn(#"Removed Columns", "Valuator", each "Other", type text)
+		in
+		    #"Added Custom"
+	lineageTag: 80adafdf-77ab-46a8-bc8e-ca74c71bcc6a
+	queryGroup: Transform\06-Valuators
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Evaluator_list =
+		let
+		    // Load the source table containing valuators
+		    Source = stg_Valuators,
+		
+		    // Keep only the 'Evaluator' column
+		    Selected = Table.SelectColumns(Source, {"Evaluator"}),
+		
+		    // Split the 'Evaluator' column into two separate columns by "/" delimiter
+		    Split = Table.SplitColumn(Selected, "Evaluator", Splitter.SplitTextByDelimiter("/", QuoteStyle.Csv), {"Valuator1", "Valuator2"}),
+		
+		    // Unpivot the valuator columns into a single column of rows
+		    Unpivoted = Table.UnpivotOtherColumns(Split, {}, "Attribute", "Valuator"),
+		
+		    // Trim whitespaces and ensure text type
+		    Trimmed = Table.TransformColumns(Unpivoted, {{"Valuator", Text.Trim, type text}}),
+		    #"Removed Columns" = Table.RemoveColumns(Trimmed,{"Attribute"}),
+		
+		    // Remove duplicates to get a distinct list of valuators
+		    Deduped = Table.Distinct(#"Removed Columns"),
+		    // Add a new row with the value "Other"
+		    AddOther = Table.InsertRows(Deduped, Table.RowCount(Deduped), {[Valuator = "Other"]})
+		in
+		    AddOther
+	lineageTag: aa683be7-f9b6-4d97-b800-e0f948b35944
+	queryGroup: Transform\06-Valuators
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Ref_Valuators_per_asset =
+		let
+		    Source = trf_Evaluator_perassets_Provided,
+		    Appended_Query = Table.Combine({Source, trf_Evaluator_perassets_Others}),
+		    // Step 2: Generate dynamic list of {column name, null} for all columns
+		    ErrorReplacementList = List.Transform(
+		        Table.ColumnNames(Appended_Query),
+		        each {_, null}
+		    ),
+		
+		    // Step 3: Apply error replacement across all columns
+		    ReplacedErrors = Table.ReplaceErrorValues(Appended_Query, ErrorReplacementList)
+		in
+		    ReplacedErrors
+	lineageTag: 290ac36f-92f1-4cbd-8869-e6c7c8a8d5a1
+	queryGroup: Transform\06-Valuators
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_map_charge_unit_type =
+		let
+		    Source = Dataflow_Source{[entity="stg_map_charge_unit_type"]}[Data]
+		in
+		    Source
+	lineageTag: dccb17ae-660c-4cc5-921c-a93c639fdf45
+	queryGroup: 'Staging\Other files'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_UnitsXrefLeases_Parkings =
+		let
+		    Source = trf_UnitsXrefLeases,
+		    #"Merged Queries" = Table.NestedJoin(Source, {"Property_Code", "Unit_Code"}, trf_Units_enhanced, {"Property_Code", "Unit_Code_original"}, "trf_Units", JoinKind.LeftOuter),
+		    #"Expanded trf_Units" = Table.ExpandTableColumn(#"Merged Queries", "trf_Units", {"Unit Floor_Code", "Unit_Code", "Unit Rental_Type", "Prop_Unit_Code"}, {"Unit Floor_Code", "Unit_Code_New", "Unit Rental_Type", "Prop_Unit_Code"}),
+		    #"Filtered Rows" = Table.SelectRows(#"Expanded trf_Units", each Text.Contains([Unit Rental_Type], "Parking")),
+		    #"Renamed Columns" = Table.RenameColumns(#"Filtered Rows",{{"Unit_Start_Date", "Rent_Increase_Start_Date"}, {"Unit_End_Date", "Rent_Increase_End_Date"}})
+		in
+		    #"Renamed Columns"
+	lineageTag: de60328b-632e-4508-a3a0-53e7daf2f986
+	queryGroup: 'Transform\4-Enhance charge schedule\4-6-Parkings'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_UnitsXrefLeases_Parkings_with_period_area = ```
+		let
+		    // Step 1: Load source table containing charges with unit codes
+		    Source = trf_UnitsXrefLeases_Parkings,
+		    // Step 2: Join with surface area data on Prop_Unit_Code to retrieve area and date ranges
+		    JoinWithSQFT = Table.NestedJoin(Source, {"Property_Code", "Unit_Code"}, trf_SQFTs, {"Property_Code", "Unit_Code"}, "trf_SQFT_From_to", JoinKind.LeftOuter),
+		
+		    // Step 3: Expand the relevant fields from SQFT table
+		    ExpandedSQFT = Table.ExpandTableColumn(
+		        JoinWithSQFT, 
+		        "trf_SQFT_From_to", 
+		        {"Date End", "Date Start", "Nb Parking"}, 
+		        { "Date End", "Date Start", "Nb Parking"}
+		    ),
+		
+		    // Step 4: Replace null Rent Increase End Dates with a default far future date
+		    ReplaceNullEndDate = Table.AddColumn(
+		        ExpandedSQFT, 
+		        "Rent_Increase_End_Date_Copy", 
+		        each if [Rent_Increase_End_Date] = null then #date(2999, 12, 31) else [Rent_Increase_End_Date], 
+		        type date
+		    ),
+		
+		    // Step 5: Check if Rent Increase period is fully contained within the area period
+		    CheckPeriodInclusion = Table.AddColumn(
+		        ReplaceNullEndDate, 
+		        "Is Rent Increase Within Range", 
+		        each ([Rent_Increase_Start_Date] >= [Date Start] 
+		            and ([Rent_Increase_End_Date_Copy] <= [Date End]) ),
+		        type logical
+		    ),
+		
+		    // Step 6: Filter only the rows where the rent increase is within the area date range
+		    FilteredValidPeriods = Table.SelectRows(
+		        CheckPeriodInclusion, 
+		        each [Is Rent Increase Within Range] = true
+		    ),
+		
+		    // Step 7: Clean up technical columns used for filtering
+		    RemovedTempColumns = Table.RemoveColumns(
+		        FilteredValidPeriods, 
+		        {"Rent_Increase_End_Date_Copy", "Is Rent Increase Within Range", "Date End", "Date Start"}
+		    ),
+		
+		    #"Sorted Rows" = Table.Sort(RemovedTempColumns,{{"Prop_Lease_Seq_Code", Order.Ascending}})
+		in
+		    #"Sorted Rows"
+		```
+	lineageTag: 0374efe0-011c-4001-80ab-cad4f318a868
+	queryGroup: 'Transform\4-Enhance charge schedule\4-6-Parkings'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Rented_parkings_without_charges = ```
+		let
+		    Source = trf_Parking_rented,
+		    #"Merged Queries" = Table.NestedJoin(Source, {"ItemId"}, trf_Rent_Charges_with_Amount_local_cur, {"ItemId"}, "trf_Rent_Charges_with_Amount_local_cur", JoinKind.LeftAnti),
+		    #"Removed Columns" = Table.RemoveColumns(#"Merged Queries",{"trf_Rent_Charges_with_Amount_local_cur"}),
+		    JoinIndexationTb = Table.NestedJoin(#"Removed Columns", {"Prop_Lease_Seq_Code"}, trf_ChargeSchedule_Indexation, {"Prop_Lease_Seq_Code"}, "IndexationInfo", JoinKind.LeftOuter),
+		    #"Renamed Columns" = Table.RenameColumns(JoinIndexationTb,{{"Rent_Increase_Start_Date", "Start_Date"}, {"Rent_Increase_End_Date", "End_Date"}}),
+		    Custom1 = Table.ExpandTableColumn(
+		        #"Renamed Columns", 
+		        "IndexationInfo", 
+		        {
+		            "Rent Indexation Increase", // optional, based on detection
+		            "Index_Date", "Index Method",  
+		            "CPI Index", "Previous Indexation date", 
+		            "Last Index Value", "Next Indexation month", "Next Indexation date","Rent_Increase_Start_Date","Rent_Increase_End_Date"
+		        }
+		    ),
+		    #"Added Conditional Column" = Table.AddColumn(Custom1, "Custom", each if [Rent_Increase_Start_Date] >= [Start_Date] and [Rent_Increase_End_Date] <= [End_Date] then true else false),
+		    #"Filtered Rows" = Table.SelectRows(#"Added Conditional Column", each true),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Filtered Rows",{"Start_Date", "End_Date", "Custom","Nb Parking"}),
+		 // Step 9: Join with invoice frequency table (if separate from indexation logic)
+		    Join_Invoice_Frequency = Table.NestedJoin(
+		         #"Removed Columns1",
+		        {"Prop_Lease_Seq_Code", "Rent_Increase_Start_Date", "Rent_Increase_End_Date"},
+		        trf_ChargeSchedule_Invoice_Frequency,
+		        {"Prop_Lease_Seq_Code", "Rent_Increase_Start_Date", "Rent_Increase_End_Date"},
+		        "Invoice_Frequency_Info",
+		        JoinKind.LeftOuter
+		    ),
+		    Expanded_Invoice_Frequency = Table.ExpandTableColumn(
+		        Join_Invoice_Frequency, 
+		        "Invoice_Frequency_Info", 
+		        {"Invoice Frequency"}
+		    ),
+		    #"Added Custom" = Table.AddColumn(Expanded_Invoice_Frequency, "Charge Type", each "Rent Charges", type text)
+		    in #"Added Custom"
+		```
+	lineageTag: 60bf90d4-b853-4ed7-83db-e1c6a2e3f197
+	queryGroup: 'Transform\4-Enhance charge schedule\4-6-Parkings'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Charges_Combine =
+		let
+		    Source = Table.Buffer(Table.Combine({
+		        trf_Charges_Not_MultipleSC,
+		        trf_Charges_MultipleSC_UniqueUnit,
+		        trf_Charges_MultipleSC_MultipleUnit
+		    }))
+		in
+		    Source
+	lineageTag: 4896d797-536c-42b5-b588-82b3fda131fe
+	queryGroup: 'Transform\4-Enhance charge schedule\4-4-For multiple unit count, split amount per area'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Rent_Charges_Unique_Units =
+		let
+		    // Step 1: Load the source table containing charge schedule data filtered to "Charges" only
+		    Source = trf_ChargeSchedule_Charges,
+		    // Step 2: Remove rows where Unit_Code is null — keeps only charges associated with a unit
+		    FilteredWithUnit = Table.SelectRows(Source, each  Text.Length([Unit_Code])<>0 and [Charge Type] = "Rent Charges"),
+		
+		    // Step 3: Add a column "Count" with value 1 for aggregation purposes (e.g. for COUNT rows later)
+		    AddCountColumn = Table.AddColumn(FilteredWithUnit, "Count", each 1, Int64.Type)
+		in
+		    // Final cleaned and prepared table
+		    AddCountColumn
+	lineageTag: 0561d7f5-2f5b-4fbc-bbd4-cf9ce8a4eab2
+	queryGroup: 'Transform\4-Enhance charge schedule\4-3-Get data of Units'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Rent_Charges_Multiple_Units = ```
+		let
+		    // Step 1: Load charge schedule table (with bundled charges where Unit_Code is null)
+		    Source = trf_ChargeSchedule_Charges,
+		    // Step 2: Filter rows where the charge is not associated with a specific unit
+		    FilteredBundledCharges = Table.SelectRows(Source, each Text.Length([Unit_Code])=0 and [Charge Type] = "Rent Charges"),
+		
+		    // Step 3: Join with the units reference table to assign units to the lease sequence
+		    JoinUnits = Table.NestedJoin(
+		        FilteredBundledCharges,
+		        {"Prop_Lease_Seq_Code"},
+		        trf_UnitsXrefLeases,
+		        {"Prop_Lease_Seq_Code"},
+		        "Units",
+		        JoinKind.LeftOuter
+		    ),
+		
+		    // Step 4: Remove the empty Unit_Code column
+		    RemoveOriginalUnitCode = Table.RemoveColumns(JoinUnits, {"Unit_Code"}),
+		
+		    // Step 5: Expand the joined unit details (unit code and its lease dates)
+		    ExpandUnits = Table.ExpandTableColumn(
+		        RemoveOriginalUnitCode,
+		        "Units",
+		        {"Unit_Code", "Unit_Start_Date","Unit_End_Date","Unit_Move_out_Date"}
+		    ),
+		    #"Merged Queries1" = Table.NestedJoin(ExpandUnits, {"Asset Code", "Unit_Code"}, trf_Units, {"Property_Code", "Unit_Code"}, "trf_Units", JoinKind.LeftOuter),
+		    #"Expanded trf_Units" = Table.ExpandTableColumn(#"Merged Queries1", "trf_Units", {"Unit Rental_Type"}, {"Unit Rental_Type"}),
+		    #"Sorted Rows" = Table.Sort(#"Expanded trf_Units",{{"Annual_Amount_cur", Order.Descending}}),
+		    #"Merged Queries2" = Table.NestedJoin(#"Sorted Rows", {"Charge_Code"}, stg_map_charge_unit_type, {"Charge_code"}, "stg_map_charge_unit_type", JoinKind.LeftOuter),
+		    #"Expanded stg_map_charge_unit_type" = Table.ExpandTableColumn(#"Merged Queries2", "stg_map_charge_unit_type", {"Unit Rental_Type"}, {"stg_map_charge_unit_type.Unit Rental_Type"}),
+		
+		    // Reclassify parking type using parameter table
+		    // See Param_Parking_Covered_Codes in Parameters_sources\parameters
+		    ParkingCoveredCodes = Param_Parking_Covered_Codes[Charge_Code],
+		    #"Replaced Value" = Table.ReplaceValue(
+		        #"Expanded stg_map_charge_unit_type",
+		        "Parking Uncovered",
+		        each if List.Contains(ParkingCoveredCodes, [Charge_Code]) then "Parking Covered" else "Parking Uncovered",
+		        Replacer.ReplaceText,
+		        {"Unit Rental_Type", "stg_map_charge_unit_type.Unit Rental_Type"}
+		    ),
+		    
+		
+		    CountDistinctId = Table.Group(#"Replaced Value",      {"Prop_Lease_Seq_Code"},
+		            {
+		                {
+		                    "Nb_Unit_Rental_Type",
+		                    each
+		                        List.Count(
+		                            List.Distinct(
+		                                Table.Column(_, "Unit Rental_Type")
+		                            )
+		                        ),
+		                    Int64.Type
+		                }
+		            }
+		        ),
+		
+		    // Step Y: Join the count back to the filtered table
+		    JoinCountBack = Table.NestedJoin(
+		        #"Replaced Value",
+		        {"Prop_Lease_Seq_Code"},
+		        CountDistinctId,
+		        {"Prop_Lease_Seq_Code"},
+		        "Count",
+		        JoinKind.LeftOuter
+		    ),
+		    ExpandedCount = Table.ExpandTableColumn(JoinCountBack, "Count", {"Nb_Unit_Rental_Type"}),
+		    
+		    
+		    
+		    #"Filtered Rows" = Table.SelectRows(ExpandedCount, each  ([Rent_Increase_Start_Date]<[Unit_Move_out_Date] or [Unit_Move_out_Date]=null) and (([Unit Rental_Type] = [stg_map_charge_unit_type.Unit Rental_Type] ) or ([Nb_Unit_Rental_Type] =1 and [stg_map_charge_unit_type.Unit Rental_Type]=null))),
+		    #"Merged Queries" = Table.NestedJoin(#"Filtered Rows", {"Rent_Increase_Start_Date", "Rent_Increase_End_Date", "Prop_Lease_Seq_Code", "Charge Type", "Asset Code", "Unit_Code"}, trf_Rent_Charges_Unique_Units, {"Rent_Increase_Start_Date", "Rent_Increase_End_Date", "Prop_Lease_Seq_Code", "Charge Type", "Asset Code", "Unit_Code"}, "trf_Rent_Charges_Unique_Units", JoinKind.LeftAnti),
+		    #"Removed Columns" = Table.RemoveColumns(#"Merged Queries",{"trf_Rent_Charges_Unique_Units","Unit Rental_Type","stg_map_charge_unit_type.Unit Rental_Type","Nb_Unit_Rental_Type"}),
+		
+		    // Step 6: Replace null Unit_End_Date with a far-future date to allow proper date comparisons
+		    ReplaceNullEndDate = Table.ReplaceValue(
+		        #"Removed Columns",
+		        null,
+		        #date(2999, 12, 31),
+		        Replacer.ReplaceValue,
+		        {"Unit_End_Date"}
+		    ),
+		
+		    // Step 7: Add a column to check if the charge period fits within the unit lease period
+		    AddValidityFlag = Table.AddColumn(
+		        ReplaceNullEndDate,
+		        "IsWithinPeriod",
+		        each [Rent_Increase_Start_Date] >= [Unit_Start_Date] and [Rent_Increase_End_Date] <= [Unit_End_Date],
+		        type logical
+		    ),
+		
+		    // Step 8: Filter only valid rows (where date ranges match)
+		    KeepValidDates = Table.SelectRows(AddValidityFlag, each [IsWithinPeriod]),
+		
+		    // Step 9: Remove duplicates by excluding charges already covered by unique unit-based records
+		    AntiJoinUniqueCharges = Table.NestedJoin(
+		        KeepValidDates,
+		        {"Prop_Lease_Seq_Code", "Rent_Increase_Start_Date", "Rent_Increase_End_Date", "Unit_Code", "Charge_Code"},
+		        trf_Rent_Charges_Unique_Units,
+		        {"Prop_Lease_Seq_Code", "Rent_Increase_Start_Date", "Rent_Increase_End_Date", "Unit_Code", "Charge_Code"},
+		        "MatchedUniqueUnits",
+		        JoinKind.LeftAnti
+		    ),
+		
+		    // Step 10: Group by key fields to count rows and preserve data
+		    GroupedCharges = Table.Group(
+		        AntiJoinUniqueCharges,
+		        {"Prop_Lease_Seq_Code", "Rent_Increase_Start_Date", "Rent_Increase_End_Date", "Charge_Code", "Annual_Amount_cur", "Id", "Asset Code"},
+		        {
+		            {"Count", each Table.RowCount(_), Int64.Type},
+		            {"Data", each _, type table}
+		        }
+		    ),
+		
+		    // Step 11: Expand the grouped "Data" table to flatten the result
+		    ExpandGroupedData = Table.ExpandTableColumn(
+		        GroupedCharges,
+		        "Data",
+		        {"Charge Type", "Charge Description", "Unit_Code"}
+		    )
+		in
+		    ExpandGroupedData
+		```
+	lineageTag: eea1bf6c-b9d2-4221-bf5f-3b2a2070518e
+	queryGroup: 'Transform\4-Enhance charge schedule\4-3-Get data of Units'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+
+expression trf_Service_Charges_Unique_Units =
+		let
+		    // Step 1: Load the source table containing charge schedule data filtered to "Charges" only
+		    Source = trf_ChargeSchedule_Charges,
+		    // Step 2: Remove rows where Unit_Code is null — keeps only charges associated with a unit
+		    FilteredWithUnit = Table.SelectRows(Source, each  Text.Length([Unit_Code])<>0 and [Charge Type] <> "Rent Charges" and  [Charge Type] <> "Cautions Charges" and  [Charge Type] <> "Deposit Charges"),
+		
+		    // Step 3: Add a column "Count" with value 1 for aggregation purposes (e.g. for COUNT rows later)
+		    AddCountColumn = Table.AddColumn(FilteredWithUnit, "Count", each 1, Int64.Type)
+		in
+		    // Final cleaned and prepared table
+		    AddCountColumn
+	lineageTag: 9442b901-833c-43b6-919e-d03866299952
+	queryGroup: 'Transform\4-Enhance charge schedule\4-3-Get data of Units'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Service_Charges_Multiple_Units =
+		let
+		    // Step 1: Load charge schedule table (with bundled charges where Unit_Code is null)
+		    Source = trf_ChargeSchedule_Charges,
+		    // Step 2: Filter rows where the charge is not associated with a specific unit
+		    FilteredBundledCharges = Table.SelectRows(Source, each Text.Length([Unit_Code])=0 and [Charge Type] <> "Rent Charges" and  [Charge Type] <> "Cautions Charges" and  [Charge Type] <> "Deposit Charges"),
+		
+		    // Step 3: Join with the units reference table to assign units to the lease sequence
+		    JoinUnits = Table.NestedJoin(
+		        FilteredBundledCharges,
+		        {"Prop_Lease_Seq_Code"},
+		        trf_UnitsXrefLeases,
+		        {"Prop_Lease_Seq_Code"},
+		        "Units",
+		        JoinKind.LeftOuter
+		    ),
+		
+		    // Step 4: Remove the empty Unit_Code column
+		    RemoveOriginalUnitCode = Table.RemoveColumns(JoinUnits, {"Unit_Code"}),
+		
+		    // Step 5: Expand the joined unit details (unit code and its lease dates)
+		    ExpandUnits = Table.ExpandTableColumn(
+		        RemoveOriginalUnitCode,
+		        "Units",
+		        {"Unit_Code", "Unit_Start_Date","Unit_End_Date","Unit_Move_out_Date"}
+		    ),
+		    #"Sorted Rows" = Table.Sort(ExpandUnits,{{"Annual_Amount_cur", Order.Descending}}),
+		    #"Merged Queries" = Table.NestedJoin(#"Sorted Rows", {"Rent_Increase_Start_Date", "Rent_Increase_End_Date", "Prop_Lease_Seq_Code", "Charge Type", "Asset Code", "Unit_Code"}, trf_Service_Charges_Unique_Units, {"Rent_Increase_Start_Date", "Rent_Increase_End_Date", "Prop_Lease_Seq_Code", "Charge Type", "Asset Code", "Unit_Code"}, "trf_Service_Charges_Unique_Units", JoinKind.LeftAnti),
+		    #"Removed Columns" = Table.RemoveColumns(#"Merged Queries",{"trf_Service_Charges_Unique_Units"}),
+		
+		    // Step 6: Replace null Unit_End_Date with a far-future date to allow proper date comparisons
+		    ReplaceNullEndDate = Table.ReplaceValue(
+		        #"Removed Columns",
+		        null,
+		        #date(2999, 12, 31),
+		        Replacer.ReplaceValue,
+		        {"Unit_End_Date"}
+		    ),
+		
+		    // Step 7: Add a column to check if the charge period fits within the unit lease period
+		    AddValidityFlag = Table.AddColumn(
+		        ReplaceNullEndDate,
+		        "IsWithinPeriod",
+		        each [Rent_Increase_Start_Date] >= [Unit_Start_Date] and [Rent_Increase_End_Date] <= [Unit_End_Date],
+		        type logical
+		    ),
+		
+		    // Step 8: Filter only valid rows (where date ranges match)
+		    KeepValidDates = Table.SelectRows(AddValidityFlag, each [IsWithinPeriod]),
+		
+		    // Step 9: Remove duplicates by excluding charges already covered by unique unit-based records
+		    AntiJoinUniqueCharges = Table.NestedJoin(
+		        KeepValidDates,
+		        {"Prop_Lease_Seq_Code", "Rent_Increase_Start_Date", "Rent_Increase_End_Date", "Unit_Code", "Charge_Code"},
+		        trf_Service_Charges_Unique_Units,
+		        {"Prop_Lease_Seq_Code", "Rent_Increase_Start_Date", "Rent_Increase_End_Date", "Unit_Code", "Charge_Code"},
+		        "MatchedUniqueUnits",
+		        JoinKind.LeftAnti
+		    ),
+		
+		    // Step 10: Group by key fields to count rows and preserve data
+		    GroupedCharges = Table.Group(
+		        AntiJoinUniqueCharges,
+		        {"Prop_Lease_Seq_Code", "Rent_Increase_Start_Date", "Rent_Increase_End_Date", "Charge_Code", "Annual_Amount_cur", "Id", "Asset Code"},
+		        {
+		            {"Count", each Table.RowCount(_), Int64.Type},
+		            {"Data", each _, type table}
+		        }
+		    ),
+		
+		    // Step 11: Expand the grouped "Data" table to flatten the result
+		    ExpandGroupedData = Table.ExpandTableColumn(
+		        GroupedCharges,
+		        "Data",
+		        {"Charge Type", "Charge Description", "Unit_Code"}
+		    )
+		in
+		    ExpandGroupedData
+	lineageTag: 6fb68835-edb3-46d8-9e73-ce245615cf60
+	queryGroup: 'Transform\4-Enhance charge schedule\4-3-Get data of Units'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+
+expression p_lease_code_for_test = "t0002071" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=false]
+	lineageTag: a90e4f58-f26e-41be-8e81-8a34ac75386d
+	queryGroup: Parameters_sources\parameters
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression trf_Deposit_Charges =
+		let
+		    // Step 1: Load the source table containing charge schedule data filtered to "Charges" only
+		    Source = trf_ChargeSchedule_Charges,
+		    // Step 2: Remove rows where Unit_Code is null — keeps only charges associated with a unit
+		    FilteredWithUnit = Table.SelectRows(Source, each  [Charge Type] = "Cautions Charges" or  [Charge Type] = "Deposit Charges"),
+		    #"Merged Queries" = Table.NestedJoin(FilteredWithUnit, {"Id"}, trf_ChargeSchedule_Currency, {"Id"}, "trf_ChargeSchedule_Currency", JoinKind.LeftOuter),
+		    #"Expanded trf_ChargeSchedule_Currency" = Table.ExpandTableColumn(#"Merged Queries", "trf_ChargeSchedule_Currency", {"Currency", "Rate_provider", "Rate_Type"}, {"Currency", "Rate_provider", "Rate_Type"}),
+		    #"Grouped Rows" = Table.Group(#"Expanded trf_ChargeSchedule_Currency", {"Prop_Lease_Seq_Code", "Charge_Code", "Charge Description", "Charge Type", "Rent_Increase_Start_Date", "Rent_Increase_End_Date","Currency", "Rate_provider", "Rate_Type"}, {{"Annual_Amount_cur", each List.Sum([Annual_Amount_cur]), type number}})
+		in
+		    #"Grouped Rows"
+	lineageTag: 5b0141f4-1444-4bfb-970d-ce7ffcf999e1
+	queryGroup: 'Transform\4-Enhance charge schedule\4-4-For multiple unit count, split amount per area'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_UnitsXrefLeases_enhanced =
+		let
+		    // Step 1: Load the source table
+		    Source = trf_UnitsXrefLeases,
+		    #"Merged Queries" = Table.NestedJoin(Source, {"Property_Code", "Unit_Code"}, trf_Units_enhanced, {"Property_Code", "Unit_Code_original"}, "trf_Units_enhanced", JoinKind.LeftOuter),
+		    #"Removed Columns" = Table.RemoveColumns(#"Merged Queries",{"Unit_Code"}),
+		    #"Expanded trf_Units_enhanced" = Table.ExpandTableColumn(#"Removed Columns", "trf_Units_enhanced", {"Unit Floor_Code", "Unit_Code", "Unit Rental_Type"}, {"Unit Floor_Code", "Unit_Code", "Unit Rental_Type"}),
+		    #"Valeur remplacée" = Table.ReplaceValue(#"Expanded trf_Units_enhanced",null,"",Replacer.ReplaceValue,{"Unit Floor_Code", "Unit_Code", "Unit Rental_Type"}),
+		    #"Grouped Rows" = Table.Group(#"Valeur remplacée", {"Property_Code", "Unit_Start_Date", "Unit_End_Date", "Unit_Move_out_Date", "Prop_Lease_Seq_Code", "Unit_Code", "Unit Rental_Type", "Lease_Code", "Unit Floor_Code"}, {{"Count", each Table.RowCount(_), Int64.Type}}),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Grouped Rows",{"Count"}),
+		    #"Inserted Merged Column" = Table.AddColumn(#"Removed Columns1", "Prop_Unit_Code", each Text.Combine({[Property_Code], [Unit_Code]}, "_"), type text),
+		    #"Merged Columns" = Table.AddColumn(#"Inserted Merged Column", "ItemId", each Text.Combine({[Prop_Lease_Seq_Code], [Unit_Code]}, "_"), type text),
+		    #"Appended Query" = Table.Combine({#"Merged Columns", trf_UnitsXrefLeases_vacancy}),
+		    #"Removed Duplicates" = Table.Distinct(#"Appended Query", {"ItemId"})
+		in
+		    #"Removed Duplicates"
+	lineageTag: dee71aae-5ffd-4c40-a657-bac802781d9d
+	queryGroup: 'Transform\4-Enhance charge schedule\4-6-Parkings'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_UnitsXrefLeases_vacancy =
+		let
+		    // Step 1: Load the source table
+		    Source = trf_Units_enhanced,
+		    #"Filtered Rows" = Table.SelectRows(Source, each [Unit Rental_Type] <> "Land"),
+		    #"Added Custom1" = Table.AddColumn(#"Filtered Rows", "Prop_Lease_Seq_Code", each [Property_Code]&"_VACANCY", type text),
+		    #"Grouped Rows" = Table.Group(#"Added Custom1", {"Property_Code", "Prop_Lease_Seq_Code", "Unit_Code", "Unit Rental_Type",  "Unit Floor_Code"}, {{"Count", each Table.RowCount(_), Int64.Type}}),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Grouped Rows",{"Count"}),
+		    #"Inserted Merged Column" = Table.AddColumn(#"Removed Columns1", "Prop_Unit_Code", each Text.Combine({[Property_Code], [Unit_Code]}, "_"), type text),
+		    #"Merged Columns" = Table.AddColumn(#"Inserted Merged Column", "ItemId", each Text.Combine({[Prop_Lease_Seq_Code], [Unit_Code]}, "_"), type text)
+		in
+		    #"Merged Columns"
+	lineageTag: d151c605-4322-4e7e-8b8e-39088be47e74
+	queryGroup: 'Transform\4-Enhance charge schedule\4-6-Parkings'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_RentCharges_IndexationMethod = ```
+		let
+		    // STEP 1: Load and buffer the source table to prevent recomputation in later steps
+		    Source = Table.Buffer(trf_RentCharges_Data),
+		    // STEP 2: Identify rows that are "Indexation Increase" based on description or presence of Index_Date
+		
+		
+		    // STEP 4: Keep only the relevant columns for indexation processing
+		    Select_Indexation_Columns = Table.SelectColumns(Source, {
+		        "Prop_Lease_Seq_Code",      "Index_Month",      "Index Method", "CPI Index"
+		    }),
+		
+		    // STEP 5: Remove duplicates to clean data
+		    Remove_Duplicates = Table.Distinct(Select_Indexation_Columns, {"Prop_Lease_Seq_Code"}),
+		    // STEP 19: Add indexation month as name (e.g., Jan, Feb)
+		    Add_Index_Month_Name = Table.AddColumn(Remove_Duplicates, "Next Indexation month", each 
+		        Date.ToText(#date(2000, if [Index_Month] = 0 then 1 else [Index_Month], 1), "MMM", "en-US"), 
+		        type text
+		    ),
+		    #"Renamed Columns" = Table.RenameColumns(Add_Index_Month_Name,{{"CPI Index", "Index Name"}})
+		
+		   
+		
+		in
+		  #"Renamed Columns"
+		```
+	lineageTag: 9b15e84c-e3b2-4921-ac4d-9c7929c75549
+	queryGroup: 'Transform\4-Enhance charge schedule\4-2-Split Charge Schedule between charges and other infos'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_CommLeaseDep_report = ```
+		let 
+		Source = Dataflow_Source{[entity="stg_CommLeaseDep_report"]}[Data] 
+		in  Source
+		```
+	lineageTag: 81d9bc36-95d7-4d05-b87d-8a8dda33cbf0
+	queryGroup: 'Staging\Yardi files'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_SQFTs_BuildArea = ```
+		let
+		    // Step 1: Load source data
+		    Source = trf_SQFTs_raw,
+		
+		    // Step 6: Keep only relevant columns for further processing
+		    SelectedColumns = Table.SelectColumns(Source, {
+		        "Property_Code", "Unit_Code", "As of Date", "Build Covered Area", "Nb Parking"
+		    }),
+		
+		    // Step 9: Combine property and unit codes into a single identifier
+		    CombinedKeys = Table.AddColumn(
+		    SelectedColumns, 
+		    "Prop_Unit_Code", 
+		    each Text.Combine({[Property_Code], [Unit_Code]}, "_"), 
+		    type text
+		),
+		
+		    // Step 10: Sort data to ensure correct chronological order within each unit
+		    SortedTable = Table.Sort(CombinedKeys, {
+		        {"Prop_Unit_Code", Order.Ascending},
+		        {"As of Date", Order.Ascending}
+		    }),
+		
+		    // Step 11: Add index columns to reference the next row
+		    IndexedTable = Table.AddIndexColumn(SortedTable, "Index", 0, 1, Int64.Type),
+		    IndexedTableNext = Table.AddIndexColumn(IndexedTable, "NextIndex", 1, 1, Int64.Type),
+		
+		    // Step 12: Join table with itself to access next row’s values
+		    SelfJoined = Table.NestedJoin(IndexedTableNext, {"NextIndex", "Prop_Unit_Code"}, IndexedTableNext, {"Index", "Prop_Unit_Code"}, "NextRow", JoinKind.LeftOuter),
+		    ExpandedNextRow = Table.ExpandTableColumn(SelfJoined, "NextRow", {
+		        "Prop_Unit_Code", "As of Date"
+		    }, {
+		        "Next_Prop_Unit_Code", "Next_As of Date"
+		    }),
+		
+		    // Step 13: Create Start and End date ranges
+		    WithDateStart = Table.AddColumn(ExpandedNextRow, "Date Start", each [As of Date], type date),
+		    WithDateEnd = Table.AddColumn(WithDateStart, "Date End", each if [Prop_Unit_Code] = [Next_Prop_Unit_Code] then Date.AddDays([Next_As of Date], -1) else #date(2999,12,31), type nullable date),
+		
+		    // Step 14: Final cleanup: remove technical/helper columns
+		    FinalResult = Table.RemoveColumns(WithDateEnd, {
+		        "Index", "NextIndex", "As of Date", "Next_As of Date", "Next_Prop_Unit_Code"
+		    })
+		
+		in
+		    FinalResult
+		```
+	lineageTag: ed56007e-945a-414f-b150-4fdcd1bf71a2
+	queryGroup: 'Transform\4-Enhance charge schedule\4-1-Transform fact tables'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+
+expression trf_Assets_Disposed =
+		let
+		    Source = trf_Assets,
+		    #"Filtered Rows" = Table.SelectRows(Source, each ([Disposition_Asset_Date] <> null)),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Filtered Rows",{"Disposition_Asset_Date", "Asset Code"}),
+		    #"Merged Queries" = Table.NestedJoin(#"Removed Other Columns", {"Asset Code"}, trf_Units, {"Property_Code"}, "trf_Units", JoinKind.LeftOuter),
+		    #"Expanded trf_Units" = Table.ExpandTableColumn(#"Merged Queries", "trf_Units", {"Unit_Code"}, {"Unit_Code"}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Expanded trf_Units",{{"Disposition_Asset_Date", "As of Date"}, {"Asset Code", "Property_Code"}})
+		in
+		    #"Renamed Columns"
+	lineageTag: b02a6ed6-0042-4701-b890-20b8c6c2bc0a
+	queryGroup: 'Transform\4-Enhance charge schedule\4-1-Transform fact tables'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_SQFTs_raw =
+		let
+		    // Step 1: Load source data
+		    Source = stg_CommSQFTs,
+		
+		    // Step 2: Rename columns for clarity
+		    RenamedColumns = Table.RenameColumns(Source, {
+		        {"DTDATE", "As of Date"},
+		        {"DSQFT0", "Build Covered Area"},
+		        {"DSQFT1", "Contracted Area"},
+		        {"DSQFT2", "Parking"},
+		        {"DSQFT3", "S/C Area"},
+		        {"DSQFT4", "Net Area"},
+		        {"DSQFT5", "Parking Uncovered"}
+		    }),
+		    #"Changed Type" = Table.TransformColumnTypes(RenamedColumns,{{"Build Covered Area", type number}, {"Contracted Area", type number}, {"Parking", type number}, {"S/C Area", type number}, {"Net Area", type number}, {"Parking Uncovered", type number}, {"DSQFT6", type number}, {"DSQFT7", type number}, {"DSQFT8", type number}, {"DSQFT9", type number}, {"DSQFT10", type number}, {"DSQFT11", type number}, {"DSQFT12", type number}, {"DSQFT13", type number}, {"DSQFT14", type number}, {"DSQFT15", type number}, {"As of Date", type date}},"en-us"),
+		
+		    // Step 3: Create new column for total parking using the most relevant value
+		    AddedNbParking = Table.AddColumn(#"Changed Type", "Nb Parking", each if [Parking] = 0 then [Parking Uncovered] else [Parking], type number),
+		
+		    // Step 4: Clean up text columns by trimming extra spaces
+		    TrimmedText = Table.TransformColumns(AddedNbParking, {
+		        {"Property_Code", Text.Trim, type text},
+		        {"Unit_Code", Text.Trim, type text}
+		    }),
+		
+		    // Step 5: Join with Asset list to enrich the data (inner join)
+		    MergedAssets = Table.NestedJoin(TrimmedText, {"Property_Code"}, trf_Asset_List, {"Asset Code"}, "AssetDetails", JoinKind.Inner),
+		    #"Removed Columns" = Table.RemoveColumns(MergedAssets,{"AssetDetails"}),
+		    #"Appended Query" = Table.Combine({#"Removed Columns", trf_Assets_Disposed})
+		in
+		    #"Appended Query"
+	lineageTag: 19b04f3d-b5bf-45dd-a3f0-ab1a651f6180
+	queryGroup: 'Transform\4-Enhance charge schedule\4-1-Transform fact tables'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Security_Deposit_Report =
+		let
+		    Source = stg_CommLeaseDep_report,
+		    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Deposit Billed", type number}})
+		in
+		    #"Changed Type"
+	lineageTag: 5b9adc56-abd7-47dd-95e4-09e426ae684c
+	queryGroup: 'Transform\05-Other queries'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'trf_Charges_All_Units_with_period_area (2)' = ```
+		let
+		    // Step 1: Load source table containing charges with unit codes
+		    Source = trf_Charges_All_Units,
+		
+		    // Step 2: Join with surface area data on Prop_Unit_Code to retrieve area and date ranges
+		    JoinWithSQFT = Table.NestedJoin(
+		        Source,
+		        {"Prop_Unit_Code"},
+		        trf_SQFTs,
+		        {"Prop_Unit_Code"},
+		        "trf_SQFT_From_to",
+		        JoinKind.LeftOuter
+		    ),
+		
+		    // Step 3: Expand the relevant fields from SQFT table (duplicates rows when multiple SQFT periods)
+		    ExpandedSQFT = Table.ExpandTableColumn(
+		        JoinWithSQFT,
+		        "trf_SQFT_From_to",
+		        {"Date Start","Date End","Contracted Area","Nb Parking"},
+		        {"Date Start","Date End","Contracted Area","Nb Parking"}
+		    ),
+		
+		    // Step 4: Duplicate original rent increase dates
+		    AddStartOriginal = Table.AddColumn(
+		        ExpandedSQFT,
+		        "Rent_Increase_Start_Date_original",
+		        each [Rent_Increase_Start_Date],
+		        type date
+		    ),
+		    AddEndOriginal = Table.AddColumn(
+		        AddStartOriginal,
+		        "Rent_Increase_End_Date_original",
+		        each [Rent_Increase_End_Date],
+		        type date
+		    ),
+		
+		    // Step 5: Replace null Rent Increase End Dates with a default far future date (work column)
+		    AddRentEndCopy = Table.AddColumn(
+		        AddEndOriginal,
+		        "Rent_Increase_End_Date_Copy",
+		        each if [Rent_Increase_End_Date] = null then #date(2999, 12, 31) else [Rent_Increase_End_Date],
+		        type date
+		    ),
+		
+		    // Step 6: Replace null Area End Dates with far future date (work column)
+		    AddAreaEndCopy = Table.AddColumn(
+		        AddRentEndCopy,
+		        "Area_End_Copy",
+		        each if [Date End] = null then #date(2999, 12, 31) else [Date End],
+		        type date
+		    ),
+		
+		    // Step 7: Overlap check between rent increase period and area period
+		    AddIsOverlap = Table.AddColumn(
+		        AddAreaEndCopy,
+		        "Is Overlap",
+		        each
+		            if [Contracted Area] = null or [Date Start] = null then
+		                true
+		            else
+		                ([Rent_Increase_Start_Date] <= [Area_End_Copy])
+		                and ([Rent_Increase_End_Date_Copy] >= [Date Start]),
+		        type logical
+		    ),
+		
+		    // Step 8: Compute split start/end (max/min on overlap)
+		    AddSplitStart = Table.AddColumn(
+		        AddIsOverlap,
+		        "Rent_Increase_Start_Split",
+		        each
+		            if [Contracted Area] = null or [Date Start] = null then
+		                [Rent_Increase_Start_Date]
+		            else if [Is Overlap] then
+		                if [Rent_Increase_Start_Date] >= [Date Start] then [Rent_Increase_Start_Date] else [Date Start]
+		            else
+		                null,
+		        type date
+		    ),
+		
+		    AddSplitEnd = Table.AddColumn(
+		        AddSplitStart,
+		        "Rent_Increase_End_Split",
+		        each
+		            if [Contracted Area] = null or [Date Start] = null then
+		                [Rent_Increase_End_Date_Copy]
+		            else if [Is Overlap] then
+		                if [Rent_Increase_End_Date_Copy] <= [Area_End_Copy] then [Rent_Increase_End_Date_Copy] else [Area_End_Copy]
+		            else
+		                null,
+		        type date
+		    ),
+		
+		    // Step 9: Keep only relevant rows (overlap OR no area provided)
+		    KeepRelevant = Table.SelectRows(
+		        AddSplitEnd,
+		        each ([Contracted Area] = null) or ([Is Overlap] = true)
+		    ),
+		
+		    // Step 10: Replace original columns with split values
+		    ReplaceStartWithSplit = Table.RemoveColumns(KeepRelevant, {"Rent_Increase_Start_Date"}),
+		    RenameSplitStartToOriginal = Table.RenameColumns(
+		        ReplaceStartWithSplit,
+		        {{"Rent_Increase_Start_Split", "Rent_Increase_Start_Date"}}
+		    ),
+		
+		    ReplaceEndWithSplit = Table.RemoveColumns(RenameSplitStartToOriginal, {"Rent_Increase_End_Date"}),
+		    RenameSplitEndToOriginal = Table.RenameColumns(
+		        ReplaceEndWithSplit,
+		        {{"Rent_Increase_End_Split", "Rent_Increase_End_Date"}}
+		    ),
+		
+		    // Step 11: Cleanup technical columns (optional)
+		    Cleanup = Table.RemoveColumns(
+		        RenameSplitEndToOriginal,
+		        {"Rent_Increase_End_Date_Copy", "Area_End_Copy", "Is Overlap", "Date End", "Date Start"}
+		    ),
+		
+		    // Step 12: Rename the annual amount column to rerealestatect its upcoming use for splitting
+		    RenamedAmountColumn = Table.RenameColumns(
+		        Cleanup, 
+		        {{"Annual_Amount_cur", "Annual_Amount_cur_to_split"}}
+		    ),
+		    #"Sorted Rows" = Table.Sort(RenamedAmountColumn,{{"Rent_Increase_Start_Date_original", Order.Ascending},{"Charge Type", Order.Ascending},{"Prop_Lease_Seq_Code", Order.Ascending}})
+		in
+		    #"Sorted Rows"
+		```
+	lineageTag: f4179c4c-96e1-434e-afd9-3908d7ce7c99
+	queryGroup: 'Transform\4-Enhance charge schedule\4-4-For multiple unit count, split amount per area'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression trf_Charges_All_Units_with_period_area_old = ```
+		let
+		    // Step 1: Load source table containing charges with unit codes
+		    Source = trf_Charges_All_Units,
+		    // Step 2: Join with surface area data on Prop_Unit_Code to retrieve area and date ranges
+		    JoinWithSQFT = Table.NestedJoin(
+		        Source, 
+		        {"Prop_Unit_Code"}, 
+		        trf_SQFTs, 
+		        {"Prop_Unit_Code"}, 
+		        "trf_SQFT_From_to", 
+		        JoinKind.LeftOuter
+		    ),
+		
+		    // Step 3: Expand the relevant fields from SQFT table
+		    ExpandedSQFT = Table.ExpandTableColumn(
+		        JoinWithSQFT, 
+		        "trf_SQFT_From_to", 
+		        {  "Date Start","Date End","Contracted Area", "Nb Parking"}, 
+		        {"Date Start","Date End","Contracted Area", "Nb Parking"}
+		    ),
+		
+		    // Step 4: Replace null Rent Increase End Dates with a default far future date
+		    ReplaceNullEndDate = Table.AddColumn(
+		        ExpandedSQFT, 
+		        "Rent_Increase_End_Date_Copy", 
+		        each if [Rent_Increase_End_Date] = null then #date(2999, 12, 31) else [Rent_Increase_End_Date], 
+		        type date
+		    ),
+		
+		    // Step 5: Check if Rent Increase period is fully contained within the area period
+		    CheckPeriodInclusion = Table.AddColumn(
+		        ReplaceNullEndDate, 
+		        "Is Rent Increase Within Range", 
+		        each ([Rent_Increase_Start_Date] >= [Date Start] 
+		            and ([Rent_Increase_End_Date_Copy] <= [Date End]) or [Contracted Area] = null),
+		        type logical
+		    ),
+		
+		    // Step 6: Filter only the rows where the rent increase is within the area date range
+		    FilteredValidPeriods = Table.SelectRows(
+		        CheckPeriodInclusion, 
+		        each [Is Rent Increase Within Range] = true
+		    ),
+		
+		    // Step 7: Clean up technical columns used for filtering
+		    RemovedTempColumns = Table.RemoveColumns(
+		        FilteredValidPeriods, 
+		        {"Rent_Increase_End_Date_Copy", "Is Rent Increase Within Range", "Date End", "Date Start"}
+		    ),
+		
+		    // Step 8: Rename the annual amount column to rerealestatect its upcoming use for splitting
+		    RenamedAmountColumn = Table.RenameColumns(
+		        RemovedTempColumns, 
+		        {{"Annual_Amount_cur", "Annual_Amount_cur_to_split"}}
+		    ),
+		    #"Sorted Rows" = Table.Sort(RenamedAmountColumn,{{"Prop_Lease_Seq_Code", Order.Ascending}})
+		in
+		    #"Sorted Rows"
+		```
+	lineageTag: 185eaea9-95b4-41a4-bc38-fa9856db4821
+	queryGroup: 'Transform\4-Enhance charge schedule\4-4-For multiple unit count, split amount per area'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+/// Param_Property_Mappings: External mapping table for property code replacements
+/// This table centralizes property code mappings to avoid hardcoded values in transforms
+/// To add new mappings: Add a new row with {Old_Code, New_Code}
+expression Param_Property_Mappings = ```
+		let
+		    // Property code mapping table
+		    // Format: {New_Code, Old_Code} - replaces Old_Code with New_Code
+		    // Centralized here for easier maintenance
+		
+		    MappingTable = #table(
+		        type table [New_Code = text, Old_Code = text],
+		        {
+		           {"bombur14", "bomb14de"},
+		        {"empore8", "empor8de"},
+				
+		        {"realestate3", "poper3de"},
+		        {"realestate2", "poper2de"},
+		        {"realestate1", "poper1de"},
+		        {"realestate4", "poper4de"},
+		        {"realestate5", "poper5de"},
+		        {"realestate6", "poper6de"},
+		        {"realestate7", "poper7de"},
+				
+				{"realestate3lu", "poper3lu"},
+		        {"realestate2lu", "poper2lu"},
+		        {"realestate1lu", "poper1lu"},
+		        {"realestate4lu", "poper4lu"},
+		        {"realestate5lu", "poper5lu"},
+		        {"realestate6lu", "poper6lu"},
+		        {"realestate7lu", "poper7lu"},
+				
+		        {"moreto", "moretosp"},
+				{"lsref", "lsrefiii"},
+				{"residenc", "residn12"},
+				{"nimlot15", "niml15de"},
+				{"gpi4aps", "gpiivde"},
+				{"balin9", "balin9de"},
+		{"paris", "eurocity"},
+				{"kira", "kiraprop"}
+		        }
+		    )
+		in
+		    MappingTable
+		```
+	lineageTag: param-property-mappings-001
+	queryGroup: Parameters_sources\parameters
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+/// Param_Unit_Rental_Type_Mappings: Standardize unit rental type names
+/// Maps abbreviated or inconsistent rental type names to standard values
+expression Param_Unit_Rental_Type_Mappings =
+		let
+		    // Unit Rental Type standardization mappings
+		    // Format: {Old_Value, New_Value}
+		    MappingTable = #table(
+		        type table [Old_Value = text, New_Value = text],
+		        {
+		            {"Retail c", "Retail"},
+		            {"Office c", "Office"},
+		            {"Residential c", "Residential"}
+		        }
+		    )
+		in
+		    MappingTable
+	lineageTag: param-unit-rental-type-001
+	queryGroup: Parameters_sources\parameters
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+/// Param_Parking_Covered_Codes: Charge codes that indicate covered parking
+/// Used to reclassify "Parking Uncovered" to "Parking Covered" based on charge code
+expression Param_Parking_Covered_Codes =
+		let
+		    // French charge codes that indicate covered/underground parking
+		    // These codes override the default "Parking Uncovered" classification
+		    CodeList = #table(
+		        type table [Charge_Code = text],
+		        {
+		            {"fr109"},
+		            {"fr128"},
+		            {"fr133"},
+		            {"fr147"},
+		            {"fr148"},
+		            {"fr149"},
+		            {"fr166"},
+		            {"fr189"},
+		            {"fr212"},
+		            {"fr312"},
+		            {"fr541"}
+		        }
+		    )
+		in
+		    CodeList
+	lineageTag: param-parking-covered-codes-001
+	queryGroup: Parameters_sources\parameters
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+/// ETL_Quality_Checks: Comprehensive data quality validation
+/// Performs checks on: duplicates, date consistency, missing FX rates, null keys
+/// Results are aggregated into a summary table for monitoring
+expression ETL_Quality_Checks =
+		let
+		    // ============================================================
+		    // ETL QUALITY CHECKS - Data Validation Summary
+		    // ============================================================
+		    // Checks performed:
+		    // 1. Duplicate ItemId in Ref_Leases
+		    // 2. Date consistency (Start <= End) in multiple tables
+		    // 3. Missing FX rates for non-EUR currencies
+		    // 4. Null primary keys
+		    // 5. Orphan records (referential integrity)
+		    // ============================================================
+		
+		    // ----- CHECK 1: Duplicate ItemId in trf_Leases -----
+		    Check1_Source = trf_Leases,
+		    Check1_Grouped = Table.Group(Check1_Source, {"ItemId"}, {{"Count", each Table.RowCount(_), Int64.Type}}),
+		    Check1_Duplicates = Table.SelectRows(Check1_Grouped, each [Count] > 1),
+		    Check1_Count = Table.RowCount(Check1_Duplicates),
+		    Check1_Result = [
+		        Category = "DUPLICATES",
+		        Check_Name = "Duplicate ItemId in Leases",
+		        Table_Name = "trf_Leases",
+		        Error_Count = Check1_Count,
+		        Status = if Check1_Count = 0 then "OK" else "ERROR",
+		        Threshold = "= 0"
+		    ],
+		
+		    // ----- CHECK 2: Invalid Lease Dates (Start > End) -----
+		    Check2_Source = trf_Leases,
+		    Check2_Invalid = Table.SelectRows(Check2_Source, each
+		        [Lease_End_Date] <> null and [Lease_Start_Date] <> null and [Lease_Start_Date] > [Lease_End_Date]
+		    ),
+		    Check2_Count = Table.RowCount(Check2_Invalid),
+		    Check2_Result = [
+		        Category = "DATE CONSISTENCY",
+		        Check_Name = "Lease Start > End Date",
+		        Table_Name = "trf_Leases",
+		        Error_Count = Check2_Count,
+		        Status = if Check2_Count = 0 then "OK" else "ERROR",
+		        Threshold = "= 0"
+		    ],
+		
+		    // ----- CHECK 3: Invalid Charge Schedule Dates -----
+		    Check3_Source = trf_ChargeSchedule_Final,
+		    Check3_Invalid = Table.SelectRows(Check3_Source, each
+		        [Rent_Increase_End_Date] <> null and [Rent_Increase_Start_Date] <> null
+		        and [Rent_Increase_Start_Date] > [Rent_Increase_End_Date]
+		    ),
+		    Check3_Count = Table.RowCount(Check3_Invalid),
+		    Check3_Result = [
+		        Category = "DATE CONSISTENCY",
+		        Check_Name = "Charge Start > End Date",
+		        Table_Name = "trf_ChargeSchedule_Final",
+		        Error_Count = Check3_Count,
+		        Status = if Check3_Count = 0 then "OK" else "ERROR",
+		        Threshold = "= 0"
+		    ],
+		
+		    // ----- CHECK 4: Missing FX Rates for non-EUR -----
+		    Check4_Source = trf_ChargeSchedule_Final,
+		    Check4_NonEUR = Table.SelectRows(Check4_Source, each [Currency] <> "eur" and [Currency] <> null),
+		    Check4_Currencies = Table.Distinct(Table.SelectColumns(Check4_NonEUR, {"Currency"})),
+		    Check4_FX_Currencies = Table.Distinct(Table.SelectColumns(trf_FX_rates, {"From_Currency"})),
+		    Check4_Missing = Table.SelectRows(Check4_Currencies, each
+		        not List.Contains(Check4_FX_Currencies[From_Currency], [Currency])
+		    ),
+		    Check4_Count = Table.RowCount(Check4_Missing),
+		    Check4_Result = [
+		        Category = "CURRENCY",
+		        Check_Name = "Missing FX Rates",
+		        Table_Name = "trf_FX_rates",
+		        Error_Count = Check4_Count,
+		        Status = if Check4_Count = 0 then "OK" else "ERROR",
+		        Threshold = "= 0"
+		    ],
+		
+		    // ----- CHECK 5: Null ItemId in Leases -----
+		    Check5_Source = trf_Leases,
+		    Check5_NullKeys = Table.SelectRows(Check5_Source, each [ItemId] = null or Text.Length([ItemId]) = 0),
+		    Check5_Count = Table.RowCount(Check5_NullKeys),
+		    Check5_Result = [
+		        Category = "NULL VALUES",
+		        Check_Name = "Null ItemId",
+		        Table_Name = "trf_Leases",
+		        Error_Count = Check5_Count,
+		        Status = if Check5_Count = 0 then "OK" else "ERROR",
+		        Threshold = "= 0"
+		    ],
+		
+		    // ----- CHECK 6: Null Lease Code -----
+		    Check6_Source = trf_Leases,
+		    Check6_NullKeys = Table.SelectRows(Check6_Source, each [Lease_Code] = null or Text.Length([Lease_Code]) = 0),
+		    Check6_Count = Table.RowCount(Check6_NullKeys),
+		    Check6_Result = [
+		        Category = "NULL VALUES",
+		        Check_Name = "Null Lease Code",
+		        Table_Name = "trf_Leases",
+		        Error_Count = Check6_Count,
+		        Status = if Check6_Count = 0 then "OK" else "ERROR",
+		        Threshold = "= 0"
+		    ],
+		
+		    // ----- CHECK 7: Orphan Charges (no matching lease) -----
+		    Check7_Source = trf_ChargeSchedule_Final,
+		    Check7_LeaseIds = Table.Distinct(Table.SelectColumns(trf_Leases, {"ItemId"})),
+		    Check7_Orphans = Table.SelectRows(Check7_Source, each
+		        not List.Contains(Check7_LeaseIds[ItemId], [ItemId])
+		    ),
+		    Check7_Count = Table.RowCount(Check7_Orphans),
+		    Check7_Result = [
+		        Category = "ORPHAN RECORDS",
+		        Check_Name = "Charges without Lease",
+		        Table_Name = "trf_ChargeSchedule_Final",
+		        Error_Count = Check7_Count,
+		        Status = if Check7_Count = 0 then "OK" else "WARNING",
+		        Threshold = "= 0"
+		    ],
+		
+		    // ----- CHECK 8: Row Counts (non-empty tables) -----
+		    Check8_Leases = Table.RowCount(trf_Leases),
+		    Check8_Result = [
+		        Category = "ROW COUNTS",
+		        Check_Name = "Leases Table Not Empty",
+		        Table_Name = "trf_Leases",
+		        Error_Count = if Check8_Leases = 0 then 1 else 0,
+		        Status = if Check8_Leases > 0 then "OK" else "ERROR",
+		        Threshold = "> 0"
+		    ],
+		
+		    // ----- COMPILE RESULTS -----
+		    AllResults = {
+		        Check1_Result, Check2_Result, Check3_Result, Check4_Result,
+		        Check5_Result, Check6_Result, Check7_Result, Check8_Result
+		    },
+		    ResultTable = Table.FromRecords(AllResults),
+		    TypedTable = Table.TransformColumnTypes(ResultTable, {
+		        {"Category", type text},
+		        {"Check_Name", type text},
+		        {"Table_Name", type text},
+		        {"Error_Count", Int64.Type},
+		        {"Status", type text},
+		        {"Threshold", type text}
+		    }),
+		    SortedTable = Table.Sort(TypedTable, {{"Category", Order.Ascending}, {"Check_Name", Order.Ascending}})
+		in
+		    SortedTable
+	lineageTag: etl-quality-checks-001
+	queryGroup: 'Load\Error checks'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

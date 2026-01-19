@@ -1,0 +1,201 @@
+table '_Data Dictionary'
+	isHidden
+	lineageTag: dff6c88c-4d9d-4e96-af57-e5d5fb1aaf35
+
+	column 'Information View'
+		isHidden
+		lineageTag: 91faffb2-fa60-42c2-a8b5-a88498cd0a7d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Information View]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Table
+		isHidden
+		lineageTag: 3f0005c5-7d61-40fd-b3a4-ad679b07c54d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Table]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Column/Measure/Relationship
+		isHidden
+		lineageTag: 42c84088-adfd-4d6e-89f9-a0eef7debf74
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Column/Measure/Relationship]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Expression
+		isHidden
+		lineageTag: 960f52c0-485f-40b8-adb6-34faaa2731fd
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Expression]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Display Folder'
+		isHidden
+		lineageTag: 41a65860-113c-4d83-aa9d-688d99645f20
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Display Folder]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Data Type Format'
+		isHidden
+		lineageTag: e156796c-b8c8-44c4-8831-e0e9783483cc
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Data Type Format]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Data Category'
+		isHidden
+		lineageTag: cc13e1e8-0b3b-47ff-94f0-91895e41f5a7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Data Category]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Description
+		isHidden
+		lineageTag: 8fe192a7-0b83-4f7d-bdde-88afebf1b174
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Description]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Type
+		isHidden
+		lineageTag: 94aeb568-ab12-4559-9c6d-5671bfb7f992
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Type]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '_Data Dictionary' = calculated
+		mode: import
+		source = ```
+				
+				/* The column structure will follow as below:
+				Information View
+				Table
+				Column/Measure/Relationship
+				Expression
+				Display Folder
+				Data Type Format
+				Data Category
+				Description
+				Type
+				*/
+				
+				VAR _Column =
+				-- Building Table for INFO VIEW COLUMNS
+				SELECTCOLUMNS (
+				    FILTER (
+				        INFO.VIEW.COLUMNS (),
+				        [IsHidden] = FALSE
+				            && [Table] <> "_Data Dictionary"
+				            && NOT CONTAINSSTRING ( [Table], "LocalDateTable" )
+				            && NOT CONTAINSSTRING ( [Table], "DateTableTemplate" )
+				    ),
+				    "Information View", "Column",
+				    "Table", [Table],
+				    "Column/Measure/Relationship", [Name],
+				    "Expression", [Expression],
+				    "Display Folder", [DisplayFolder],
+				    "Data Type Format",
+				        IF (
+				            NOT ISBLANK ( [FormatString] ),
+				            [DataType] & ": " & [FormatString],
+				            [DataType]
+				        ),
+				    "Data Category", [DataCategory],
+				    "Description", [Description],
+				    "Type", [Type]
+				)
+				
+				VAR _Measure =
+				-- Building Table for INFO VIEW MEASURES
+				SELECTCOLUMNS (
+				    FILTER (
+				        INFO.VIEW.MEASURES (),
+				        [IsHidden] = FALSE
+				            && [Table] <> "_Data Dictionary"
+				    ),
+				    "Information View", "Measure",
+				    "Table", [Table],
+				    "Column/Measure/Relationship", [Name],
+				    "Expression", [Expression],
+				    "Display Folder", [DisplayFolder],
+				    "Data Type Format", [FormatStringDefinition],
+				    "Data Category", [DataCategory],
+				    "Description", [Description],
+				    "Type", "Calculated Measure"
+				)
+				
+				VAR _Table = 
+				-- Building Table for INFO VIEW TABLES
+				SELECTCOLUMNS (
+				    FILTER (
+				        INFO.VIEW.TABLES (),
+				        [IsHidden] = FALSE
+				            && [Name] <> "_Data Dictionary"
+				            && NOT CONTAINSSTRING ( [Name], "LocalDateTable" )
+				            && NOT CONTAINSSTRING ( [Name], "DateTableTemplate" )
+				    ),
+				    "Information View", "Table",
+				    "Table", [Name],
+				    "Column/Measure/Relationship", "",
+				    "Expression", [Expression],
+				    "Display Folder", "",
+				    "Data Type Format", [StorageMode],
+				    "Data Category", [DataCategory],
+				    "Description", [Description],
+				    "Type", "Table"
+				)
+				
+				VAR _Relationship =
+				-- Building Table for INFO VIEW RELATIONSHIP
+				SELECTCOLUMNS(
+				    FILTER(
+				        INFO.VIEW.RELATIONSHIPS(),
+				            NOT CONTAINSSTRING ( [ToTable], "DateTableTemplate" )
+				            && NOT CONTAINSSTRING ( [ToTable], "LocalDateTable" )
+				    ),        
+				    "Information View", "Relationship",
+				    "Table", [FromTable],
+				    "Column/Measure/Relationship",
+				        "From Table: " & [FromTable] & UNICHAR(10) &
+				        "From Column: " & [FromColumn] & UNICHAR(10) &
+				        "To Table: " & [ToTable] & UNICHAR(10) &
+				        "To Column" & [ToColumn],
+				    "Expression", [Relationship],
+				    "Display Folder", "",
+				    "Data Type Format", "",
+				    "Data Category", "",
+				    "Description",
+				        "From Cardinality: " & [FromCardinality] & UNICHAR(10) &
+				        "To Cardinality: " & [ToCardinality] & UNICHAR(10) &
+				        "Cross Filter Behavior: " & [CrossFilteringBehavior] & UNICHAR(10) &
+				        "Security Filter Behavior: " & [SecurityFilteringBehavior],
+				        "Type", "Relationship"
+				)
+				
+				RETURN
+				-- Bringing all variables together
+				UNION(_Column,_Measure,_Table, _Relationship)
+				```
+
+	annotation PBI_Id = 98361e97d520409e9f41b5e9f12f5fa8
+

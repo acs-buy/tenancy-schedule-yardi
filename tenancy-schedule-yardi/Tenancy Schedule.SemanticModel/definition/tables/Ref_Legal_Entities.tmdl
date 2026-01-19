@@ -1,0 +1,65 @@
+/// Dimension table containing legal entity and fund information. Links to Ref_Assets to identify property ownership structure.
+table Ref_Legal_Entities
+	lineageTag: 308d47d3-5072-4a1c-897e-7ab8cf32f7db
+
+	/// Primary key. Unique identifier for each legal entity owning properties.
+	column 'Legal entity Code'
+		dataType: string
+		lineageTag: d3853547-b735-4ae0-ac32-98f1d51e2e80
+		summarizeBy: none
+		sourceColumn: Legal entity Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Full name of the legal entity for display in reports.
+	column 'Legal entity'
+		dataType: string
+		lineageTag: e708dd31-0be8-46a8-a672-98b02cce0b00
+		summarizeBy: none
+		sourceColumn: Legal entity
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Investment fund associated with the legal entity. Used for fund-level aggregations.
+	column Fund
+		dataType: string
+		lineageTag: 8cffcc40-5dfc-4ac7-a698-3983d988faaa
+		summarizeBy: none
+		sourceColumn: Fund
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Ref_Legal_Entities = m
+		mode: import
+		queryGroup: 'Load\Dimension tables'
+		source =
+				let
+				    // Step 1: Load the source table
+				    Source = trf_Entities,
+				
+				    // Step 2: Generate dynamic list of {column name, null} for all columns
+				    ErrorReplacementList = List.Transform(
+				        Table.ColumnNames(Source),
+				        each {_, null}
+				    ),
+				
+				    // Step 3: Apply error replacement across all columns
+				    ReplacedErrors = Table.ReplaceErrorValues(Source, ErrorReplacementList),
+				    #"Added Custom" = Table.AddColumn(ReplacedErrors, "Custom", each if  [Fund]= "" or [Fund]= null then "OTHER FUND" else [Fund], type text),
+				    #"Removed Columns" = Table.RemoveColumns(#"Added Custom",{"Fund"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns",{{"Custom", "Fund"}})
+				in
+				    #"Renamed Columns"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,37 @@
+/// Dimension table containing asset valuator information. Links to Ref_Assets to track which valuator is assigned to each property.
+table Ref_Valuators
+	lineageTag: 0be971e8-1d0b-4703-b24f-7f13d882b39a
+
+	/// Name of the asset valuator/appraiser. Primary identifier for valuator assignments to properties.
+	column Valuator
+		dataType: string
+		lineageTag: 751895fe-95ac-4f2d-af29-5f261ebdc4e2
+		summarizeBy: none
+		sourceColumn: Valuator
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Ref_Valuators = m
+		mode: import
+		queryGroup: 'Load\Dimension tables'
+		source =
+				let
+				    Source = trf_Evaluator_list,
+				        ErrorReplacementList = List.Transform(
+				        Table.ColumnNames(Source),
+				        each {_, null}
+				    ),
+				
+				    // Step 3: Apply error replacement across all columns
+				    ReplacedErrors = Table.ReplaceErrorValues(Source, ErrorReplacementList)
+				in
+				    ReplacedErrors
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

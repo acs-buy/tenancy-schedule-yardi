@@ -1,0 +1,168 @@
+/// Fact table containing rented parking space information. Tracks parking counts and types (covered/uncovered) per unit for ancillary revenue analysis.
+table Fact_Parking_rented
+	isHidden
+	lineageTag: fb9452b6-7389-4a3b-b9bb-25c07e1ee691
+
+	/// Start date of the parking rent period. Used to determine active parking charges at a given date.
+	column Rent_Increase_Start_Date
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: b1e2b54e-8575-4b1c-8443-b955dad89dfc
+		summarizeBy: none
+		sourceColumn: Rent_Increase_Start_Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// End date of the parking rent period. Defines when parking charges expire.
+	column Rent_Increase_End_Date
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: adf83ba9-2b73-40ed-b054-d1cb61adfd6e
+		summarizeBy: none
+		sourceColumn: Rent_Increase_End_Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Unique identifier combining lease and unit information. Primary key for row-level operations.
+	column ItemId
+		dataType: string
+		isHidden
+		lineageTag: ca4ce137-4637-494e-a3b8-769639cb11ac
+		summarizeBy: none
+		sourceColumn: ItemId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Composite identifier for property and unit. Links to Ref_Units for parking unit details.
+	column Prop_Unit_Code
+		dataType: string
+		isHidden
+		lineageTag: 91fc5c32-22b5-4b62-a5c9-20de8fdf7b51
+		summarizeBy: none
+		sourceColumn: Prop_Unit_Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Number of parking spaces rented under this line item. Can be fractional for shared spaces.
+	column 'Nb Parking'
+		dataType: double
+		isHidden
+		lineageTag: 3317d109-e509-4a6c-a0ce-6c441ac103de
+		summarizeBy: sum
+		sourceColumn: Nb Parking
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Date when the tenant started using the parking space. Used for occupancy timeline.
+	column Lease_Move_In_Date = LOOKUPVALUE(Ref_Leases[Lease_Move_In_Date],Ref_Leases[ItemId],[ItemId])
+		isHidden
+		formatString: General Date
+		lineageTag: e01b2283-9467-464b-b756-cdadf3acb943
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Unique lease sequence code including amendment number. Links to Ref_Leases for lease details.
+	column Prop_Lease_Seq_Code
+		dataType: string
+		isHidden
+		lineageTag: 797ab835-dd7e-4141-b5e7-7a99546b90ed
+		summarizeBy: none
+		sourceColumn: Prop_Lease_Seq_Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Identifier for the parking unit. Links to Ref_Units for unit master data.
+	column Unit_Code
+		dataType: string
+		isHidden
+		lineageTag: 14a04e1a-79ff-406e-901d-1294eae94b16
+		summarizeBy: none
+		sourceColumn: Unit_Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Floor or level where the parking space is located (e.g., -1, -2 for underground).
+	column 'Unit Floor_Code'
+		dataType: string
+		isHidden
+		lineageTag: 1187cb1f-7d17-4de6-88db-bc5f9b832145
+		summarizeBy: none
+		sourceColumn: Unit Floor_Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Type of parking space (Parking Covered, Parking Uncovered). Determines pricing and reporting category.
+	column 'Unit Rental_Type'
+		dataType: string
+		isHidden
+		lineageTag: 524b195f-09f2-4488-b85f-46bdacea6080
+		summarizeBy: none
+		sourceColumn: Unit Rental_Type
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Date when the tenant vacated the parking space. Used to exclude from active counts after move-out.
+	column Lease_Move_Out_Date = LOOKUPVALUE(Ref_Leases[Lease_Move_Out_Date],Ref_Leases[ItemId],[ItemId])
+		isHidden
+		formatString: General Date
+		lineageTag: 658fb32b-838e-4437-a015-7702227013b5
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Parking_rented = m
+		mode: import
+		queryGroup: 'Load\Fact tables'
+		source =
+				let
+				    // Step 1: Load the source table
+				    Source = trf_Parking_rented,
+				
+				    // Step 2: Generate dynamic list of {column name, null} for all columns
+				    ErrorReplacementList = List.Transform(
+				        Table.ColumnNames(Source),
+				        each {_, null}
+				    ),
+				
+				    // Step 3: Apply error replacement across all columns
+				    ReplacedErrors = Table.ReplaceErrorValues(Source, ErrorReplacementList)
+				in
+				    ReplacedErrors
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

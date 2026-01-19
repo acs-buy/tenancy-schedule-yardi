@@ -1,0 +1,437 @@
+/// Dimension table containing lease master data including tenant info, dates, indexation, and lease terms. Supports amendment tracking via Prop_Lease_Seq_Code. Central table for tenancy schedule analysis.
+table Ref_Leases
+	lineageTag: dc906229-40c7-440f-a63f-a6c94a9f9292
+
+	/// Unique identifier for the base lease (excluding amendments). Multiple ItemIds can share the same Lease Code for different amendments.
+	column 'Lease Code'
+		dataType: string
+		lineageTag: a0c9d31f-7155-4898-9037-92ab7218bb8b
+		summarizeBy: none
+		sourceColumn: Lease Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Tenant name or 'VACANCY' for vacant units. Used for display in reports.
+	column 'Lease Name'
+		dataType: string
+		lineageTag: b0e8d902-dbc0-4744-a82d-e1a772ba91fb
+		summarizeBy: none
+		sourceColumn: Lease Name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Start date of this specific amendment. Different from overall lease start date.
+	column Lease_Start_Date_Amendment
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: bbff4908-79e4-4076-97f3-0ba61f889935
+		summarizeBy: none
+		sourceColumn: Lease_Start_Date_Amendment
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// End date of the lease. NULL/blank indicates tacit renewal (France).
+	column Lease_End_Date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: b0b061f3-9eec-48e0-ae46-1fe263ca65c9
+		summarizeBy: none
+		sourceColumn: Lease_End_Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Date when tenant moved in. Can differ from lease start for pre-signed leases.
+	column Lease_Move_In_Date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 664515e7-8739-4ba2-8f3a-92869ecfd923
+		summarizeBy: none
+		sourceColumn: Lease_Move_In_Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Date when tenant moved out. Used to exclude terminated leases from active calculations.
+	column Lease_Move_Out_Date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 87a5061d-c8c9-4df9-8653-2990cbc7efac
+		summarizeBy: none
+		sourceColumn: Lease_Move_Out_Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// High-level lease category (Commercial, Residential). Used for portfolio segmentation.
+	column 'Lease Type Category'
+		dataType: string
+		lineageTag: 59ad1ad0-f15e-4986-8f47-79252a9ae0fb
+		summarizeBy: none
+		sourceColumn: Lease Type Category
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Classification of the lease agreement (e.g., Commercial, Residential). Determines applicable business rules and regulations.
+	column 'Lease Type'
+		dataType: string
+		lineageTag: 899b828a-c3f4-49d5-a33b-7d0cd9edd074
+		summarizeBy: none
+		sourceColumn: Lease Type
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Type of lease amendment (Original Lease, Amendment, Renewal). Used for amendment sequence logic.
+	column 'Amendment Type'
+		dataType: string
+		lineageTag: 4a95b3d8-0a87-4226-8f2c-d7fdaa11ec8e
+		summarizeBy: none
+		sourceColumn: Amendment Type
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Lease-sequence composite key for amendment tracking. Format: LeaseCode_SequenceNumber.
+	column Prop_Lease_Seq_Code
+		dataType: string
+		lineageTag: 3ec6ef71-5e11-4343-8de0-0cd1a0a5f09f
+		summarizeBy: none
+		sourceColumn: Prop_Lease_Seq_Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Business activity of the tenant occupying the leased space. Used for tenant mix analysis and sector diversification.
+	column 'Tenant activity'
+		dataType: string
+		lineageTag: 1a7a2e8e-0e90-4365-b2d6-f09adc0790da
+		summarizeBy: none
+		sourceColumn: Tenant activity
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Standardized property/asset identifier. Foreign key to Ref_Assets.
+	column 'Asset Code'
+		dataType: string
+		lineageTag: 38c3b732-db11-45c9-ae5b-8e9b8e664565
+		summarizeBy: none
+		sourceColumn: Asset Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Calculated lease duration. Shows 'Tacit renewal' for French leases without end date.
+	column 'Lease Term' =
+			
+			
+			// ==== LEASE TERM  ====
+			-- Total number of months
+			VAR TotalMonths = DATEDIFF( Ref_Leases[Lease_Start_Date], Ref_Leases[Lease_End_Date] + 1, MONTH )
+			-- Initial decomposition
+			VAR InitialYears = QUOTIENT( TotalMonths, 12 )
+			VAR InitialMonths = MOD( TotalMonths, 12 )
+			
+			-- Handle edge case: 12 months = +1 year
+			VAR Years = IF( InitialMonths = 12, InitialYears + 1, InitialYears )
+			VAR Months = IF( InitialMonths = 12, 0, InitialMonths )
+			
+			-- Format output
+			VAR _Term_Computed =
+			    IF(
+			        TotalMonths > 0,
+			        CONCATENATE(
+			            IF( Years > 0, FORMAT( Years, "0" ) & IF( Years > 1, " years", " year" ), "" ),
+			            IF( Years > 0 && Months > 0, " ", "" )
+			                & IF( Months > 0, FORMAT( Months, "0" ) & IF( Months > 1, " months", " month" ), "" )
+			        ),
+			        BLANK( )
+			    )
+			VAR _Lease_Term =
+			    IF(
+			        Ref_Leases[Lease_End_Date] = BLANK( ) && [Country] = "France" && not(Ref_Leases[Lease Name] ="VACANCY" ),
+			        "Tacit renewal",
+			        _Term_Computed
+			    )
+			    return _Lease_Term
+		lineageTag: 52d2a81e-c87a-42c0-beeb-734ac32ef2c4
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Name of the legal entity that owns the asset. Lookup from Ref_Assets.
+	column 'Legal entity' = LOOKUPVALUE(Ref_Legal_Entities[Legal entity],Ref_Legal_Entities[Legal entity Code],Ref_Leases[Legal entity Code])
+		lineageTag: f55221c5-95a5-46cb-a96f-e0e8246f8ee5
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Code of the legal entity. Foreign key to Ref_Legal_Entities.
+	column 'Legal entity Code' = LOOKUPVALUE(Ref_Assets[Legal entity Code],Ref_Assets[Asset Code],Ref_Leases[Asset Code])
+		lineageTag: d99e4ff2-5ddc-4667-a1ee-9edd0485fc61
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Display name of the property/asset for reporting.
+	column 'Asset Name' = LOOKUPVALUE(Ref_Assets[Asset Name],Ref_Assets[Asset Code],Ref_Leases[Asset Code])
+		lineageTag: 6bd99d8d-e631-4a54-a466-e3a61ad90a15
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Primary classification of the leased asset (e.g., Office, Retail). Denormalized from Ref_Assets for reporting convenience.
+	column 'Asset Class Category' = LOOKUPVALUE(Ref_Assets[Asset Class Category],Ref_Assets[Asset Code],Ref_Leases[Asset Code])
+		lineageTag: baea3b75-0006-4121-8238-a6f87a2e37dc
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Calculated next break option date. Lookup from Fact_Lease_Options for upcoming options.
+	column 'Next Break Option Date' = ```
+			
+			VAR _Date= max(Ref_Leases[Lease_Start_Date_Amendment],TODAY())
+			VAR _is_tacit_renewal = CONTAINSSTRING([Lease Term],"Tacit")
+			VAR _Prop_Lease_Seq_code= if (not _is_tacit_renewal, Ref_Leases[Prop_Lease_Seq_code])
+			
+			return 
+			CALCULATE(
+			    MINX(Fact_Lease_Options, Fact_Lease_Options[Option Expiration Date]),
+			Fact_Lease_Options[Prop_Lease_Seq_code]=_Prop_Lease_Seq_code,
+			Fact_Lease_Options[Option Expiration Date]>=_Date
+			)
+			
+			```
+		formatString: Short Date
+		lineageTag: 0d7c3008-50d3-4e60-ac90-5c741cdab71a
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Country where the leased property is located. Determines applicable indexation method.
+	column Country = LOOKUPVALUE(Ref_Assets[Country Name],Ref_Assets[Asset Code],Ref_Leases[Asset Code])
+		lineageTag: 0e54a9a7-c306-4a57-89ae-8ea34f9a8fae
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Property-unit composite key. Format: PropertyCode_UnitCode. Foreign key to Ref_Units.
+	column Prop_Unit_Code
+		dataType: string
+		lineageTag: 212dde2f-1e8f-48a7-97c4-38e7d3652a09
+		summarizeBy: none
+		sourceColumn: Prop_Unit_Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Identifier of the primary unit associated with this lease. Links to Ref_Units for unit-level details.
+	column Unit_Code
+		dataType: string
+		lineageTag: ccc3003d-30e0-4e51-aec2-3186a24bb551
+		summarizeBy: none
+		sourceColumn: Unit_Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Floor identifier where the primary unit is located. Used for building-level occupancy analysis.
+	column 'Unit Floor_Code'
+		dataType: string
+		lineageTag: 86dab174-5b90-49f4-90f8-76d7eb7103ca
+		summarizeBy: none
+		sourceColumn: Unit Floor_Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Primary composite key: PropertyCode_UnitCode_t-LeaseCode_Sequence. Uniquely identifies each lease-unit-amendment combination.
+	column ItemId
+		dataType: string
+		lineageTag: 6779101a-fe13-4b75-99da-def44edb5aa4
+		summarizeBy: none
+		sourceColumn: ItemId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Type of rental space (Office, Retail, Warehouse, Parking, etc.). Standardized from Yardi unit types.
+	column 'Unit Rental_Type'
+		dataType: string
+		lineageTag: c0b3f6cd-2b77-48de-be60-078d483a42dc
+		summarizeBy: none
+		sourceColumn: Unit Rental_Type
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Calculated lease start date. Uses renewal date if exists, otherwise original start date.
+	column Lease_Start_Date = ```
+			
+			
+			VAR _Lease_Code = Ref_Leases[Lease Code] 
+			
+			VAR StartDate_OriginalLease = CALCULATE(
+			    MIN(Ref_Leases[Lease_Start_Date_Amendment])
+			    ,REMOVEFILTERS(Ref_Leases)
+			,Ref_Leases[Lease Code]=_Lease_Code
+			,Ref_Leases[Amendment Type]="Original Lease"
+			)
+			VAR StartDate_RenewalLease = CALCULATE(
+			    MAX(Ref_Leases[Lease_Start_Date_Amendment])
+			    ,REMOVEFILTERS(Ref_Leases),
+			Ref_Leases[Lease Code]=_Lease_Code
+			,Ref_Leases[Amendment Type]="Renewal"
+			)
+			
+			
+			VAR _Lease_Start_Date = IF(LEN(StartDate_RenewalLease)>0,StartDate_RenewalLease,StartDate_OriginalLease)
+			
+			return _Lease_Start_Date
+			
+			
+			```
+		formatString: General Date
+		lineageTag: 908b2584-763f-4e79-84ca-87dc8dca7335
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Nature of the lease (e.g., Standard, Tacit Renewal). Determines renewal handling and option calculations.
+	column 'Lease Nature'
+		dataType: string
+		lineageTag: b4a4a221-75fc-4207-b003-3502dc5b16a2
+		summarizeBy: none
+		sourceColumn: Lease Nature
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Investment fund associated with this lease via the asset. Denormalized for fund-level lease portfolio analysis.
+	column Fund = LOOKUPVALUE(Ref_Legal_Entities[Fund],Ref_Legal_Entities[Legal entity Code],Ref_Leases[Legal entity Code])
+		lineageTag: 048bf638-aadc-4534-8ee0-954112f9a781
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Secondary classification providing granular categorization. Denormalized from Ref_Assets.
+	column 'Asset Class Sub Category' = LOOKUPVALUE(Ref_Assets[Asset Class Sub Category],Ref_Assets[Asset Code],Ref_Leases[Asset Code])
+		lineageTag: cd68b965-1830-4fe1-a247-0e02eae93c30
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Street address of the property. Denormalized from Ref_Assets for easier lease-level reporting.
+	column 'Asset Address' = LOOKUPVALUE(Ref_Assets[Asset Address],Ref_Assets[Asset Code],Ref_Leases[Asset Code])
+		lineageTag: 660da47e-10bc-4169-9444-66a9c3b2c732
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Country where the leased property is located. Determines applicable indexation rules and legal framework.
+	column 'Asset Country' = LOOKUPVALUE(Ref_Assets[Country Name],Ref_Assets[Asset Code],Ref_Leases[Asset Code])
+		lineageTag: 92f15ccf-53a6-4f7b-b7ba-63e9dc2ebfbf
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Date when the asset was sold/disposed. Used to exclude sold assets from active portfolio.
+	column Disposition_Asset_Date =
+			
+			VAR _AssetCode =Ref_Leases[Asset Code]
+			VAR _DisposalDate= LOOKUPVALUE(Ref_Assets[Disposition_Asset_Date],Ref_Assets[Asset Code],_AssetCode)
+			VAR _isBlankDate = ISBLANK(CONVERT(_DisposalDate,DOUBLE))
+			RETURN if (_isBlankDate,DATE(2999,12,31),_DisposalDate)
+		formatString: Short Date
+		lineageTag: 1126921c-5be5-442d-b2e6-10f5666539ec
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Ref_Leases = m
+		mode: import
+		queryGroup: 'Load\Dimension tables'
+		source = ```
+				let
+				    // Step 1: Load the source table
+				    Source = trf_Leases,
+				    #"Merged Queries" = Table.NestedJoin(Source, {"Prop_Lease_Seq_Code"}, trf_UnitsXrefLeases_enhanced, {"Prop_Lease_Seq_Code"}, "trf_RentedUnits", JoinKind.RightOuter),
+				    #"Expanded trf_RentedUnits" = Table.ExpandTableColumn(#"Merged Queries", "trf_RentedUnits", {"Prop_Unit_Code", "Unit_Code", "Unit Floor_Code", "Unit Rental_Type","ItemId"}),
+				    AddFormattedRental = Table.AddColumn(#"Expanded trf_RentedUnits", "Formatted Rental_Type", each 
+				        if [Unit Rental_Type] <> "Parking Covered" and Text.Contains([Unit Rental_Type]," c") then Text.Replace([Unit Rental_Type]," c","") else [Unit Rental_Type], type text),
+				    #"Removed Columns" = Table.RemoveColumns(AddFormattedRental,{"Unit Rental_Type"}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Removed Columns",{{"Formatted Rental_Type", "Unit Rental_Type"}}),
+				    #"Removed Duplicates" = Table.Distinct(#"Renamed Columns1", {"ItemId"}),
+				    ErrorReplacementList = List.Transform(
+				        Table.ColumnNames(#"Removed Duplicates"),
+				        each {_, null}
+				    ),
+				
+				    // Step 3: Apply error replacement across all columns
+				    ReplacedErrors = Table.ReplaceErrorValues(#"Removed Duplicates", ErrorReplacementList),
+				    #"Renamed Columns" = Table.RenameColumns(ReplacedErrors,{{"Move_Out_Date", "Lease_Move_Out_Date"}, {"Lease_Start_Date", "Lease_Start_Date_Amendment"}})
+				in
+				    #"Renamed Columns"
+				```
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

@@ -1,0 +1,101 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "26ce4703660b34941666",
+  "position": {
+    "x": 735,
+    "y": 530,
+    "z": 12000,
+    "height": 190,
+    "width": 545,
+    "tabOrder": 12000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ref_Leases"
+                    }
+                  },
+                  "Property": "ItemId"
+                }
+              },
+              "queryRef": "Ref_Leases.ItemId",
+              "nativeQueryRef": "ItemId"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_Free_Rents_Measures"
+                    }
+                  },
+                  "Property": "Free_Rents_MeasureName"
+                }
+              },
+              "queryRef": "Fact_Free_Rents_Measures.Free_Rents_MeasureName",
+              "nativeQueryRef": "Free_Rents_MeasureName"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ref_Calculations"
+                    }
+                  },
+                  "Property": "_Free_Rent_measures"
+                }
+              },
+              "queryRef": "Ref_Calculations._Free_Rent_measures",
+              "nativeQueryRef": "_Free_Rent_measures"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Fact_Free_Rents_Measures"
+                  }
+                },
+                "Property": "Free_Rents_MeasureName"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "229.62205285371195D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Ref_Leases.ItemId"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,44 @@
+/// Metadata table containing Yardi export timestamp and filename. Used to track data freshness and source file traceability.
+table TimeStamp
+	lineageTag: c49fc335-1d6f-4366-bb02-d3fee026f889
+
+	/// Date and time when the Yardi data was exported. Used to track data freshness and verify the latest extraction.
+	column Yardi_export_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: b53bd0a9-f20a-467b-84d3-d420c9f1bb4b
+		summarizeBy: none
+		sourceColumn: Yardi_export_date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Name of the Yardi export file. Used for source file traceability and audit purposes.
+	column 'Yardi last filename'
+		dataType: string
+		lineageTag: 4763df71-501c-4b6f-b091-75adcc4ac100
+		summarizeBy: none
+		sourceColumn: Yardi last filename
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition TimeStamp = m
+		mode: import
+		queryGroup: 'Load\Dimension tables'
+		source =
+				let
+				    Source = _Latest_ETL_Export_file,
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"Date created", "Name"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Other Columns",{{"Name", "Yardi last filename"}, {"Date created", "Yardi_export_date"}})
+				in
+				    #"Renamed Columns"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

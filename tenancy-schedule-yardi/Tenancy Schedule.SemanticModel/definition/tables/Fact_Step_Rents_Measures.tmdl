@@ -1,0 +1,36 @@
+/// Helper table for step rent dispatcher pattern. Contains pivot values used by _Step_Rent_measures to display multiple step rent periods per lease.
+table Fact_Step_Rents_Measures
+	isHidden
+	lineageTag: 534ebba0-c7d0-4f22-be06-94c733c1fa99
+
+	/// Measure identifier for the step rent dispatcher pattern. Routes to corresponding step rent period data.
+	column Step_Rents_MeasureName
+		isHidden
+		lineageTag: ecf545eb-a0ab-451a-8156-7093919b7466
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Step_Rents_MeasureName]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Step_Rents_Measures = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "Step_Rents_MeasureName", STRING,
+				    {
+				        {"From1"}, {"To1"}, {"Amt1"},
+				        {"From2"}, {"To2"}, {"Amt2"},
+				        {"From3"}, {"To3"}, {"Amt3"},
+				        {"From4"}, {"To4"}, {"Amt4"},
+				        {"From5"}, {"To5"}, {"Amt5"},
+				        {"From6"}, {"To6"}, {"Amt6"},
+				        {"From7"}, {"To7"}, {"Amt7"},
+				        {"From8"}, {"To8"}, {"Amt8"},
+				        {"From9"}, {"To9"}, {"Amt9"}
+				    }
+				)
+
+	annotation PBI_Id = 600add5e939c489da115a5d237b6c597
+

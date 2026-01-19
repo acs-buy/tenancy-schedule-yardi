@@ -1,0 +1,101 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "f37cc87ab3ed863c7e2b",
+  "position": {
+    "x": 735,
+    "y": 422.5,
+    "z": 11000,
+    "height": 71.25,
+    "width": 545,
+    "tabOrder": 11000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ref_Leases"
+                    }
+                  },
+                  "Property": "ItemId"
+                }
+              },
+              "queryRef": "Ref_Leases.ItemId",
+              "nativeQueryRef": "ItemId"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_Step_Rents_Measures"
+                    }
+                  },
+                  "Property": "Step_Rents_MeasureName"
+                }
+              },
+              "queryRef": "Fact_Step_Rents_Measures.Step_Rents_MeasureName",
+              "nativeQueryRef": "Step_Rents_MeasureName"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ref_Calculations"
+                    }
+                  },
+                  "Property": "_Step_Rent_measures"
+                }
+              },
+              "queryRef": "Ref_Calculations._Step_Rent_measures",
+              "nativeQueryRef": "_Step_Rent_measures"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Ref_Leases"
+                  }
+                },
+                "Property": "ItemId"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "229.62205285371195D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Ref_Leases.ItemId"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

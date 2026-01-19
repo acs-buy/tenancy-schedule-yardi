@@ -1,0 +1,33 @@
+// TS-FRENCH FORMAT - FREE RENT
+// Equivalent to Report Builder query - filtered on Today
+// Direct measure call for Free_rent
+
+DEFINE
+    VAR __DateFilter =
+        TREATAS({"Today"}, 'Fact_Calendar'[Date Selector])
+
+    VAR __Result =
+        SUMMARIZECOLUMNS(
+            'TimeStamp'[Yardi_export_date],
+            'Fact_Calendar'[Date],
+            'Ref_Leases'[Lease Name],
+            'Ref_Leases'[Lease Code],
+            'Ref_Leases'[Asset Name],
+            'Ref_Leases'[Asset Code],
+            'Ref_Leases'[Asset Address],
+            'Fact_Free_Rents'[Charge_Code],
+            'Fact_Free_Rents'[Charge Description],
+            'Fact_Free_Rents'[Free Rent From],
+            'Fact_Free_Rents'[Free Rent To],
+            __DateFilter,
+
+            // Free Rent measure - direct call
+            "Free_rent_EUR", 'Ref_Calculations'[Free_rent (€)]
+        )
+
+EVALUATE
+    __Result
+
+ORDER BY
+    'Ref_Leases'[Asset Code],
+    'Ref_Leases'[Lease Code]

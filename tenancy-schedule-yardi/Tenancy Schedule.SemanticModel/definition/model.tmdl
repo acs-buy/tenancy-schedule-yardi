@@ -1,0 +1,144 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: fr-FR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup Parameters_sources
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup Staging
+
+	annotation PBI_QueryGroupOrder = 1
+
+queryGroup Transform
+
+	annotation PBI_QueryGroupOrder = 2
+
+queryGroup 'Transform\1-Split properties into assets and legal entities'
+
+	annotation PBI_QueryGroupOrder = 1
+
+queryGroup Load
+
+	annotation PBI_QueryGroupOrder = 3
+
+queryGroup 'Load\Dimension tables'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'Load\Fact tables'
+
+	annotation PBI_QueryGroupOrder = 1
+
+queryGroup 'Load\Error checks'
+
+	annotation PBI_QueryGroupOrder = 2
+
+queryGroup Parameters_sources\functions
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup Parameters_sources\parameters
+
+	annotation PBI_QueryGroupOrder = 1
+
+queryGroup Parameters_sources\sources
+
+	annotation PBI_QueryGroupOrder = 2
+
+queryGroup 'Staging\Yardi files'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'Staging\Other files'
+
+	annotation PBI_QueryGroupOrder = 1
+
+queryGroup 'Transform\0-Assets has aera for lease'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'Transform\3-Create lease table and its attributes'
+
+	annotation PBI_QueryGroupOrder = 2
+
+queryGroup 'Transform\4-Enhance charge schedule'
+
+	annotation PBI_QueryGroupOrder = 3
+
+queryGroup 'Transform\4-Enhance charge schedule\4-1-Transform fact tables'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'Transform\4-Enhance charge schedule\4-2-Split Charge Schedule between charges and other infos'
+
+	annotation PBI_QueryGroupOrder = 1
+
+queryGroup 'Transform\4-Enhance charge schedule\4-3-Get data of Units'
+
+	annotation PBI_QueryGroupOrder = 2
+
+queryGroup 'Transform\4-Enhance charge schedule\4-4-For multiple unit count, split amount per area'
+
+	annotation PBI_QueryGroupOrder = 3
+
+queryGroup 'Transform\05-Other queries'
+
+	annotation PBI_QueryGroupOrder = 4
+
+queryGroup 'Transform\4-Enhance charge schedule\4-5-Calculate final Charges and add vacancy items'
+
+	annotation PBI_QueryGroupOrder = 4
+
+queryGroup Transform\06-Valuators
+
+	annotation PBI_QueryGroupOrder = 5
+
+/// Query group for diagnostics
+queryGroup Diagnostics
+
+	annotation PBI_QueryGroupOrder = 23
+
+queryGroup 'Transform\4-Enhance charge schedule\4-6-Parkings'
+
+	annotation PBI_QueryGroupOrder = 5
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["_Latest_ETL_Export_file","stg_CommProperties","stg_CommSQFTs","stg_CommPropAttributes","stg_CommLeases","stg_CommChargeSchedules","stg_CommCPIIndexDetails","stg_CommUnitXrefs","stg_CommonChargeCodes","stg_CommUnits","stg_CommOptions","stg_IntCurrencyExchangeRates","stg_CommBankGuarantees","stg_EuroCommLeaseDeposits","stg_countries_codes","trf_Asset_List","trf_Units","trf_Units_enhanced","trf_Evaluator_perassets_Provided","trf_PropAttributes","trf_CommProperties","trf_Assets","TimeStamp","fx_Extract_TypeErrors","p_test_mode_asset_code","p_asset_code_for_test","Error_Table_names","Error_table_list","Error_Summary","stg_Lease_Types","Ref_Assets","Ref_Units","Ref_Valuators","Ref_Legal_Entities","Ref_Leases","Ref_Calculations","trf_Entities","trf_Asset_Vacancy_attributes","trf_Lease_Vacancy_attributes","trf_Leases","Fact_Security_Deposit","stg_ICG","trf_UnitsXrefLeases","trf_ChargeCodes","trf_Assets_Disposed","trf_SQFTs_raw","trf_SQFTs","trf_ChargeSchedule","trf_ChargeSchedule_Charges","trf_Charges_All_Units_with_period_area","Fact_Unit_Areas","trf_Charges_Not_MultipleSC","trf_Charges_MultipleSC_Grouped","trf_Charges_MultipleSC_MultipleUnit","trf_Charges_MultipleSC_UniqueUnit","trf_Charges_with_areas_amounts","trf_Charges_with_Amount_local_cur","trf_FX_rates","trf_Options","trf_Security_Deposit","trf_Security_Deposit_Report","Fact_Lease_Options","Fact_Unit_Move_out","Fact_FX_rates","Fact_Deposit_Charges","trf_BankGuarantees","Fact_BankGuarantees","trf_CPIIndexDetails","trf_Rent_Charges_with_Amount_local_cur","trf_UnitsXrefLeases_Parkings","trf_UnitsXrefLeases_Parkings_with_period_area","trf_Parking_rented","trf_ChargeSchedule_Currency","trf_Free_Rents_local_cur","Fact_Lease_Schedule","Fact_Parking_rented","Fact_Calendar","Fact_Unit_BuiltAreas","Fact_Free_Rents","Dataflow_Source","p_workspaceName","trf_RentCharges_Data","trf_ChargeSchedule_Indexation","trf_ChargeSchedule_Invoice_Frequency","stg_Valuators","trf_Evaluator_perassets_Others","trf_Evaluator_list","Ref_Valuators_per_asset","stg_map_charge_unit_type","trf_Rented_parkings_without_charges","trf_UnitsXrefLeases_enhanced","trf_Charges_Combine","trf_Rent_Charges_Unique_Units","trf_Rent_Charges_Multiple_Units","trf_Service_Charges_Unique_Units","trf_Service_Charges_Multiple_Units","trf_Charges_All_Units","Fact_UnitsXrefLeases","p_lease_code_for_test","trf_Deposit_Charges","trf_UnitsXrefLeases_vacancy","trf_RentCharges_IndexationMethod","stg_CommLeaseDep_report","trf_SQFTs_BuildArea","trf_Charges_All_Units_with_period_area (2)","trf_Charges_All_Units_with_period_area_old","Param_Property_Mappings","Param_Unit_Rental_Type_Mappings","Param_Parking_Covered_Codes","ETL_Quality_Checks"]
+
+annotation __TEdtr = 1
+
+annotation PBI_ProTooling = ["DaxQueryView_Desktop","CalcGroup","TMDLView_Desktop","DevMode","MCP-PBIModeling"]
+
+ref table TimeStamp
+ref table Ref_Assets
+ref table Ref_Legal_Entities
+ref table Ref_Leases
+ref table Fact_Security_Deposit
+ref table Fact_Unit_Areas
+ref table Fact_Lease_Options
+ref table Fact_FX_rates
+ref table Fact_BankGuarantees
+ref table Ref_Units
+ref table Fact_Lease_Schedule
+ref table Fact_Parking_rented
+ref table Fact_Calendar
+ref table Ref_Calculations
+ref table Fact_Free_Rents
+ref table Ref_Valuators
+ref table Fact_Unit_Move_out
+ref table Fact_UnitsXrefLeases
+ref table Fact_Free_Rents_Measures
+ref table Fact_Step_Rents_Measures
+ref table Fact_Deposit_Charges
+ref table Fact_Unit_BuiltAreas
+ref table '_Data Dictionary'
+
+ref cultureInfo en-US
+

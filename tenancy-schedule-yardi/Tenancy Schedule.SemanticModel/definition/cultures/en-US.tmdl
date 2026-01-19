@@ -1,0 +1,50 @@
+cultureInfo en-US
+
+	linguisticMetadata =
+			{
+			  "Version": "2.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "ref_leases.unit_code": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Ref_Leases",
+			          "ConceptualProperty": "Unit_Code"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "ref_leases.unit_floor_code": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Ref_Leases",
+			          "ConceptualProperty": "Unit Floor_Code"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "ref_calculations.column_schedule_measures": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Ref_Calculations",
+			          "ConceptualProperty": "_Schedule_measures"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Area": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    }
+			  }
+			}
+		contentType: json
+

@@ -1,0 +1,37 @@
+/// Helper table for free rent dispatcher pattern. Contains pivot values (From1-From9, To1-To9, Amt1-Amt9) used by _Free_Rent_measures to display multiple free rent periods per lease.
+table Fact_Free_Rents_Measures
+	isHidden
+	lineageTag: 7fea596e-82e6-40e1-958d-770694af2b45
+
+	/// Measure identifier for the free rent dispatcher pattern. Values like From1, To1, Amt1 route to corresponding free rent periods.
+	column Free_Rents_MeasureName
+		isHidden
+		lineageTag: 3dd4bae2-fce5-4211-84a8-d98bed4e62f9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Free_Rents_MeasureName]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Free_Rents_Measures = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "Free_Rents_MeasureName", STRING,
+				    {
+				        {"Rent_Free_amount"},
+				        {"From1"}, {"To1"}, {"Amt1"},
+				        {"From2"}, {"To2"}, {"Amt2"},
+				        {"From3"}, {"To3"}, {"Amt3"},
+				        {"From4"}, {"To4"}, {"Amt4"},
+				        {"From5"}, {"To5"}, {"Amt5"},
+				        {"From6"}, {"To6"}, {"Amt6"},
+				        {"From7"}, {"To7"}, {"Amt7"},
+				        {"From8"}, {"To8"}, {"Amt8"},
+				        {"From9"}, {"To9"}, {"Amt9"}
+				    }
+				)
+
+	annotation PBI_Id = ce72681ec23b4932aa5ce088e54c0b8d
+

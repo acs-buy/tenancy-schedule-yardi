@@ -1,0 +1,160 @@
+/// Dimension table containing property/asset master data including legal entity ownership, country, and valuator assignments. Central hub linking units, leases, and legal entities.
+table Ref_Assets
+	lineageTag: 60171e7b-9139-44cf-9180-6a412706e18f
+
+	/// Primary key. Standardized property identifier used across all tables.
+	column 'Asset Code'
+		dataType: string
+		lineageTag: 27716fd9-8fe2-4c53-8dfc-00ceb2707a43
+		summarizeBy: none
+		sourceColumn: Asset Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Code identifying the legal entity that owns this asset. Foreign key to Ref_Legal_Entities.
+	column 'Legal entity Code'
+		dataType: string
+		lineageTag: a4245d4e-3856-4e66-abe5-f6715a889c7e
+		summarizeBy: none
+		sourceColumn: Legal entity Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Country where the asset is located (France, Germany, Luxembourg, Spain).
+	column 'Country Name'
+		dataType: string
+		lineageTag: 7bb4028a-217c-4548-9433-c70954a0f6b7
+		summarizeBy: none
+		sourceColumn: Country Name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Full street address of the property/asset. Used for property identification and location analysis.
+	column 'Asset Address'
+		dataType: string
+		lineageTag: 3445ce93-401b-4be4-88fe-bfb000e0a569
+		summarizeBy: none
+		sourceColumn: Asset Address
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Primary asset classification (e.g., Office, Retail, Industrial). Used for portfolio segmentation and reporting.
+	column 'Asset Class Category'
+		dataType: string
+		lineageTag: cbe50d08-264b-46a8-9fb5-3dbedc4de67f
+		summarizeBy: none
+		sourceColumn: Asset Class Category
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Secondary asset classification providing more granular categorization within the main asset class.
+	column 'Asset Class Sub Category'
+		dataType: string
+		lineageTag: 749634c8-365c-4525-a76a-b863cfda66c5
+		summarizeBy: none
+		sourceColumn: Asset Class Sub Category
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Display name of the property/asset for reporting purposes.
+	column 'Asset Name'
+		dataType: string
+		lineageTag: e356221b-a372-4d0c-ad21-bf1933af0185
+		summarizeBy: none
+		sourceColumn: Asset Name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Name of the valuator/appraiser assigned to this asset. Links to Ref_Valuators for valuation assignments.
+	column Valuator
+		dataType: string
+		lineageTag: 3e8be191-db4a-42a6-9e09-a2882d9dff6e
+		summarizeBy: none
+		sourceColumn: Valuator
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Name of the legal entity that owns this asset. Denormalized from Ref_Legal_Entities for easier reporting.
+	column 'Legal entity' = RELATED(Ref_Legal_Entities[Legal entity])
+		lineageTag: 9c9b1619-5545-42e4-945d-79ff971e7cbe
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Investment fund associated with this asset. Used for fund-level portfolio analysis and reporting.
+	column Fund = RELATED(Ref_Legal_Entities[Fund])
+		lineageTag: 27680cdc-bbca-4469-bd12-227b49589d33
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Date when the property was acquired. Used for investment timeline analysis and holding period calculations.
+	column Acquisition_Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 71d91d03-24f1-48f4-b382-d79f80b7912b
+		summarizeBy: none
+		sourceColumn: Acquisition_Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Date when the asset was sold/disposed. Used to exclude sold assets from portfolio.
+	column Disposition_Asset_Date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: d2b6c2c4-0265-4a2f-8cb2-447f3f511195
+		summarizeBy: none
+		sourceColumn: Disposition_Asset_Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Ref_Assets = m
+		mode: import
+		queryGroup: 'Load\Dimension tables'
+		source =
+				let
+				    // Step 1: Load the source table
+				    Source = trf_Assets,
+				    #"Merged Queries" = Table.NestedJoin(Source, {"Asset Code"}, Ref_Valuators_per_asset, {"Asset Code"}, "Ref_Valuators_per_asset", JoinKind.LeftOuter),
+				    #"Expanded Ref_Valuators_per_asset" = Table.ExpandTableColumn(#"Merged Queries", "Ref_Valuators_per_asset", {"Valuator"}, {"Valuator"}),
+				    // Step 2: Generate dynamic list of {column name, null} for all columns
+				    ErrorReplacementList = List.Transform(
+				        Table.ColumnNames(#"Expanded Ref_Valuators_per_asset"),
+				        each {_, null}
+				    ),
+				
+				    // Step 3: Apply error replacement across all columns
+				    ReplacedErrors = Table.ReplaceErrorValues(#"Expanded Ref_Valuators_per_asset", ErrorReplacementList)
+				in
+				    ReplacedErrors
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

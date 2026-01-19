@@ -1,0 +1,1055 @@
+createOrReplace
+
+	table Ref_Calculations
+		lineageTag: b539238a-8bb9-447c-8b4a-fa4dec2137e3
+
+		measure _Schedule_measures = ```
+				
+				// =======================
+				// Description: Dynamic selector to calculate lease KPIs, based on selected index (Ref_Measures[Index])
+				// Author: Achille Segnou - 04/04/2025
+				// =======================
+				
+				// ==== CONTEXT VARIABLES ====
+				VAR _Dim_Id = SELECTEDVALUE( Ref_Calculations[Index] )
+				VAR _Date = IF(
+				        HASONEVALUE(Fact_Calendar[Date]),
+				        SELECTEDVALUE(Fact_Calendar[Date]),
+				        CALCULATE(
+				            MAXX(Fact_Calendar, Fact_Calendar[Date]),
+				            Fact_Calendar[Date Selector] = "Today"
+				        )
+				    )
+				VAR _ItemId = SELECTEDVALUE( Ref_Leases[ItemId] )
+				VAR _Prop_Lease_Seq_code = SELECTEDVALUE(Ref_Leases[Prop_Lease_Seq_Code] )
+				VAR _Prop_Unit_Code = SELECTEDVALUE( Ref_Leases[Prop_Unit_Code] )
+				VAR _Lease_Code = SELECTEDVALUE( Ref_Leases[Lease Code] )
+				
+				// ==== SCOPE EVALUATION FOR TOTALS VS UNIT ====
+				VAR _IsDetails_per_unit = ISINSCOPE( Ref_Leases[ItemId] )
+				VAR IsVacancy = SELECTEDVALUE(Ref_Leases[Lease Name])= "VACANCY" 
+				VAR _IsTotal_Lease_Code = ISINSCOPE( Ref_Leases[Lease Code] ) && NOT _IsDetails_per_unit && NOT IsVacancy
+				VAR _IsTotal_Lease_Name = ISINSCOPE( Ref_Leases[Lease Name] ) && NOT _IsTotal_Lease_Code
+				VAR _IsTotal_Legal_Entity = ISINSCOPE( Ref_Legal_Entities[Legal entity Code] ) && NOT _IsTotal_Lease_Name
+				VAR _IsTotal_General = NOT _IsTotal_Lease_Name && NOT _IsTotal_Lease_Code && NOT _IsTotal_Legal_Entity
+				
+				// ==== TABLE DEFINITIONS FOR FACTS ====
+				VAR tbl_Fact_Rented_Parking_Scheduled =   SUMMARIZE(FILTER(
+				            Fact_Parking_rented,
+				              Fact_Parking_rented[Rent_Increase_Start_Date] <= _Date && Fact_Parking_rented[Rent_Increase_End_Date] >= _Date
+				            && Fact_Parking_rented[ItemId] IN TREATAS(VALUES(Ref_Leases[ItemId]), Fact_Parking_rented[ItemId])
+				             ),
+				             Fact_Parking_rented[ItemId],[Nb Parking])
+				
+				VAR tbl_Fact_Rented_Parking_Future =   SUMMARIZE(FILTER(
+				            Fact_Parking_rented,
+				              Fact_Parking_rented[Lease_Move_In_Date] <= _Date && Fact_Parking_rented[Rent_Increase_Start_Date] > _Date
+				            && Fact_Parking_rented[ItemId] IN TREATAS(VALUES(Ref_Leases[ItemId]), Fact_Parking_rented[ItemId])
+				            && NOT Fact_Parking_rented[ItemId] in  SELECTCOLUMNS(tbl_Fact_Rented_Parking_Scheduled,[ItemId])
+				             ),
+				             Fact_Parking_rented[ItemId],[Nb Parking])
+				
+				VAR tbl_Fact_Rented_Parking = 
+				    GROUPBY( union(tbl_Fact_Rented_Parking_Scheduled,tbl_Fact_Rented_Parking_Future),
+				        "Nb Parking", SUMX(CURRENTGROUP(),[Nb Parking])
+				    )
+				VAR tbl_Fact_Rented_Parking_Scheduled_perUnit =   SUMMARIZE(FILTER(
+				            Fact_Parking_rented,
+				              Fact_Parking_rented[Rent_Increase_Start_Date] <= _Date && Fact_Parking_rented[Rent_Increase_End_Date] >= _Date
+				            && Fact_Parking_rented[Prop_Unit_Code] IN TREATAS(VALUES(Ref_Leases[Prop_Unit_Code]), Fact_Parking_rented[Prop_Unit_Code])
+				             ),
+				             Fact_Parking_rented[Prop_Unit_Code],[Nb Parking])
+				
+				VAR tbl_Fact_Rented_Parking_Future_perUnit =   SUMMARIZE(FILTER(
+				            Fact_Parking_rented,
+				              Fact_Parking_rented[Lease_Move_In_Date] <= _Date && Fact_Parking_rented[Rent_Increase_Start_Date] > _Date
+				            && Fact_Parking_rented[Prop_Unit_Code] IN TREATAS(VALUES(Ref_Leases[Prop_Unit_Code]), Fact_Parking_rented[Prop_Unit_Code])
+				            && NOT Fact_Parking_rented[Prop_Unit_Code] in  SELECTCOLUMNS(tbl_Fact_Rented_Parking_Scheduled_perUnit,[Prop_Unit_Code])
+				             ),
+				             Fact_Parking_rented[Prop_Unit_Code],[Nb Parking])
+				
+				VAR tbl_Fact_Rented_Parking_perUnit = 
+				    GROUPBY( union(tbl_Fact_Rented_Parking_Scheduled_perUnit,tbl_Fact_Rented_Parking_Future_perUnit),
+				        "Nb Parking", SUMX(CURRENTGROUP(),[Nb Parking])
+				    )
+				-----------------------------------------
+				VAR tbl_Fact_Unit_Move_Out =
+				    SUMMARIZE(
+				        FILTER(
+				            Fact_Unit_Move_out,
+				            Fact_Unit_Move_out[Unit_Move_out_Date] <= _Date 
+				            && Fact_Unit_Move_out[ItemId] IN TREATAS(VALUES(Ref_Leases[ItemId]), Fact_Unit_Move_out[ItemId])
+				        ),
+				        Fact_Unit_Move_out[ItemId]
+				    )
+				VAR tbl_Fact_Schedule_Scheduled =
+				    SUMMARIZE(
+				        FILTER(
+				            Fact_Lease_Schedule,
+				            Fact_Lease_Schedule[Rent_Increase_Start_Date] <= _Date && Fact_Lease_Schedule[Rent_Increase_End_Date] >= _Date           
+				           && Fact_Lease_Schedule[ItemId] IN TREATAS(VALUES(Ref_Leases[ItemId]), Fact_Lease_Schedule[ItemId])          
+				        ),
+				        Fact_Lease_Schedule[ItemId],
+				        Fact_Lease_Schedule[Charge Type],
+				        Fact_Lease_Schedule[Rent_Increase_Start_Date],
+				        Fact_Lease_Schedule[Annual_Amount_cur],
+				        Fact_Lease_Schedule[FX_Rate],
+				        Fact_Lease_Schedule[Currency]
+				    )
+				VAR tbl_Fact_Schedule_Future =
+				        SUMMARIZE(
+				        FILTER(
+				            Fact_Lease_Schedule,
+				              Fact_Lease_Schedule[Lease_Move_In_Date] <= _Date && Fact_Lease_Schedule[Rent_Increase_Start_Date] > _Date
+				            && Fact_Lease_Schedule[ItemId] IN TREATAS(VALUES(Ref_Leases[ItemId]), Fact_Lease_Schedule[ItemId])
+				            && NOT Fact_Lease_Schedule[ItemId] in  SELECTCOLUMNS(tbl_Fact_Schedule_Scheduled,[ItemId])  
+				        ),
+				        Fact_Lease_Schedule[ItemId],
+				        Fact_Lease_Schedule[Charge Type],
+				        Fact_Lease_Schedule[Rent_Increase_Start_Date],
+				        Fact_Lease_Schedule[Annual_Amount_cur],
+				        Fact_Lease_Schedule[FX_Rate],
+				        Fact_Lease_Schedule[Currency]
+				    )
+				VAR tbl_Fact_Schedule=UNION(tbl_Fact_Schedule_Scheduled,tbl_Fact_Schedule_Future)
+				
+				// MOVE OUT FILTER
+				
+				VAR tbl_Rented_Units =   filter(   
+				all(Fact_UnitsXrefLeases),
+				        Fact_UnitsXrefLeases[Unit_Start_Date] <= _Date &&
+				        Fact_UnitsXrefLeases[Unit_End_Date] >= _Date &&
+				        NOT Fact_UnitsXrefLeases[ItemId] IN tbl_Fact_Unit_Move_Out
+				    )
+				// LEASE SCHEDULE AT DATE
+				VAR list_Rented_Items =
+				    CALCULATETABLE(
+				        VALUES(Fact_UnitsXrefLeases[Lease_Code]),
+				        REMOVEFILTERS(Fact_UnitsXrefLeases),
+				       tbl_Rented_Units
+				    )
+				VAR tbl_Fact_Schedule_Lease_level =
+				    SUMMARIZE(
+				        FILTER(
+				            all(Fact_Lease_Schedule),Fact_Lease_Schedule[Lease Code] IN TREATAS(VALUES(Ref_Leases[Lease Code]), Fact_Lease_Schedule[Lease Code])
+				        ),
+				        Fact_Lease_Schedule[Invoice Frequency],
+				        Fact_Lease_Schedule[CPI Index],
+				        Fact_Lease_Schedule[Next Indexation date],
+				        Fact_Lease_Schedule[Next Indexation month],
+				        Fact_Lease_Schedule[Index Method],
+				        Fact_Lease_Schedule[Last Index Value],
+				        Fact_Lease_Schedule[Previous Indexation date]
+				
+				    )
+				
+				-- FILTER Fact_Unit_Areas
+				VAR tbl_Fact_Area =
+				    FILTER(
+				        Fact_Unit_Areas,
+				        Fact_Unit_Areas[Date Start] <= _Date && Fact_Unit_Areas[Date End] >= _Date
+				            && Fact_Unit_Areas[Prop_Unit_Code] IN TREATAS(VALUES(Ref_Leases[Prop_Unit_Code]), Fact_Unit_Areas[Prop_Unit_Code])
+				    )
+				
+				// ==== GENERAL METADATA ====
+				VAR _tbl_Lease = CALCULATETABLE(SUMMARIZE(Ref_Leases,
+				    Ref_Leases[Prop_Lease_Seq_Code],
+				    Ref_Leases[Lease_Start_Date_Amendment],
+				    Ref_Leases[Lease_End_Date],
+				    Ref_Leases[Country],
+				    Ref_Leases[Lease Code]
+				),REMOVEFILTERS(Ref_Leases),Ref_Leases[Prop_Lease_Seq_Code]=_Prop_Lease_Seq_code)
+				
+				VAR _tbl_Lease_StartDate = CALCULATETABLE(SUMMARIZE(Ref_Leases,
+				    Ref_Leases[Lease Code],
+				    Ref_Leases[Lease_Start_Date_Amendment]
+				),REMOVEFILTERS(Ref_Leases),
+				Ref_Leases[Lease Code]=_Lease_Code
+				,Ref_Leases[Amendment Type]="Original Lease"
+				)
+				VAR _Lease_Start_Date = MINX( _tbl_Lease_StartDate,[Lease_Start_Date_Amendment] )
+				VAR _Lease_End_Date =  SELECTEDVALUE( Ref_Leases[Lease_End_Date] )
+				VAR _Asset_Country =  SELECTEDVALUE( Ref_Leases[Country] )
+				VAR _Invoice_Frequency=
+				MAXX(tbl_Fact_Schedule_Lease_level,Fact_Lease_Schedule[Invoice Frequency])
+				
+				
+				// ==== AREA & PARKING ====
+				
+				VAR _Rentable_Area = SUMX( tbl_Fact_Area, Fact_Unit_Areas[Contracted Area] )
+				VAR _Nb_Parking_Asset_All = SUMX( tbl_Fact_Area, Fact_Unit_Areas[Nb Parking] )
+				VAR _Nb_Parking_Rented_ItemId = SUMX( tbl_Fact_Rented_Parking, [Nb Parking] )
+				VAR _Nb_Parking_Unit_Rented = SUMX( tbl_Fact_Rented_Parking_perUnit, [Nb Parking] )
+				VAR _Nb_Parking_final=
+				    SWITCH(
+				        TRUE( ),
+				
+				        IsVacancy=TRUE(), _Nb_Parking_Asset_All - _Nb_Parking_Unit_Rented,
+				        not ISBLANK(_ItemId), _Nb_Parking_Rented_ItemId,
+				        _Nb_Parking_Asset_All
+				    )
+				VAR _Nb_Parking=_Nb_Parking_final
+				
+				
+				
+				// ==== RENT & CHARGES ====
+				VAR _tbl_rented_items =FILTER( tbl_Fact_Schedule, Fact_Lease_Schedule[Charge Type] = "Rent Charges" )
+				VAR _Annual_Rent_eur_year =
+				    SUMX(_tbl_rented_items,
+				        Fact_Lease_Schedule[Annual_Amount_cur] * Fact_Lease_Schedule[FX_Rate]
+				    )
+				VAR _Annual_Rent_eur_year_per_lease =CALCULATE(SUMX(   Fact_Lease_Schedule,Fact_Lease_Schedule[FX_Rate]*Fact_Lease_Schedule[Annual_Amount_cur]),
+				REMOVEFILTERS( Fact_Lease_Schedule),
+				     Fact_Lease_Schedule[Rent_Increase_Start_Date] <= _Date,
+				     Fact_Lease_Schedule[Rent_Increase_End_Date] >= _Date,
+				     Fact_Lease_Schedule[Charge Type] = "Rent Charges",
+				     Fact_Lease_Schedule[Prop_Lease_Seq_Code] = _Prop_Lease_Seq_code)
+				
+				 //   SUMX( tbl_Fact_Schedule_RentCharges_Lease, Fact_Lease_Schedule[Annual_Amount_cur]* Fact_Lease_Schedule[FX_Rate] )
+				VAR _Annual_Service_Charges_eur_year =
+				    SUMX(
+				        FILTER( tbl_Fact_Schedule, Fact_Lease_Schedule[Charge Type] = "Service Charges" ),
+				        Fact_Lease_Schedule[Annual_Amount_cur] * Fact_Lease_Schedule[FX_Rate]
+				    )
+				VAR _Annual_Rent_eur_sqm_year =
+				    DIVIDE( _Annual_Rent_eur_year, _Rentable_Area ) + DIVIDE( _Annual_Rent_eur_year, _Nb_Parking )
+				VAR _Annual_Service_Charges_eur_sqm_year =
+				    IF(
+				        _Rentable_Area > 0,
+				        DIVIDE( _Annual_Service_Charges_eur_year, _Rentable_Area ),
+				        DIVIDE( _Annual_Service_Charges_eur_year, _Nb_Parking )
+				    )
+				VAR _Rent_eur_month = _Annual_Rent_eur_year / 12
+				VAR _Rent_eur_sqm_month = DIVIDE( _Rent_eur_month, _Rentable_Area ) + DIVIDE( _Rent_eur_month, _Nb_Parking )
+				VAR _Service_Charges_eur_month = _Annual_Service_Charges_eur_year / 12
+				VAR _Service_Charges_eur_sqm_month =
+				    DIVIDE( _Service_Charges_eur_month, _Rentable_Area ) + DIVIDE( _Service_Charges_eur_month, _Nb_Parking )
+				VAR _Rental_Income_eur_month = _Rent_eur_month + _Service_Charges_eur_month
+				VAR _Rental_income_eur_sqm_month =
+				    DIVIDE( _Rental_Income_eur_month, _Rentable_Area ) + DIVIDE( _Rental_Income_eur_month, _Nb_Parking )
+				VAR _Annual_Gross_Rent_eur_year = _Annual_Rent_eur_year + _Annual_Service_Charges_eur_year
+				VAR _Annual_Gross_Rent_eur_sqm_year =
+				    DIVIDE( _Annual_Gross_Rent_eur_year, _Rentable_Area ) + DIVIDE( _Annual_Gross_Rent_eur_year, _Nb_Parking )
+				
+				
+				
+				
+				// ==== STEP RENT ====
+				VAR _tbl_Step_Rent = CALCULATETABLE(SUMMARIZE(Fact_Lease_Schedule,
+				                Fact_Lease_Schedule[Annual_Amount_cur],
+				                Fact_Lease_Schedule[FX_Rate],
+				                Fact_Lease_Schedule[Rent_Increase_Start_Date],
+				                Fact_Lease_Schedule[Rent_Increase_End_Date],
+				                Fact_Lease_Schedule[Charge Type],
+				                Fact_Lease_Schedule[Rent Indexation Increase],
+				                Fact_Lease_Schedule[ItemId]
+				            ),
+				            REMOVEFILTERS ( Fact_Lease_Schedule ),
+				            Fact_Lease_Schedule[Rent Indexation Increase] =BLANK(),
+				            Fact_Lease_Schedule[Charge Type] = "Rent Charges",
+				            Fact_Lease_Schedule[ItemId] = _ItemId
+				            )
+				VAR _Step_Rent_1_Start_Date =
+				    CONVERT(
+				        MINX(
+				            FILTER(_tbl_Step_Rent,
+				                Fact_Lease_Schedule[Rent_Increase_Start_Date] > _Date
+				            ),
+				            Fact_Lease_Schedule[Rent_Increase_Start_Date]
+				        ),
+				        DATETIME
+				    )
+				VAR _Step_Rent_1_End_Date =
+				    CONVERT(
+				        MINX(
+				            FILTER(_tbl_Step_Rent,
+				                Fact_Lease_Schedule[Rent_Increase_Start_Date] = _Step_Rent_1_Start_Date
+				                ),
+				            Fact_Lease_Schedule[Rent_Increase_End_Date]
+				        ),
+				        DATETIME
+				    )
+				VAR _Step_Rent_1_eur_year =
+				    SUMX(
+				        FILTER(_tbl_Step_Rent,
+				            Fact_Lease_Schedule[Rent_Increase_Start_Date] = _Step_Rent_1_Start_Date
+				            && Fact_Lease_Schedule[Rent_Increase_End_Date] = _Step_Rent_1_End_Date
+				),
+				        Fact_Lease_Schedule[Annual_Amount_cur] * Fact_Lease_Schedule[FX_Rate]
+				    )
+				
+				// ==== INDEXATIONS ====
+				VAR _CPI_Index = IF ( _IsTotal_Lease_Name  ||  _IsTotal_Legal_Entity,MAXX( tbl_Fact_Schedule_Lease_level, Fact_Lease_Schedule[CPI Index] ))
+				VAR _Index_Method = IF ( _IsTotal_Lease_Name  ||  _IsTotal_Legal_Entity,MAXX( tbl_Fact_Schedule_Lease_level, Fact_Lease_Schedule[Index Method] ))
+				
+				VAR _Last_indexation_date =   IF ( _IsTotal_Lease_Name  ||  _IsTotal_Legal_Entity,MAXX( tbl_Fact_Schedule_Lease_level, Fact_Lease_Schedule[Previous Indexation date] ))
+				VAR _Next_indexation_date =  IF ( _IsTotal_Lease_Name  ||  _IsTotal_Legal_Entity,MAXX( tbl_Fact_Schedule_Lease_level, Fact_Lease_Schedule[Next Indexation date] ))
+				
+				VAR _Next_Indexation_month =IF ( _IsTotal_Lease_Name  ||  _IsTotal_Legal_Entity,MAXX( tbl_Fact_Schedule_Lease_level, Fact_Lease_Schedule[Next Indexation month] ))
+				VAR _Last_Index_Value =IF ( _IsTotal_Lease_Name  ||  _IsTotal_Legal_Entity,MAXX( tbl_Fact_Schedule_Lease_level, Fact_Lease_Schedule[Last Index Value] ))
+				VAR _Rent_before_last_indexation_eur_year = IF ( _IsTotal_Lease_Name  ||  _IsTotal_Legal_Entity,SUMX(
+				    CALCULATETABLE(
+				        SUMMARIZE(Fact_Lease_Schedule,
+				            Fact_Lease_Schedule[Charge Type],
+				            Fact_Lease_Schedule[ItemId],
+				            Fact_Lease_Schedule[Rent_Increase_Start_Date],
+				            Fact_Lease_Schedule[CPI Index],
+				            Fact_Lease_Schedule[Annual_Amount_cur],
+				            Fact_Lease_Schedule[FX_Rate]
+				        ), 
+				        REMOVEFILTERS(Fact_Lease_Schedule),
+				        Fact_Lease_Schedule[Charge Type] ="Rent Charges",
+				        Fact_Lease_Schedule[ItemId] = _ItemId,
+				        Fact_Lease_Schedule[Rent_Increase_Start_Date] = _Last_indexation_date,
+				        Fact_Lease_Schedule[CPI Index]<>BLANK()
+				        )
+				        ,Fact_Lease_Schedule[Annual_Amount_cur] *Fact_Lease_Schedule[FX_Rate]))
+				VAR  _Rent_before_last_indexation_eur_month = IF ( _IsTotal_Lease_Name  ||  _IsTotal_Legal_Entity,divide(_Rent_before_last_indexation_eur_year,12))
+				VAR _Last_rent_increase_eur_month = IF ( _IsTotal_Lease_Name  ||  _IsTotal_Legal_Entity,_Rent_eur_month-_Rent_before_last_indexation_eur_month)
+				VAR _Last_rent_increase_eur_year = IF ( _IsTotal_Lease_Name  ||  _IsTotal_Legal_Entity,_Annual_Rent_eur_year-_Rent_before_last_indexation_eur_year)
+				
+				
+				// ==== LEASE OPTIONS ====
+				VAR tbl_Fact_Lease_Options = CALCULATETABLE(Fact_Lease_Options, Fact_Lease_Options[Prop_Lease_Seq_code] in TREATAS(values(Ref_Leases[Prop_Lease_Seq_Code]),  Fact_Lease_Options[Prop_Lease_Seq_code])  && Fact_Lease_Options[Option Expiration Date]>=_Date)
+				VAR _Option_Expiration_Date=MINX(tbl_Fact_Lease_Options, Fact_Lease_Options[Option Expiration Date])
+				VAR _Next_Break_Option_Date = IF( ISBLANK(_Option_Expiration_Date) || (NOT ISBLANK(_Lease_End_Date) && _Lease_End_Date <= _Option_Expiration_Date), BLANK(), _Option_Expiration_Date )
+				VAR _Remaining_duration_of_the_lease_until_break_option_date = IF(_Next_Break_Option_Date = BLANK() , BLANK(), DATEDIFF(_Date,_Next_Break_Option_Date,DAY))
+				VAR _Remaining_duration_of_the_lease_until_end_date = IF(_Lease_End_Date = BLANK() , BLANK(), DATEDIFF(_Date,_Lease_End_Date,DAY))
+				VAR _tbl_Option_ExpirationDate = CALCULATETABLE(Fact_Lease_Options, Fact_Lease_Options[Prop_Lease_Seq_code] in TREATAS(values(Ref_Leases[Prop_Lease_Seq_Code]),  Fact_Lease_Options[Prop_Lease_Seq_code])  && Fact_Lease_Options[Option Expiration Date]= _Option_Expiration_Date)
+				
+				VAR _Option_Type=MINX(_tbl_Option_ExpirationDate, Fact_Lease_Options[Option Type])
+				VAR _Option_Initiator=MINX(_tbl_Option_ExpirationDate, Fact_Lease_Options[Option Initiator])
+				VAR _Option_Renewal_Type=MINX(_tbl_Option_ExpirationDate, Fact_Lease_Options[Option Renewal Type])
+				VAR _Option_Notice_Date=MINX(_tbl_Option_ExpirationDate, Fact_Lease_Options[Option Notice Date])
+				
+				// ==== SECURITIES ====
+				
+				VAR Rent_Ratio_per_lease = DIVIDE(_Annual_Rent_eur_year,_Annual_Rent_eur_year_per_lease)
+				
+				VAR tbl_Fact_Bank_Guarantees = CALCULATETABLE(Fact_BankGuarantees,
+				Fact_BankGuarantees[Lease_Code] in TREATAS(values(Ref_Leases[Lease Code]),Fact_BankGuarantees[Lease_Code] ), Fact_BankGuarantees[From_Date]<=_Date , Fact_BankGuarantees[To_Date]>=_Date
+				)
+				
+				VAR _Bank_guarantee_currency = minx(tbl_Fact_Bank_Guarantees,Fact_BankGuarantees[Currency_Code])
+				VAR _Bank_guarantee_fx_rate =if(_Bank_guarantee_currency="eur",1, maxx(filter(tbl_Fact_Schedule,Fact_Lease_Schedule[Charge Type] ="Rent Charges" && Fact_Lease_Schedule[Currency]=_Bank_guarantee_currency ),Fact_Lease_Schedule[FX_Rate]))
+				VAR _Bank_guarantee = sumx(tbl_Fact_Bank_Guarantees,Fact_BankGuarantees[Bank guarantee]*_Bank_guarantee_fx_rate)* Rent_Ratio_per_lease
+				VAR _Bank_guarantee_Expiration_date=minx(tbl_Fact_Bank_Guarantees,Fact_BankGuarantees[To_Date])
+				VAR _Bank_guarantee_IssuingBank = maxx(tbl_Fact_Bank_Guarantees,Fact_BankGuarantees[Issuing_Bank])
+				
+				VAR tbl_Fact_Deposits = CALCULATETABLE( Fact_Security_Deposit,
+				Fact_Security_Deposit[Lease Code] in TREATAS(values(Ref_Leases[Lease Code]),Fact_Security_Deposit[Lease Code] ),
+				Fact_Security_Deposit[Date Start] <= _Date  ,
+				Fact_Security_Deposit[Date End] >= _Date )
+				
+				VAR tbl_Fact_Cautions_Deposit=
+				    SUMMARIZE(
+				        FILTER(
+				            Fact_Lease_Schedule,
+				           Fact_Lease_Schedule[Charge Type] in{ "Cautions Charges","Deposit Charges"}
+				           && Fact_Lease_Schedule[Lease Code] IN TREATAS(VALUES(Ref_Leases[Lease Code]), Fact_Lease_Schedule[Lease Code])
+				          
+				        ),
+				        Fact_Lease_Schedule[Rent_Increase_Start_Date],
+				        Fact_Lease_Schedule[Rent_Increase_End_Date],
+				        Fact_Lease_Schedule[Charge Type],
+				        Fact_Lease_Schedule[ItemId],
+				        Fact_Lease_Schedule[Annual_Amount_cur],
+				        Fact_Lease_Schedule[FX_Rate]
+				    )
+				VAR _Cautions_eur_year = SUMX(
+				    filter(
+				        tbl_Fact_Cautions_Deposit,
+				        Fact_Lease_Schedule[Charge Type] = "Cautions Charges")
+				, Fact_Lease_Schedule[Annual_Amount_cur] * Fact_Lease_Schedule[FX_Rate])
+				
+				VAR _Deposit_amount_eur_France = SUMX(
+				    filter(
+				        tbl_Fact_Cautions_Deposit,
+				        Fact_Lease_Schedule[Charge Type] = "Deposit Charges" 
+				        && Fact_Lease_Schedule[Rent_Increase_Start_Date]<=_Date
+				        )
+				, Fact_Lease_Schedule[Annual_Amount_cur] * Fact_Lease_Schedule[FX_Rate])
+				    
+				
+				VAR _Deposit_amount_eur_other_countries=  SUMX(tbl_Fact_Deposits,Fact_Security_Deposit[Dep_Amount])
+				
+				VAR _Deposit_amount_eur=  (  if(_Deposit_amount_eur_France <> 0, _Deposit_amount_eur_France, _Deposit_amount_eur_other_countries)     +_Cautions_eur_year)* Rent_Ratio_per_lease
+				
+				// ==== WALT / WALB ====
+				VAR _Compound_WALB =_Remaining_duration_of_the_lease_until_break_option_date/360 * Rent_Ratio_per_lease
+				VAR _Compound_WALT=_Remaining_duration_of_the_lease_until_end_date/360 * Rent_Ratio_per_lease
+				
+				// ==== OUTPUT SWITCH ====
+				RETURN
+				    SWITCH(
+				        _Dim_Id,
+				        2, if(_Rentable_Area=0,BLANK(),ROUND( _Rentable_Area, 2 )	)	--Rentable area (sqm)
+				        ,
+				        3, if(_Nb_Parking=0,BLANK(),ROUND( _Nb_Parking, 2 )	)	    --Nb Parking (u)
+				        ,
+				        4, if(_Rent_eur_month=0,BLANK(),ROUND( _Rent_eur_month, 2 )	)	--Rent (€/month)
+				        ,
+				        5, if(_Rent_eur_sqm_month=0,BLANK(),ROUND( _Rent_eur_sqm_month, 2 ))		--Rent (€/sqm/month)
+				        ,
+				        6, if(_Service_Charges_eur_month=0,BLANK(),ROUND( _Service_Charges_eur_month, 2 ))		--Service Charges (€/month)
+				        ,
+				        7, if(_Service_Charges_eur_sqm_month=0,BLANK(),ROUND( _Service_Charges_eur_sqm_month, 2 )	)	--Service Charges (€/sqm/month)
+				        ,
+				        8, if(_Rental_Income_eur_month=0,BLANK(),ROUND( _Rental_Income_eur_month, 2 ))		--Rental Income (€/month)
+				        ,
+				        9, if(_Rental_income_eur_sqm_month=0,BLANK(),ROUND( _Rental_income_eur_sqm_month, 2 )	)	--Rental income (€/sqm/month)
+				        ,
+				        10, if(_Annual_Rent_eur_year=0,BLANK(),ROUND( _Annual_Rent_eur_year, 2 )	)	--Annual Rent (€/year)
+				        ,
+				        11, if(_Annual_Rent_eur_sqm_year=0,BLANK(),ROUND( _Annual_Rent_eur_sqm_year, 2 ))		--Annual Rent (€/sqm/year)
+				        ,
+				        12, if(_Annual_Service_Charges_eur_year=0,BLANK(),ROUND( _Annual_Service_Charges_eur_year, 2 ))		--Annual Service Charges (€/year)
+				        ,
+				        13, if(_Annual_Service_Charges_eur_sqm_year=0,BLANK(),ROUND( _Annual_Service_Charges_eur_sqm_year, 2 )	)	--Annual Service Charges (€/sqm/year)
+				        ,
+				        14, if(_Annual_Gross_Rent_eur_year=0,BLANK(),ROUND( _Annual_Gross_Rent_eur_year, 2 ))		--Annual Gross Rent (€/year)
+				        ,
+				        15, if(_Annual_Gross_Rent_eur_sqm_year=0,BLANK(),ROUND( _Annual_Gross_Rent_eur_sqm_year, 2 ))		--Annual Gross Rent (€/sqm/year)
+				        ,
+				       
+				        
+				        19, FORMAT( _Step_Rent_1_Start_Date, "dd/MM/yyyy" )			--Step Rent 1 Start Date
+				        ,
+				        20, FORMAT( _Step_Rent_1_End_Date, "dd/MM/yyyy" )		--Step Rent 1 End Date
+				        ,
+				        21, if(_Step_Rent_1_eur_year=0,BLANK(),ROUND( _Step_Rent_1_eur_year, 2 ))		--Step Rent 1 (€/year)
+				        ,
+				        22, _CPI_Index	--Index Name
+				        ,
+				        23, if(_Last_Index_Value=0,BLANK(),ROUND(_Last_Index_Value, 2 )	)	--Last Index Value
+				        ,
+				        24, if(_Rent_before_last_indexation_eur_month=0,BLANK(),ROUND(_Rent_before_last_indexation_eur_month, 2 ))		--Rent before last indexation (€/month))
+				        ,
+				        25, if(_Rent_before_last_indexation_eur_year=0,BLANK(),ROUND(_Rent_before_last_indexation_eur_year, 2 ))		--Rent before last indexation (€/year)
+				        ,
+				        26, FORMAT(_Last_indexation_date, "dd/MM/yyyy" )		--Last indexation date
+				        ,
+				        27, if(_Last_rent_increase_eur_month=0,BLANK(),ROUND(_Last_rent_increase_eur_month, 2 ))		--Last rent increase (€/month)
+				        ,
+				        28, if(_Last_rent_increase_eur_year=0,BLANK(),ROUND(_Last_rent_increase_eur_year, 2 ))		--Last rent increase (€/year)
+				        ,
+				        29, FORMAT(_Next_indexation_date, "dd/MM/yyyy" )		--Next Indexation date
+				        ,
+				        30, _Next_Indexation_month		--Next Indexation month
+				        ,
+				        31, FORMAT(_Next_Break_Option_Date, "dd/MM/yyyy" )		--Next Break Option Date
+				        ,
+				        32, if(_Remaining_duration_of_the_lease_until_break_option_date=0,BLANK(),ROUND(_Remaining_duration_of_the_lease_until_break_option_date, 2 ))		--Remaining duration of the lease until break option date
+				        ,
+				        33, if(_Remaining_duration_of_the_lease_until_end_date=0,BLANK(),ROUND(_Remaining_duration_of_the_lease_until_end_date, 2 ))		--Remaining duration of the lease until end date
+				        ,
+				        34, _Option_Type		--Option Type
+				        ,
+				        35, _Option_Initiator		--Option Initiator
+				        ,
+				        36, _Option_Renewal_Type		--Option Renewal Type
+				        ,
+				        37, FORMAT(_Option_Notice_Date, "dd/MM/yyyy" )		--Option Notice Date
+				        ,
+				        38, FORMAT(_Option_Expiration_Date, "dd/MM/yyyy" )		--Option Expiration Date
+				        ,
+				        39, if(_Compound_WALB=0,BLANK(),ROUND(_Compound_WALB,2))		--Compound WALB
+				        ,
+				        40, if(_Compound_WALT=0,BLANK(),ROUND(_Compound_WALT,2)	)	--Compound WALT
+				        ,
+				        41, if(_Deposit_amount_eur=0,BLANK(),ROUND(_Deposit_amount_eur	, 2 ))	--Deposit amount (€)
+				        ,
+				        42, if(_Bank_guarantee=0,BLANK(),ROUND(_Bank_guarantee, 2 )	)	--Bank guarantee (€)
+				        ,
+				        43, FORMAT(_Bank_guarantee_Expiration_date, "dd/MM/yyyy" )		--Bank guarantee Expiration date
+				        ,
+				        44, _Bank_guarantee_IssuingBank		--Issuing Bank
+				        ,
+				        45, _Invoice_Frequency		--Invoice Frequency
+				        ,
+				        47,_Index_Method
+				        ,
+				        48, _Last_rent_increase_eur_month 
+				        ,
+				        49,_Last_rent_increase_eur_year
+				
+				    )
+				```
+			lineageTag: 12461d2a-e460-4574-bd04-bb6187fdd28e
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure Is_Selected_lease_measure = ```
+				
+				VAR _Date = SELECTEDVALUE(Fact_Calendar[Date])
+				VAR _ItemId = SELECTEDVALUE(Ref_Leases[ItemId])
+				VAR _Prop_Unit_Code = SELECTEDVALUE(Ref_Leases[Prop_Unit_Code])
+				
+				// REF_LEASE_SCOPE
+				VAR tbl_Ref_Lease_In_scope = 
+				    CALCULATETABLE(
+				        VALUES(Ref_Leases[ItemId]),
+				        REMOVEFILTERS(Ref_Leases),
+				        Ref_Leases[Lease_Start_Date] <= _Date,
+				        (Ref_Leases[Lease_Move_Out_Date] >=_Date || len(Ref_Leases[Lease_Move_Out_Date])=0)
+				    )
+				// MOVE OUT FILTER
+				VAR tbl_Fact_Unit_Move_Out =
+				    CALCULATETABLE(
+				        VALUES(Fact_Unit_Move_out[ItemId]),
+				        Fact_Unit_Move_out[Unit_Move_out_Date] <= _Date
+				    )
+				
+				VAR tbl_Rented_Units =   filter(   
+				all(Fact_UnitsXrefLeases),
+				        Fact_UnitsXrefLeases[Unit_Start_Date] <= _Date &&
+				        Fact_UnitsXrefLeases[Unit_End_Date] >= _Date &&
+				        NOT Fact_UnitsXrefLeases[ItemId] IN tbl_Fact_Unit_Move_Out
+				    )
+				// LEASE SCHEDULE AT DATE
+				VAR list_Rented_Items =
+				    CALCULATETABLE(
+				        VALUES(Fact_UnitsXrefLeases[ItemId]),
+				        REMOVEFILTERS(Fact_UnitsXrefLeases),
+				       tbl_Rented_Units
+				    )
+				
+				// PARKING AT DATE
+				VAR tbl_Fact_Rented_Parking =
+				    CALCULATETABLE(
+				        SUMMARIZE(Fact_Parking_rented, Fact_Parking_rented[ItemId], Fact_Parking_rented[Prop_Unit_Code], "Nb Parking", SUM(Fact_Parking_rented[Nb Parking])),
+				        Fact_Parking_rented[Rent_Increase_Start_Date] <= _Date,
+				        Fact_Parking_rented[Rent_Increase_End_Date] >= _Date
+				    )
+				
+				VAR list_Rented_Parking_ItemId = DISTINCT(SELECTCOLUMNS(tbl_Fact_Rented_Parking,[ItemId]))
+				
+				// LEASE MOVE-IN
+				VAR list_LeaseMoveIn_ItemId =
+				    CALCULATETABLE(
+				        VALUES(Ref_Leases[ItemId]),
+				        Ref_Leases[Lease_Move_In_Date] <= _Date,
+				        Ref_Leases[Lease_Start_Date_Amendment] >= _Date
+				    )
+				
+				// AREA BY UNIT
+				VAR tbl_Fact_Area_Selected_Date =
+				    CALCULATETABLE(
+				        Fact_Unit_Areas,
+				        Fact_Unit_Areas[Date Start] <= _Date,
+				        Fact_Unit_Areas[Date End] >= _Date
+				    )
+				
+				VAR _Nb_Parking_All =
+				    CALCULATE(
+				        SUM(Fact_Unit_Areas[Nb Parking]),
+				        tbl_Fact_Area_Selected_Date,
+				        Fact_Unit_Areas[Prop_Unit_Code] = _Prop_Unit_Code
+				    )
+				
+				VAR _Nb_Parking_Rented =SUMX(
+				    filter(tbl_Fact_Rented_Parking,
+				        [Prop_Unit_Code] = _Prop_Unit_Code),
+				        [Nb Parking])
+				
+				VAR Is_Vacant_Parking =
+				    _Nb_Parking_All > _Nb_Parking_Rented
+				    && CONTAINSSTRING(_ItemId, "VACANCY")
+				
+				// VACANCY CALCULATION
+				VAR list_Available_Prop_Unit_Code =
+				    CALCULATETABLE(
+				        VALUES(Fact_Unit_Areas[Prop_Unit_Code]),
+				        tbl_Fact_Area_Selected_Date
+				    )
+				
+				VAR list_Rented_Prop_Unit_Code =
+				    UNION( 
+				    CALCULATETABLE(
+				        VALUES(Fact_UnitsXrefLeases[Prop_Unit_Code]),
+				        REMOVEFILTERS(Fact_UnitsXrefLeases),
+				       tbl_Rented_Units
+				    ),
+					DISTINCT(SELECTCOLUMNS(tbl_Fact_Rented_Parking,[Prop_Unit_Code]))
+				    )
+				
+				VAR list_Vacancy_Prop_Unit_Code =
+				    EXCEPT(list_Available_Prop_Unit_Code, list_Rented_Prop_Unit_Code)
+				
+				VAR list_Vacancy_Items =
+				    ADDCOLUMNS(
+				        list_Vacancy_Prop_Unit_Code,
+				        "ItemId", SUBSTITUTE([Prop_Unit_Code], "_", "_VACANCY_")
+				    )
+				
+				// FINAL UNION
+				VAR all_selected_items =
+				    UNION(list_Rented_Items, list_Rented_Parking_ItemId, list_LeaseMoveIn_ItemId, SELECTCOLUMNS(list_Vacancy_Items, "ItemId", [ItemId]))
+				RETURN IF(_ItemId IN all_selected_items || Is_Vacant_Parking, 1, 0)
+				
+				```
+			formatString: 0
+			lineageTag: 6a3e0f4a-499c-4a72-83ce-df5842f4eda3
+
+		measure 'Lease Term' = calculate([_Schedule_measures],Ref_Calculations[Index]=1)
+			lineageTag: ad50bdaf-2b0b-4c14-bf5f-665f853067d2
+
+		/// "Total leased area in square meters
+		/// Calculation :Sum of contracted areas from Fact_Unit_Areas table filtered for current lease and date."
+		measure 'Rentable area (sqm)' = calculate([_Schedule_measures],Ref_Calculations[Index]=2)
+			lineageTag: 6905628f-cfdb-4e8f-948c-7c7fcfa50fd0
+
+		/// "Number of parking units rented or available
+		/// Calculation :Calculated based on rented parking per unit or lease item, adjusted for vacancy."
+		/// 
+		measure 'Nb Parking (u)' = calculate([_Schedule_measures],Ref_Calculations[Index]=3)
+			lineageTag: 333ee5a0-bd04-483d-bcbc-5eec59beb100
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		/// "Monthly rent amount in euros
+		/// Calculation :Annual rent (in EUR) divided by 12."
+		/// 
+		measure 'Rent (€/month)' = calculate([_Schedule_measures],Ref_Calculations[Index]=4)
+			lineageTag: 8cf58f10-8468-4564-a254-3e579e5b0ef7
+
+		/// "Monthly rent per square meter
+		/// Calculation :Monthly rent divided by the rentable area, adjusted for parking contribution."
+		/// 
+		measure 'Rent (€/sqm/month)' = calculate([_Schedule_measures],Ref_Calculations[Index]=5)
+			lineageTag: f3779529-3e4d-498c-8fd3-07034e581c4d
+
+		/// "Monthly service charges in euros
+		/// Calculation :Annual service charges (in EUR) divided by 12."
+		/// 
+		measure 'Service Charges (€/month)' = calculate([_Schedule_measures],Ref_Calculations[Index]=6)
+			lineageTag: 71825846-a8bb-4a14-9220-5805b5b5629e
+
+		/// "Monthly service charges per square meter
+		/// Calculation :Monthly service charges divided by the rentable area, adjusted for parking contribution."
+		/// 
+		measure 'Service Charges (€/sqm/month)' = calculate([_Schedule_measures],Ref_Calculations[Index]=7)
+			lineageTag: 5128ee61-66e8-4ed7-8bd7-3109e09eedb2
+
+		/// "Total rental income including rent and service charges
+		/// Calculation :Sum of rent and service charges, calculated on a monthly basis."
+		/// 
+		measure 'Rental Income (€/month)' = calculate([_Schedule_measures],Ref_Calculations[Index]=8)
+			lineageTag: 5f747cce-5f14-4a70-bebc-176960acdbbd
+
+		/// "Monthly rental income per square meter
+		/// Calculation :Monthly rental income divided by the rentable area and adjusted with parking count."
+		/// 
+		measure 'Rental income (€/sqm/month)' = calculate([_Schedule_measures],Ref_Calculations[Index]=9)
+			lineageTag: 9975ad52-2ae6-4426-b0b0-a0478f0a16eb
+
+		/// "Total annual rent in euros
+		/// Calculation :Sum of rent-related charge types for current lease/date, adjusted with FX rate."
+		/// 
+		measure 'Annual Rent (€/year)' = calculate([_Schedule_measures],Ref_Calculations[Index]=10)
+			lineageTag: 6cc08b9d-b94b-4b3a-83dc-dea2dcca496f
+
+		/// "Annual rent per square meter
+		/// Calculation :Annual rent divided by the area (sqm) and adjusted with parking units."
+		/// 
+		measure 'Annual Rent (€/sqm/year)' = calculate([_Schedule_measures],Ref_Calculations[Index]=11)
+			lineageTag: 452d14a0-80d1-461d-ab60-92b847d62f4a
+
+		/// "Total annual service charges in euros
+		/// Calculation :Sum of service charges (in EUR/year), adjusted by FX rate."
+		/// 
+		measure 'Annual Service Charges (€/year)' = calculate([_Schedule_measures],Ref_Calculations[Index]=12)
+			lineageTag: 958d52aa-6e56-4726-a779-0b340f055119
+
+		/// "Annual service charges per square meter
+		/// Calculation :Annual service charges divided by the rentable area and adjusted for parking units."
+		/// 
+		measure 'Annual Service Charges (€/sqm/year)' = calculate([_Schedule_measures],Ref_Calculations[Index]=13)
+			lineageTag: 89a57c67-0a8f-487f-a128-de78650758d1
+
+		/// "Sum of annual rent and service charges
+		/// Calculation :Sum of annual rent and service charges in EUR."
+		/// 
+		measure 'Annual Gross Rent (€/year)' = calculate([_Schedule_measures],Ref_Calculations[Index]=14)
+			lineageTag: 102400cd-5768-4657-84e4-778fa5e70083
+
+		/// "Annual gross rent per square meter
+		/// Calculation :Gross annual rent divided by area, including parking contribution."
+		/// 
+		measure 'Annual Gross Rent (€/sqm/year)' = calculate([_Schedule_measures],Ref_Calculations[Index]=15)
+			lineageTag: 48f02324-7e1f-4004-b692-ab8df98a9f2b
+
+		measure 'Free rent (€)' =
+				
+				VAR _Date = SELECTEDVALUE(Fact_Calendar[Date])
+				VAR _Lease_Code= SELECTEDVALUE(Ref_Leases[Lease Code])
+				VAR _Prop_Unit_Code = SELECTEDVALUE(Ref_Leases[Prop_Unit_Code])
+				
+				// REF_LEASE_SCOPE
+				VAR tbl_Ref_Lease_In_scope =
+				    CALCULATETABLE(
+				        VALUES(Ref_Leases[Lease Code]),
+				        REMOVEFILTERS(Ref_Leases),
+				        len(Ref_Leases[Lease_Move_Out_Date])=0,
+						Ref_Leases[Lease_Start_Date] <= _Date,
+				        Ref_Leases[Lease_End_Date] >= _Date || len(Ref_Leases[Lease_End_Date])=0
+				    )
+				// CALCULATION
+				VAR Rent_Free_amount =
+				    CALCULATE(
+				        sum(Fact_Free_Rents[Free rent (€)]),
+				        Fact_Free_Rents[Lease_Code] IN TREATAS(tbl_Ref_Lease_In_scope, Fact_Free_Rents[Lease_Code])
+				        && Fact_Free_Rents[Lease_Code]=_Lease_Code
+				        && Fact_Free_Rents[ItemId]IN TREATAS(VALUES(Ref_Leases[ItemId]), Fact_Free_Rents[ItemId])
+				    )
+				
+				return Rent_Free_amount
+			lineageTag: b583c92d-831a-49e7-838c-ca52ba4b1805
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Step Rent 1 Start Date' = calculate([_Schedule_measures],Ref_Calculations[Index]=19)
+			lineageTag: 8c8002ab-f44e-46fa-b23d-f33ba1f86336
+
+		measure 'Step Rent 1 End Date' = calculate([_Schedule_measures],Ref_Calculations[Index]=20)
+			lineageTag: c35bd3e6-513e-4374-8b09-9f785bcba3f7
+
+		measure 'Step Rent 1 (€/year)' = calculate([_Schedule_measures],Ref_Calculations[Index]=21)
+			lineageTag: bb3da695-2330-44bc-8713-60e695590c18
+
+		measure 'CPI Index' = calculate([_Schedule_measures],Ref_Calculations[Index]=22)
+			lineageTag: b423ffe6-c7b8-47e3-8a69-ec281fb2e1b3
+
+		measure 'Last Index Value' = calculate([_Schedule_measures],Ref_Calculations[Index]=23)
+			lineageTag: e204098b-169e-4ec3-8c41-77d664548004
+
+		measure 'Rent before last indexation (€/month)' = calculate([_Schedule_measures],Ref_Calculations[Index]=24)
+			lineageTag: f1519f14-5c7e-432a-95a1-9d4bd1a3abcb
+
+		measure 'Rent before last indexation (€/year)' = calculate([_Schedule_measures],Ref_Calculations[Index]=25)
+			lineageTag: 167d5ffb-68fc-488f-a4fb-ad8569735435
+
+		measure 'Last indexation date' = calculate([_Schedule_measures],Ref_Calculations[Index]=26)
+			lineageTag: aa10bef2-0c93-4205-8685-a68badaf3bc8
+
+		measure 'Last rent increase (€/month)' = calculate([_Schedule_measures],Ref_Calculations[Index]=27)
+			lineageTag: 8f8c36b2-2bc7-47af-9581-a4a5466e0479
+
+		measure 'Last rent increase (€/year)' = calculate([_Schedule_measures],Ref_Calculations[Index]=28)
+			lineageTag: fe3be756-85b6-4895-8b7d-7f1c54370ded
+
+		measure 'Next Indexation date' = calculate([_Schedule_measures],Ref_Calculations[Index]=29)
+			lineageTag: 6790529f-67a5-40bd-8d4a-ab3a9b945652
+
+		measure 'Next Indexation month' = calculate([_Schedule_measures],Ref_Calculations[Index]=30)
+			lineageTag: 517b267f-0316-4f68-8dce-de064bd8f988
+
+		measure 'Next Break Option Date' = calculate([_Schedule_measures],Ref_Calculations[Index]=31)
+			lineageTag: a58047e2-e5a0-4d17-a9dc-9a84e53a39a5
+
+		measure 'Remaining duration of the lease until break option date' = calculate([_Schedule_measures],Ref_Calculations[Index]=32)
+			lineageTag: b11f78fd-5412-47ac-9328-c87ff4bbfde3
+
+		measure 'Remaining duration of the lease until end date' = calculate([_Schedule_measures],Ref_Calculations[Index]=33)
+			lineageTag: 9b28a2f8-0c1c-47b3-9179-1c109e6f1644
+
+		measure 'Option Type' = calculate([_Schedule_measures],Ref_Calculations[Index]=34)
+			lineageTag: 0518bac9-a6e9-4bc6-be5c-f4089072f3d6
+
+		measure 'Option Initiator' = calculate([_Schedule_measures],Ref_Calculations[Index]=35)
+			lineageTag: 5521a14b-4f9b-4cb9-a08b-b4707b04ed08
+
+		measure 'Option Renewal Type' = calculate([_Schedule_measures],Ref_Calculations[Index]=36)
+			lineageTag: c8840b9f-4740-4787-af4f-84d6d6b804b7
+
+		measure 'Option Notice Date' = calculate([_Schedule_measures],Ref_Calculations[Index]=37)
+			lineageTag: 3ebc7ee6-5927-4aca-b42f-807c6787e7ef
+
+		measure 'Option Expiration Date' = calculate([_Schedule_measures],Ref_Calculations[Index]=38)
+			lineageTag: 60467566-f174-4175-8856-d83673f12d1f
+
+		measure 'Compound WALB' = calculate([_Schedule_measures],Ref_Calculations[Index]=39)
+			lineageTag: 5ef83397-7e48-4053-a760-2cc5f5486efb
+
+		measure 'Compound WALT' = calculate([_Schedule_measures],Ref_Calculations[Index]=40)
+			lineageTag: c1651b66-e7e0-4a06-bc7e-521e76fc4538
+
+		measure 'Deposit amount (€)' = calculate([_Schedule_measures],Ref_Calculations[Index]=41)
+			lineageTag: 04e5475a-689c-439f-bb66-d2c082f57475
+
+		measure 'Bank guarantee (€)' = calculate([_Schedule_measures],Ref_Calculations[Index]=42)
+			lineageTag: 73cf6a2a-3b1b-46e1-b64c-6981eff3bb1e
+
+		measure 'Bank guarantee Expiration date' = calculate([_Schedule_measures],Ref_Calculations[Index]=43)
+			lineageTag: 35b3d34b-8fe6-461a-9e7a-b7d1e65c2593
+
+		measure 'Issuing Bank' = calculate([_Schedule_measures],Ref_Calculations[Index]=44)
+			lineageTag: 15d90fed-3b09-4bff-b173-01f997661cad
+
+		measure 'Invoice frequency' = calculate([_Schedule_measures],Ref_Calculations[Index]=45)
+			lineageTag: cf833948-c65a-4a84-9f7f-68d0ee6e1871
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure Is_Selected_Valuator =
+				
+				VAR _Valuator= SELECTEDVALUE(Ref_Valuators[Valuator])
+				VAR _Selected_Asset = SELECTEDVALUE(Ref_Assets[Valuator])
+				return if (CONTAINSSTRING(_Selected_Asset,_Valuator) || ISBLANK(_Valuator),1,0)
+			formatString: 0
+			lineageTag: 96dca7dc-2293-46b6-9f94-ba8b6c607860
+
+		measure PK = ```
+				
+				// ==== CONTEXT VARIABLES ====
+				
+				VAR _Date = date(2025,5,15)
+				VAR _ItemId = "fr1802_t0002333_1_-3.PKGC"
+				VAR _Prop_Lease_Seq_code = "fr1802_t0002333_1"
+				VAR _Prop_Unit_Code = "fr1802_-3.PKGC"
+				// ==== TABLE DEFINITIONS FOR FACTS ====
+				VAR tbl_Fact_Rented_Parking =
+				    SUMMARIZE(
+				        FILTER(
+				            Fact_Parking_rented,
+				            Fact_Parking_rented[Rent_Increase_Start_Date] <= _Date && Fact_Parking_rented[Rent_Increase_End_Date] >= _Date
+				            
+				                && Fact_Parking_rented[ItemId] IN TREATAS(VALUES(Ref_Leases[ItemId]), Fact_Parking_rented[ItemId])
+				        ),
+				        Fact_Parking_rented[Nb Parking]
+				    )
+				VAR tbl_Fact_Rented_Parking_perUnit =
+				    SUMMARIZE(
+				        FILTER(
+				           all( Fact_Parking_rented),
+				            Fact_Parking_rented[Rent_Increase_Start_Date] <= _Date && Fact_Parking_rented[Rent_Increase_End_Date] >= _Date
+				            
+				                && Fact_Parking_rented[Prop_Unit_Code] =_Prop_Unit_Code
+				        ),
+				        "Nb Parking", SUM(Fact_Parking_rented[Nb Parking])
+				    )
+				VAR tbl_Fact_Unit_Move_Out =
+				    SUMMARIZE(
+				        FILTER(
+				            Fact_Unit_Move_out,
+				            Fact_Unit_Move_out[Unit_Move_out_Date] <= _Date 
+				            && Fact_Unit_Move_out[ItemId] IN TREATAS(VALUES(Ref_Leases[ItemId]), Fact_Unit_Move_out[ItemId])
+				        ),
+				        Fact_Unit_Move_out[ItemId]
+				    )
+				VAR tbl_Fact_Schedule =
+				    SUMMARIZE(
+				        FILTER(
+				            Fact_Lease_Schedule,
+				            Fact_Lease_Schedule[Rent_Increase_Start_Date] <= _Date && Fact_Lease_Schedule[Rent_Increase_End_Date] >= _Date
+				           && Fact_Lease_Schedule[ItemId] IN TREATAS(VALUES(Ref_Leases[ItemId]), Fact_Lease_Schedule[ItemId])
+				           && not Fact_Lease_Schedule[ItemId] IN tbl_Fact_Unit_Move_Out               
+				        ),
+				        Fact_Lease_Schedule[ItemId],
+				        Fact_Lease_Schedule[Charge Type],
+				        Fact_Lease_Schedule[Rent_Increase_Start_Date],
+				        Fact_Lease_Schedule[Annual_Amount_cur],
+				        Fact_Lease_Schedule[FX_Rate],
+				        Fact_Lease_Schedule[Currency]
+				
+				
+				    )
+				VAR tbl_Fact_Schedule_Lease_level =
+				    SUMMARIZE(
+				        FILTER(
+				            Fact_Lease_Schedule,
+				            Fact_Lease_Schedule[Rent_Increase_Start_Date] <= _Date && Fact_Lease_Schedule[Rent_Increase_End_Date] >= _Date
+				           && Fact_Lease_Schedule[Prop_Lease_Seq_Code] IN TREATAS(VALUES(Ref_Leases[Prop_Lease_Seq_Code]), Fact_Lease_Schedule[Prop_Lease_Seq_Code])
+				           && not Fact_Lease_Schedule[ItemId] IN tbl_Fact_Unit_Move_Out               
+				        ),
+				        Fact_Lease_Schedule[Invoice Frequency],
+				        Fact_Lease_Schedule[CPI Index],
+				        Fact_Lease_Schedule[Next Indexation date],
+				        Fact_Lease_Schedule[Next Indexation month],
+				        Fact_Lease_Schedule[Index Method],
+				        Fact_Lease_Schedule[Last Index Value],
+				        Fact_Lease_Schedule[Previous Indexation date]
+				
+				    )
+				
+				-- FILTER Fact_Unit_Areas
+				VAR tbl_Fact_Area =
+				    FILTER(
+				        Fact_Unit_Areas,
+				        Fact_Unit_Areas[Date Start] <= _Date && Fact_Unit_Areas[Date End] >= _Date
+				            && Fact_Unit_Areas[Prop_Unit_Code] IN TREATAS(VALUES(Ref_Leases[Prop_Unit_Code]), Fact_Unit_Areas[Prop_Unit_Code])
+				    )
+				
+				// ==== TABLE DEFINITIONS FOR FACTS ====
+				VAR tbl_Fact_Rented_Parking_2 = SUMMARIZE(FILTER(all(Fact_Parking_rented),  [Rent_Increase_Start_Date] <= _Date &&[Rent_Increase_End_Date] >= _Date),
+				Fact_Parking_rented[ItemId],Fact_Parking_rented[Prop_Unit_Code], "Nb Parking",sum(Fact_Parking_rented[Nb Parking]))
+				
+				
+				
+				
+				
+				VAR _Nb_Parking_Rented = SUMX(filter(tbl_Fact_Rented_Parking_2,[Prop_Unit_Code]=_Prop_Unit_Code), [Nb Parking])
+				
+				
+				VAR _Rentable_Area = SUMX( tbl_Fact_Area, Fact_Unit_Areas[Contracted Area] )
+				VAR _Nb_Parking_Asset_All = SUMX( tbl_Fact_Area, Fact_Unit_Areas[Nb Parking] )
+				VAR _Nb_Parking_Rented_ItemId = SUMX( tbl_Fact_Rented_Parking, Fact_Parking_rented[Nb Parking] )
+				VAR _Nb_Parking_Unit_Rented = SUMX( tbl_Fact_Rented_Parking_perUnit, [Nb Parking] )
+				VAR _Nb_Parking_final=
+				    SWITCH(
+				        TRUE( ),
+				
+				        TRUE(), _Nb_Parking_Asset_All - _Nb_Parking_Unit_Rented,
+				        not ISBLANK(_ItemId), _Nb_Parking_Rented_ItemId,
+				        _Nb_Parking_Asset_All
+				    )
+				VAR _Nb_Parking=_Nb_Parking_final
+				return _Nb_Parking_Unit_Rented
+				
+				
+				```
+			isHidden
+			lineageTag: 0858a976-20bc-4099-b2e9-6bb21623c9d8
+
+			changedProperty = IsHidden
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure Lease_Start_Date = ```
+				
+				VAR _Prop_Lease_Seq_code = SELECTEDVALUE( Ref_Leases[Prop_Lease_Seq_Code] )
+				VAR _Lease_Code = SELECTEDVALUE( Ref_Leases[Lease Code] )
+				VAR _tbl_Lease = CALCULATETABLE(SUMMARIZE(Ref_Leases,
+				    Ref_Leases[Lease Code],
+				    Ref_Leases[Lease_Start_Date_Amendment]
+				),REMOVEFILTERS(Ref_Leases),
+				Ref_Leases[Lease Code]=_Lease_Code
+				,Ref_Leases[Amendment Type]="Original Lease"
+				)
+				VAR _Lease_Start_Date = MINX( _tbl_Lease,[Lease_Start_Date_Amendment] )
+				return _Lease_Start_Date
+				
+				
+				```
+			formatString: dd/mm/yyyy
+			lineageTag: d0a81925-5899-4974-bf28-11502d6bffed
+
+			annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+		measure 'Indexation Method' = calculate([_Schedule_measures],Ref_Calculations[Index]=47)
+			lineageTag: 79862fc5-8741-47e7-9916-aded45beacf0
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure Last_rent_increase_eur_month
+			lineageTag: 34b27523-1d97-48ea-9947-c06f9fd9de13
+
+		measure _Free_Rent_measures = ```
+				
+				
+				VAR _Date = SELECTEDVALUE(Fact_Calendar[Date])
+				VAR _SelectedItemId = SELECTEDVALUE(Ref_Leases[ItemId])
+				
+				VAR _ItemId = 
+				    CALCULATETABLE(
+				        VALUES ( Fact_UnitsXrefLeases[ItemId]),
+				        REMOVEFILTERS(Fact_UnitsXrefLeases),
+				        Fact_UnitsXrefLeases[Unit_Start_Date] <= _Date,
+				        Fact_UnitsXrefLeases[Unit_End_Date] >= _Date,
+				        Fact_UnitsXrefLeases[ItemId] = _SelectedItemId
+				    )
+				
+				VAR tbl_Free_Rent =
+				    FILTER (
+				        Fact_Free_Rents,
+				        Fact_Free_Rents[ItemId] = _ItemId &&
+				        Fact_Free_Rents[Free Rent From]>=_Date
+				    )
+				
+				VAR Ranked_Free_Rents =
+				    ADDCOLUMNS (
+				        ADDCOLUMNS (
+				            tbl_Free_Rent,
+				            "@From", Fact_Free_Rents[Free Rent From],
+				            "@To", Fact_Free_Rents[Free Rent To],
+				            "@Amount", Fact_Free_Rents[Free rent (€)]
+				        ),
+				        "Rank", RANKX (
+				            tbl_Free_Rent,
+				            Fact_Free_Rents[Free Rent From],
+				            ,
+				            ASC,
+				            DENSE
+				        )
+				    )
+				
+				VAR GetValue = SWITCH(
+				        "From1", MAXX(FILTER ( Ranked_Free_Rents, [Rank] = 1 ),[@From]),
+				        "To1", MAXX(FILTER ( Ranked_Free_Rents, [Rank] = 1 ),[@To]),
+				        "Amt1", SUMX(FILTER ( Ranked_Free_Rents, [Rank] = 1 ),[@Amount])
+				        ,
+				        "From2", MAXX(FILTER ( Ranked_Free_Rents, [Rank] = 2 ),[@From]),
+				        "To2", MAXX(FILTER ( Ranked_Free_Rents, [Rank] = 2 ),[@To]),
+				        "Amt2", SUMX(FILTER ( Ranked_Free_Rents, [Rank] = 2 ),[@Amount])
+				        ,
+				        "From3", MAXX(FILTER ( Ranked_Free_Rents, [Rank] = 3 ),[@From]),
+				        "To3", MAXX(FILTER ( Ranked_Free_Rents, [Rank] = 3 ),[@To]),
+				        "Amt3", SUMX(FILTER ( Ranked_Free_Rents, [Rank] = 3 ),[@Amount])
+				        ,
+				        "From4", MAXX(FILTER ( Ranked_Free_Rents, [Rank] = 4 ),[@From]),
+				        "To4", MAXX(FILTER ( Ranked_Free_Rents, [Rank] = 4 ),[@To]),
+				        "Amt4", SUMX(FILTER ( Ranked_Free_Rents, [Rank] = 4 ),[@Amount])
+				        ,
+				        "From5", MAXX(FILTER ( Ranked_Free_Rents, [Rank] = 5 ),[@From]),
+				        "To5", MAXX(FILTER ( Ranked_Free_Rents, [Rank] = 5 ),[@To]),
+				        "Amt5", SUMX(FILTER ( Ranked_Free_Rents, [Rank] = 5 ),[@Amount])
+				
+				    )
+				
+				RETURN GetValue 
+				
+				```
+			formatString: 0
+			displayFolder: Free rents - future
+			lineageTag: 55ff8dc2-a13b-46fe-ba84-fadfd4531cd4
+
+		column 'Measure Name'
+			dataType: string
+			isHidden
+			lineageTag: 13b89340-20aa-4bea-9896-5347dfc184ae
+			summarizeBy: none
+			sourceColumn: Measure Name
+			sortByColumn: Index
+
+			changedProperty = IsHidden
+
+			changedProperty = SortByColumn
+
+			annotation SummarizationSetBy = Automatic
+
+		column Index
+			dataType: int64
+			isHidden
+			formatString: 0
+			lineageTag: 787b7151-4ad5-422c-a431-4308098f4d8e
+			summarizeBy: sum
+			sourceColumn: Index
+
+			changedProperty = IsHidden
+
+			annotation SummarizationSetBy = Automatic
+
+		partition Ref_Calculations = m
+			mode: import
+			queryGroup: 'Load\Dimension tables'
+			source =
+					let
+					    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("jVPLbsIwEPyVVU4gVar6CTwrJEQrQO0BcVhgAYvYDn5QuPZ7+lX9kjpOmgQnII7MzM7OOsNiEY0JNcGcFI+WT4toSsLgKiZARQgtfeRtj09W8I7qwMQOWrZdSKH1+/3zzKUw+xB0o1ViRurE1gS9Paod6dpgIx94+HAxjMRacmpc7VhWYYP5jhDWKcqMF0J1g0pHa3RjyMdUjX6vSmp9L08ouHYZKqKMHCrJA2guS0D9G+RvbSjJRC8wM6gM9NFQjRqITTMRZB2JDZ1hgjxTjlEbyLAPjC2VvVjRViqCOBWwVICGSdHcoXvacvU4oDf/cT3hz3Z9UL7j4ZpbktJ9Quf8ksA9JLxryXSd2wHeEs8VLzgljkyk/6CNVdmc3ILZuyP9cisMi2HlZ2VyvfCxWXIfrBjJ188vydXvkWCGoZGqCroXpy9Xt1A8kSYtcj/wHJwTlqcoqJ7kibQuwGdn3K0hc4/0KZGaGUDu8GohuygOsLOoUBii20RlcXHnSGubPkwqzet4kmlq1/yjJbG+RMvlHw==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Measure Name" = _t]),
+					    #"Added Index" = Table.AddIndexColumn(Source, "Index", 1, 1, Int64.Type)
+					in
+					    #"Added Index"
+
+		annotation PBI_ResultType = Table
+
+		annotation PBI_NavigationStepName = Navigation
+

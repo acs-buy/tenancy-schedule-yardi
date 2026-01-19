@@ -1,0 +1,12 @@
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Temporary files
+tmpclaude-*
+*.tmp
+
+# Claude Code
+.claude/
+
+# Old specs
+**/old

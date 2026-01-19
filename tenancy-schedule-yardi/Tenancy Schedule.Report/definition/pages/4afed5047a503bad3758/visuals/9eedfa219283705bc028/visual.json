@@ -1,0 +1,317 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "9eedfa219283705bc028",
+  "position": {
+    "x": 29.411871979575086,
+    "y": 226.05124464301994,
+    "z": 3001,
+    "height": 494.11944925686146,
+    "width": 1222.6935351509071,
+    "tabOrder": 3001
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Data Dictionary"
+                    }
+                  },
+                  "Property": "Information View"
+                }
+              },
+              "queryRef": "_Data Dictionary.Information View",
+              "nativeQueryRef": "Information View"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Data Dictionary"
+                    }
+                  },
+                  "Property": "Type"
+                }
+              },
+              "queryRef": "_Data Dictionary.Type",
+              "nativeQueryRef": "Type"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Data Dictionary"
+                    }
+                  },
+                  "Property": "Table"
+                }
+              },
+              "queryRef": "_Data Dictionary.Table",
+              "nativeQueryRef": "Table"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Data Dictionary"
+                    }
+                  },
+                  "Property": "Column/Measure/Relationship"
+                }
+              },
+              "queryRef": "_Data Dictionary.Column/Measure/Relationship",
+              "nativeQueryRef": "Column/Measure/Relationship"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Data Dictionary"
+                    }
+                  },
+                  "Property": "Description"
+                }
+              },
+              "queryRef": "_Data Dictionary.Description",
+              "nativeQueryRef": "Description"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Data Dictionary"
+                    }
+                  },
+                  "Property": "Data Category"
+                }
+              },
+              "queryRef": "_Data Dictionary.Data Category",
+              "nativeQueryRef": "Data Category"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Data Dictionary"
+                    }
+                  },
+                  "Property": "Data Type Format"
+                }
+              },
+              "queryRef": "_Data Dictionary.Data Type Format",
+              "nativeQueryRef": "Data Type Format"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Data Dictionary"
+                    }
+                  },
+                  "Property": "Display Folder"
+                }
+              },
+              "queryRef": "_Data Dictionary.Display Folder",
+              "nativeQueryRef": "Display Folder"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Data Dictionary"
+                    }
+                  },
+                  "Property": "Expression"
+                }
+              },
+              "queryRef": "_Data Dictionary.Expression",
+              "nativeQueryRef": "Expression"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Data Dictionary"
+                  }
+                },
+                "Property": "Column/Measure/Relationship"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "81.90745393382994D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Data Dictionary.Information View"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "214.65751481747319D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Data Dictionary.Column/Measure/Relationship"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "285.8158566385548D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Data Dictionary.Description"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "71.63013609157561D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Data Dictionary.Data Category"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "76.50404695533791D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Data Dictionary.Data Type Format"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "68.10915186960622D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Data Dictionary.Display Folder"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "164.70499540079348D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Data Dictionary.Expression"
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'wf_standard-font, helvetica, arial, sans-serif'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "stylePreset": [
+        {
+          "properties": {
+            "name": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Condensed'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

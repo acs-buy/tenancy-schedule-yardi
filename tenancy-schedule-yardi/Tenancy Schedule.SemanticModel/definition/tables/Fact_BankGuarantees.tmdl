@@ -1,0 +1,110 @@
+/// Fact table containing bank guarantee information. Tracks guarantee amounts, expiration dates, and issuing banks for lease security analysis.
+table Fact_BankGuarantees
+	isHidden
+	lineageTag: 1b502f59-8b5f-41f3-8aac-963ec8677fdc
+
+	/// Unique identifier of the lease associated with this bank guarantee. Links to Ref_Leases.
+	column Lease_Code
+		dataType: string
+		isHidden
+		lineageTag: 9dbbd6fc-bb10-4953-8da3-3df5efd2ad1e
+		summarizeBy: none
+		sourceColumn: Lease_Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Expiration date of the bank guarantee. Used to monitor upcoming guarantee renewals.
+	column To_Date
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 58a0e233-74d6-46c6-ae31-63c15f32bca1
+		summarizeBy: none
+		sourceColumn: To_Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Currency of the bank guarantee amount (ISO 4217). May differ from lease currency.
+	column Currency_Code
+		dataType: string
+		isHidden
+		lineageTag: 091d6826-75c9-46b7-a822-7fb5ef536def
+		summarizeBy: none
+		sourceColumn: Currency_Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Name of the bank that issued the guarantee. Used for counterparty risk analysis.
+	column Issuing_Bank
+		dataType: string
+		isHidden
+		lineageTag: 7ededa29-a849-476a-b9d5-37756f0a170c
+		summarizeBy: none
+		sourceColumn: Issuing_Bank
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Amount of the bank guarantee in the specified currency. Converted to EUR for reporting.
+	column 'Bank guarantee'
+		dataType: double
+		isHidden
+		lineageTag: 425acfae-08bc-4feb-aeb0-461134021b43
+		summarizeBy: sum
+		sourceColumn: Bank guarantee
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Start date when the bank guarantee became effective.
+	column From_Date
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 6e0c92cc-a8fe-4d21-8c9e-fbdfd58f34dd
+		summarizeBy: none
+		sourceColumn: From_Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Fact_BankGuarantees = m
+		mode: import
+		queryGroup: 'Load\Fact tables'
+		source =
+				let
+				    // Step 1: Load the source table
+				    Source = trf_BankGuarantees,
+				
+				    // Step 2: Generate dynamic list of {column name, null} for all columns
+				    ErrorReplacementList = List.Transform(
+				        Table.ColumnNames(Source),
+				        each {_, null}
+				    ),
+				
+				    // Step 3: Apply error replacement across all columns
+				    ReplacedErrors = Table.ReplaceErrorValues(Source, ErrorReplacementList)
+				in
+				    ReplacedErrors
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

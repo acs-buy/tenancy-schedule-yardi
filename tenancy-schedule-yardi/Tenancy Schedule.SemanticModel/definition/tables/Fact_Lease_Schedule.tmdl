@@ -1,0 +1,416 @@
+/// Fact table containing rent and charge schedule data. Includes annual/monthly amounts by charge type (Rent, Service Charges) with FX rate conversion to EUR. Core table for revenue analysis.
+table Fact_Lease_Schedule
+	isHidden
+	lineageTag: e06b25ca-4548-495f-959e-23c83030dd9d
+
+	/// Type of charge: Rent Charges, Service Charges, or other charge types.
+	column 'Charge Type'
+		dataType: string
+		isHidden
+		lineageTag: 00b6b9c6-3fe3-40d1-b0bf-7b1cc191f397
+		summarizeBy: none
+		sourceColumn: Charge Type
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Effective start date of this charge amount. Used for point-in-time calculations.
+	column Rent_Increase_Start_Date
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: cfed1d9e-d71a-4076-ab88-871522987314
+		summarizeBy: none
+		sourceColumn: Rent_Increase_Start_Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Effective end date of this charge amount. Next period starts the following day.
+	column Rent_Increase_End_Date
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: b3bfe442-8f1d-4483-aef4-d3b22ab2e9aa
+		summarizeBy: none
+		sourceColumn: Rent_Increase_End_Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Lease-sequence code for amendment tracking. Links to Ref_Leases.
+	column Prop_Lease_Seq_Code
+		dataType: string
+		isHidden
+		lineageTag: 5697642d-5c86-4391-9875-4fab4b722b31
+		summarizeBy: none
+		sourceColumn: Prop_Lease_Seq_Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Original currency of the charge (eur, gbp, chf). Lowercase ISO code.
+	column Currency
+		dataType: string
+		isHidden
+		lineageTag: 2b57a9e1-e0e0-4844-8e9a-6ca5ca35d649
+		summarizeBy: none
+		sourceColumn: Currency
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source of the FX rate used for currency conversion (e.g., ECB). Links to Fact_FX_rates.
+	column Rate_provider
+		dataType: string
+		isHidden
+		lineageTag: 60596fd7-a343-433a-9663-aab4e2cb00da
+		summarizeBy: none
+		sourceColumn: Rate_provider
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Type of FX rate applied (e.g., Spot, Fixing). Determines which rate to use from Fact_FX_rates.
+	column Rate_Type
+		dataType: string
+		isHidden
+		lineageTag: 2268dca8-f6e2-491e-9a30-e7ea42afa976
+		summarizeBy: none
+		sourceColumn: Rate_Type
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Percentage or amount of the last rent indexation increase. Used to track rent adjustments over time.
+	column 'Rent Indexation Increase'
+		dataType: string
+		isHidden
+		lineageTag: e0c1a1f3-a47e-4ae3-ba07-a04f624969d5
+		summarizeBy: none
+		sourceColumn: Rent Indexation Increase
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Date when the rent indexation was applied. Used to calculate time since last adjustment.
+	column Index_Date
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: aec75b97-ca23-4cf9-bf1a-3f6fe2765d35
+		summarizeBy: none
+		sourceColumn: Index_Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Method for applying index (e.g., Annual, Custom). Country-specific indexation rules.
+	column 'Index Method'
+		dataType: string
+		isHidden
+		lineageTag: e12b3bb3-26fe-47b0-805c-81eaf8b5b914
+		summarizeBy: none
+		sourceColumn: Index Method
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Foreign key to Ref_Leases. Composite key identifying lease-unit-amendment.
+	column ItemId
+		dataType: string
+		isHidden
+		lineageTag: 287d93e3-96b2-4e49-981a-62bf6c7b8881
+		summarizeBy: none
+		sourceColumn: ItemId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Annual charge amount in original currency. Multiply by FX_Rate for EUR value.
+	column Annual_Amount_cur
+		dataType: double
+		isHidden
+		lineageTag: d5cf4d3e-b083-413c-abd8-5ec2351b76c6
+		summarizeBy: sum
+		sourceColumn: Annual_Amount_cur
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Date of the previous rent indexation before the current one. Used for indexation frequency analysis.
+	column 'Previous Indexation date'
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 21671387-4ed9-4631-9c3b-09f2b78510e9
+		summarizeBy: none
+		sourceColumn: Previous Indexation date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Value of the price index (ILC, ILAT, CPI) at the last indexation. Used for rent increase calculations.
+	column 'Last Index Value'
+		dataType: double
+		isHidden
+		lineageTag: 31ac3ad8-eae8-4b39-9e24-495eaa9fcc46
+		summarizeBy: sum
+		sourceColumn: Last Index Value
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Billing frequency (Monthly, Quarterly, Annual). Affects cash flow timing.
+	column 'Invoice Frequency'
+		dataType: string
+		isHidden
+		lineageTag: e1fb6fe5-229c-4859-aa41-33189246dd6f
+		summarizeBy: none
+		sourceColumn: Invoice Frequency
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Consumer Price Index value used for this rent increase period.
+	column 'CPI Index'
+		dataType: string
+		isHidden
+		lineageTag: 157f5107-7e25-42c5-a17d-32d002308f4e
+		summarizeBy: none
+		sourceColumn: CPI Index
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Expected month of the next rent indexation. Used for forecasting future rent adjustments.
+	column 'Next Indexation month'
+		dataType: string
+		isHidden
+		lineageTag: 5ac93f18-85cb-43d1-bee5-6a5d95dbb655
+		summarizeBy: none
+		sourceColumn: Next Indexation month
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Composite identifier for property and unit. Links to Ref_Units for unit-level details.
+	column Prop_Unit_Code
+		dataType: string
+		isHidden
+		lineageTag: 2c0264e2-1f3a-4a72-b7f0-ed923d0970cc
+		summarizeBy: none
+		sourceColumn: Prop_Unit_Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Date of next scheduled rent indexation. Used for proactive rent review management.
+	column 'Next Indexation date'
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 19e973a8-d753-4a2c-ab9b-5d3d141820ba
+		summarizeBy: none
+		sourceColumn: Next Indexation date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Calculated exchange rate to EUR at effective date. 1.0 for EUR, otherwise from Fact_FX_rates.
+	column FX_Rate =
+			// ============================================================
+			// FX_Rate Calculation - Currency Conversion to EUR
+			// ============================================================
+			// Algorithm:
+			// 1. If currency is EUR, return 1 (no conversion needed)
+			// 2. Filter FX rates by currency, provider (optional), rate type (optional)
+			// 3. Find the most recent rate within the charge period
+			// 4. If no rate in period, use the latest available rate
+			// 5. Return the exchange rate for the selected date
+			// ============================================================
+			// Note: Same logic duplicated in Fact_Free_Rents and Fact_Deposit_Charges
+			// See docs/BUSINESS_RULES.md Section 9 for detailed documentation
+			// ============================================================
+			
+			// Step 1: Get current row context
+			VAR _Current_StartDate = Fact_Lease_Schedule[Rent_Increase_Start_Date]
+			VAR _Current_EndDate = Fact_Lease_Schedule[Rent_Increase_End_Date]
+			VAR _Current_Currency = Fact_Lease_Schedule[Currency]
+			VAR _Current_Currency_Rate_Type = Fact_Lease_Schedule[Rate_Type]
+			VAR _Current_Currency_Rate_provider = Fact_Lease_Schedule[Rate_provider]
+			
+			// Step 2: Filter FX rates table by currency and optional provider/type
+			VAR _tbl_FX = FILTER(
+			    Fact_FX_rates,
+			    Fact_FX_rates[From_Currency] = _Current_Currency
+			    && IF(_Current_Currency_Rate_provider = BLANK(), TRUE(), Fact_FX_rates[Provider_Name] = _Current_Currency_Rate_provider)
+			    && IF(_Current_Currency_Rate_Type = BLANK(), TRUE(), Fact_FX_rates[Rate_Type] = _Current_Currency_Rate_Type)
+			)
+			
+			// Step 3: Find max date within the charge period
+			VAR _tbl_FX_Period_MaxDate = MAXX(
+			    FILTER(_tbl_FX, Fact_FX_rates[FX_Date] >= _Current_StartDate && Fact_FX_rates[FX_Date] <= _Current_EndDate),
+			    Fact_FX_rates[FX_Date]
+			)
+			
+			// Step 4: Fallback to latest available date if no rate in period
+			VAR _tbl_FX_MaxDate = MAXX(_tbl_FX, Fact_FX_rates[FX_Date])
+			VAR FXRate_MaxDate = IF(_tbl_FX_Period_MaxDate = BLANK(), _tbl_FX_MaxDate, _tbl_FX_Period_MaxDate)
+			
+			// Step 5: Get the rate for the selected date (or 1 for EUR)
+			VAR FXRate_to_use = IF(
+			    Fact_Lease_Schedule[Currency] = "eur",
+			    1,
+			    MAXX(FILTER(_tbl_FX, Fact_FX_rates[FX_Date] = FXRate_MaxDate), Fact_FX_rates[FX_Rate])
+			)
+			
+			RETURN FXRate_to_use
+		isHidden
+		lineageTag: ad05d816-a548-47ba-b4b3-fde820b2e247
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Date when the tenant moved into the unit. Used to determine active occupancy periods.
+	column Lease_Move_In_Date = RELATED(Ref_Leases[Lease_Move_In_Date])
+		isHidden
+		formatString: General Date
+		lineageTag: 04b8d767-f7ef-49ca-967f-0856bc39edcb
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Unique identifier for the lease. Links to Ref_Leases for lease master data.
+	column 'Lease Code' = RELATED(Ref_Leases[Lease Code])
+		isHidden
+		lineageTag: f3838279-e216-4ce7-9ca6-33f4dbadb418
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Reference month used for the indexation calculation (e.g., Q4 for ILC). Determines which index value applies.
+	column Index_Month
+		dataType: int64
+		formatString: 0
+		lineageTag: 2fba21d3-20b5-4452-88d5-31e074001632
+		summarizeBy: sum
+		sourceColumn: Index_Month
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Name of indexation index (ILC, ILAT, ICC, IPC/CPI). Determines rent adjustment formula.
+	column 'Index Name'
+		dataType: string
+		lineageTag: f1db9c5e-be7f-4204-b048-baa59c3fb8fa
+		summarizeBy: none
+		sourceColumn: Index Name
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Type of lease amendment (e.g., Original, Renewal, Extension). Indicates the nature of lease modification.
+	column Amendment_type = LOOKUPVALUE(Fact_UnitsXrefLeases[Amendment_type],[Prop_Lease_Seq_Code],[Prop_Lease_Seq_Code])
+		lineageTag: 0db5d3f6-bc9f-414c-9e91-77e1a1f9b51b
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Original start date for rent increase period before any adjustments. Used for audit and data lineage.
+	column Rent_Increase_Start_Date_original
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 51077466-1c72-4dfd-862f-2a6c033bc549
+		summarizeBy: none
+		sourceColumn: Rent_Increase_Start_Date_original
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Original end date for rent increase period before any adjustments. Used for audit and data lineage.
+	column Rent_Increase_End_Date_original
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 5f8e2cd1-b1bd-4278-acc2-f4078dbcd579
+		summarizeBy: none
+		sourceColumn: Rent_Increase_End_Date_original
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Flag indicating if the charge schedule has invalid date ranges (Start > End). Used for data quality monitoring.
+	column Invalid_Schedule_Dates = Fact_Lease_Schedule[Rent_Increase_Start_Date] > Fact_Lease_Schedule[Rent_Increase_End_Date]
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 5fbb8a46-c469-4f78-955c-d4a444c9f137
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Lease_Schedule = m
+		mode: import
+		queryGroup: 'Load\Fact tables'
+		source =
+				let
+				    // Step 1: Load the source table
+				    Source = trf_Rent_Charges_with_Amount_local_cur //Table.Combine({trf_Rented_parkings_without_charges,trf_Rent_Charges_with_Amount_local_cur})
+				,
+				
+				    // Step 2: Generate dynamic list of {column name, null} for all columns
+				    ErrorReplacementList = List.Transform(
+				        Table.ColumnNames(Source),
+				        each {_, null}
+				    ),
+				
+				    // Step 3: Apply error replacement across all columns
+				    ReplacedErrors = Table.ReplaceErrorValues(Source, ErrorReplacementList)
+				in
+				    ReplacedErrors
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

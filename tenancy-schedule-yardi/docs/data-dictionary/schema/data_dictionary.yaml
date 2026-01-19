@@ -1,0 +1,1396 @@
+# =============================================================================
+# DATA DICTIONARY - Tenancy Schedule (État Locatif) Power BI Model
+# =============================================================================
+# Version: 1.0.0
+# Created: 2026-01-14
+# Last Updated: 2026-01-14
+#
+# This file serves as the single source of truth for the data model documentation.
+# All other formats (Markdown, Excel) are generated from this file.
+# =============================================================================
+
+metadata:
+  project_name: "Tenancy Schedule (État Locatif)"
+  project_name_fr: "État Locatif"
+  description: "Commercial real estate lease management dashboard"
+  description_fr: "Tableau de bord de gestion des baux commerciaux"
+  version: "1.0.0"
+  base_currency: "EUR"
+  supported_countries:
+    - France
+    - Germany
+    - Luxembourg
+    - Spain
+  source_system: "Yardi"
+  data_refresh: "Daily via Microsoft Fabric Dataflow"
+
+# =============================================================================
+# DIMENSION TABLES (Ref_*)
+# =============================================================================
+dimension_tables:
+
+  - name: Ref_Legal_Entities
+    description: "Legal entities and investment funds"
+    description_fr: "Entites juridiques et fonds d'investissement"
+    source_query: trf_Entities
+    grain: "One row per legal entity"
+    grain_fr: "Une ligne par entite juridique"
+    row_estimate: "10-50"
+    columns:
+      - name: Legal entity Code
+        data_type: string
+        description: "Unique identifier for the legal entity"
+        description_fr: "Identifiant unique de l'entite juridique"
+        is_key: true
+        nullable: false
+        example: "SCI001"
+
+      - name: Legal entity
+        data_type: string
+        description: "Full name of the legal entity"
+        description_fr: "Nom complet de l'entite juridique"
+        nullable: false
+        example: "SCI EXAMPLE PARIS"
+
+      - name: Fund
+        data_type: string
+        description: "Investment fund name (defaults to 'OTHER FUND' if empty)"
+        description_fr: "Nom du fonds d'investissement (defaut 'OTHER FUND' si vide)"
+        nullable: false
+        example: "FUND ALPHA"
+
+  - name: Ref_Assets
+    description: "Commercial real estate properties"
+    description_fr: "Actifs immobiliers commerciaux"
+    source_query: trf_Assets
+    grain: "One row per property/asset"
+    grain_fr: "Une ligne par propriete/actif"
+    row_estimate: "50-200"
+    columns:
+      - name: Asset Code
+        data_type: string
+        description: "Unique identifier for the property"
+        description_fr: "Identifiant unique de la propriete"
+        is_key: true
+        nullable: false
+        example: "dekor001"
+
+      - name: Asset Name
+        data_type: string
+        description: "Property name"
+        description_fr: "Nom de la propriete"
+        nullable: false
+        example: "DEKOR BUILDING"
+
+      - name: Legal entity Code
+        data_type: string
+        description: "Foreign key to Ref_Legal_Entities"
+        description_fr: "Cle etrangere vers Ref_Legal_Entities"
+        is_foreign_key: true
+        references: "Ref_Legal_Entities.Legal entity Code"
+        nullable: false
+
+      - name: Country Name
+        data_type: string
+        description: "Country where property is located"
+        description_fr: "Pays ou se situe la propriete"
+        nullable: false
+        example: "France"
+
+      - name: Asset Address
+        data_type: string
+        description: "Full address of the property"
+        description_fr: "Adresse complete de la propriete"
+        nullable: true
+        example: "123 Avenue des Champs-Elysees, Paris"
+
+      - name: Asset Class Category
+        data_type: string
+        description: "Main asset class (Office, Retail, Industrial, etc.)"
+        description_fr: "Classe d'actif principale (Bureau, Commerce, Industriel, etc.)"
+        nullable: true
+        example: "Office"
+
+      - name: Asset Class Sub Category
+        data_type: string
+        description: "Sub-category of asset class"
+        description_fr: "Sous-categorie de classe d'actif"
+        nullable: true
+        example: "Office - Prime"
+
+      - name: Valuator
+        data_type: string
+        description: "Asset valuator/appraiser"
+        description_fr: "Evaluateur de l'actif"
+        nullable: true
+        example: "CBRE"
+
+      - name: Legal entity
+        data_type: string
+        description: "Calculated: Legal entity name from Ref_Legal_Entities"
+        description_fr: "Calcule: Nom de l'entite juridique depuis Ref_Legal_Entities"
+        calculated: true
+        formula: "RELATED(Ref_Legal_Entities[Legal entity])"
+
+      - name: Fund
+        data_type: string
+        description: "Calculated: Fund name from Ref_Legal_Entities"
+        description_fr: "Calcule: Nom du fonds depuis Ref_Legal_Entities"
+        calculated: true
+        formula: "RELATED(Ref_Legal_Entities[Fund])"
+
+      - name: Acquisition_Date
+        data_type: date
+        description: "Date the property was acquired"
+        description_fr: "Date d'acquisition de la propriete"
+        nullable: true
+        format: "Long Date"
+
+      - name: Disposition_Asset_Date
+        data_type: date
+        description: "Date the property was sold/disposed"
+        description_fr: "Date de cession de la propriete"
+        nullable: true
+        format: "Short Date"
+
+  - name: Ref_Units
+    description: "Rental units within properties"
+    description_fr: "Lots locatifs au sein des proprietes"
+    source_query: trf_Units_enhanced
+    grain: "One row per rental unit"
+    grain_fr: "Une ligne par lot locatif"
+    row_estimate: "1000-10000"
+    is_hidden: true
+    columns:
+      - name: Prop_Unit_Code
+        data_type: string
+        description: "Composite key: Property_Code + Unit_Code"
+        description_fr: "Cle composite: Property_Code + Unit_Code"
+        is_key: true
+        nullable: false
+        example: "dekor001_UNIT01"
+
+      - name: Asset Code
+        data_type: string
+        description: "Foreign key to Ref_Assets"
+        description_fr: "Cle etrangere vers Ref_Assets"
+        is_foreign_key: true
+        references: "Ref_Assets.Asset Code"
+        nullable: false
+
+      - name: Unit Code
+        data_type: string
+        description: "Unit identifier within the property"
+        description_fr: "Identifiant du lot au sein de la propriete"
+        nullable: false
+        example: "UNIT01"
+
+      - name: Unit Floor_Code
+        data_type: string
+        description: "Floor code where unit is located"
+        description_fr: "Code de l'etage ou se situe le lot"
+        nullable: true
+        example: "R+2"
+
+      - name: Unit Rental_Type
+        data_type: string
+        description: "Type of rental space"
+        description_fr: "Type d'espace locatif"
+        nullable: true
+        example: "Office"
+        values: ["Office", "Retail", "Parking Covered", "Parking Uncovered", "Storage"]
+
+  - name: Ref_Leases
+    description: "Commercial leases with tenant and term information"
+    description_fr: "Baux commerciaux avec informations locataire et duree"
+    source_query: trf_Leases
+    grain: "One row per lease-unit combination (ItemId)"
+    grain_fr: "Une ligne par combinaison bail-lot (ItemId)"
+    row_estimate: "500-5000"
+    columns:
+      - name: ItemId
+        data_type: string
+        description: "Unique identifier: AssetCode_LeaseCode_Sequence_UnitCode"
+        description_fr: "Identifiant unique: AssetCode_LeaseCode_Sequence_UnitCode"
+        is_key: true
+        nullable: false
+        example: "dekor001_T12345_1_UNIT01"
+
+      - name: Prop_Lease_Seq_Code
+        data_type: string
+        description: "Lease identifier with amendment sequence"
+        description_fr: "Identifiant bail avec sequence d'avenant"
+        nullable: false
+        example: "dekor001_T12345_1"
+
+      - name: Lease Code
+        data_type: string
+        description: "Original lease code from Yardi"
+        description_fr: "Code bail original depuis Yardi"
+        nullable: false
+        example: "T12345"
+
+      - name: Lease Name
+        data_type: string
+        description: "Tenant/Lease name"
+        description_fr: "Nom du locataire/bail"
+        nullable: false
+        example: "EXAMPLE TENANT SAS"
+
+      - name: Asset Code
+        data_type: string
+        description: "Foreign key to Ref_Assets"
+        description_fr: "Cle etrangere vers Ref_Assets"
+        is_foreign_key: true
+        references: "Ref_Assets.Asset Code"
+        nullable: false
+
+      - name: Prop_Unit_Code
+        data_type: string
+        description: "Foreign key to Ref_Units"
+        description_fr: "Cle etrangere vers Ref_Units"
+        is_foreign_key: true
+        references: "Ref_Units.Prop_Unit_Code"
+        nullable: false
+
+      - name: Unit_Code
+        data_type: string
+        description: "Unit code within property"
+        description_fr: "Code lot au sein de la propriete"
+        nullable: false
+
+      - name: Unit Floor_Code
+        data_type: string
+        description: "Floor where unit is located"
+        description_fr: "Etage ou se situe le lot"
+        nullable: true
+
+      - name: Unit Rental_Type
+        data_type: string
+        description: "Type of rental space"
+        description_fr: "Type d'espace locatif"
+        nullable: true
+
+      - name: Lease_Start_Date_Amendment
+        data_type: date
+        description: "Start date of current amendment"
+        description_fr: "Date de debut de l'avenant actuel"
+        nullable: false
+        format: "Short Date"
+
+      - name: Lease_End_Date
+        data_type: date
+        description: "End date of lease (blank for tacit renewal)"
+        description_fr: "Date de fin du bail (vide pour reconduction tacite)"
+        nullable: true
+        format: "Short Date"
+
+      - name: Lease_Move_In_Date
+        data_type: date
+        description: "Tenant move-in date"
+        description_fr: "Date d'entree du locataire"
+        nullable: true
+        format: "Short Date"
+
+      - name: Lease_Move_Out_Date
+        data_type: date
+        description: "Tenant move-out date"
+        description_fr: "Date de sortie du locataire"
+        nullable: true
+        format: "Short Date"
+
+      - name: Lease Type
+        data_type: string
+        description: "Type of lease contract"
+        description_fr: "Type de contrat de bail"
+        nullable: true
+        example: "Commercial Lease"
+
+      - name: Lease Type Category
+        data_type: string
+        description: "Category of lease type"
+        description_fr: "Categorie du type de bail"
+        nullable: true
+
+      - name: Amendment Type
+        data_type: string
+        description: "Type of amendment"
+        description_fr: "Type d'avenant"
+        nullable: true
+        values: ["Original Lease", "Renewal", "Modification"]
+
+      - name: Lease Nature
+        data_type: string
+        description: "Nature of the lease"
+        description_fr: "Nature du bail"
+        nullable: true
+
+      - name: Tenant activity
+        data_type: string
+        description: "Business activity of tenant (ICG code)"
+        description_fr: "Activite du locataire (code ICG)"
+        nullable: true
+
+      - name: Lease_Start_Date
+        data_type: date
+        description: "Calculated: Effective start date (original or renewal)"
+        description_fr: "Calcule: Date de debut effective (original ou renouvellement)"
+        calculated: true
+        formula: "IF Renewal exists THEN MAX(Renewal Start) ELSE MIN(Original Start)"
+
+      - name: Lease Term
+        data_type: string
+        description: "Calculated: Lease duration formatted (X years Y months) or 'Tacit renewal'"
+        description_fr: "Calcule: Duree du bail formatee (X years Y months) ou 'Tacit renewal'"
+        calculated: true
+        formula: "DATEDIFF Start to End formatted, or 'Tacit renewal' for French leases without end date"
+
+      - name: Next Break Option Date
+        data_type: date
+        description: "Calculated: Next available break option from Fact_Lease_Options"
+        description_fr: "Calcule: Prochaine option de sortie depuis Fact_Lease_Options"
+        calculated: true
+        formula: "MINX(Fact_Lease_Options WHERE Expiration >= TODAY)"
+
+      - name: Country
+        data_type: string
+        description: "Calculated: Country from Ref_Assets"
+        description_fr: "Calcule: Pays depuis Ref_Assets"
+        calculated: true
+        formula: "LOOKUPVALUE(Ref_Assets[Country Name])"
+
+      - name: Asset Name
+        data_type: string
+        description: "Calculated: Asset name from Ref_Assets"
+        description_fr: "Calcule: Nom de l'actif depuis Ref_Assets"
+        calculated: true
+
+      - name: Legal entity Code
+        data_type: string
+        description: "Calculated: Legal entity code from Ref_Assets"
+        description_fr: "Calcule: Code entite juridique depuis Ref_Assets"
+        calculated: true
+
+      - name: Legal entity
+        data_type: string
+        description: "Calculated: Legal entity name"
+        description_fr: "Calcule: Nom de l'entite juridique"
+        calculated: true
+
+      - name: Fund
+        data_type: string
+        description: "Calculated: Fund name"
+        description_fr: "Calcule: Nom du fonds"
+        calculated: true
+
+      - name: Asset Class Category
+        data_type: string
+        description: "Calculated: Asset class from Ref_Assets"
+        description_fr: "Calcule: Classe d'actif depuis Ref_Assets"
+        calculated: true
+
+      - name: Asset Class Sub Category
+        data_type: string
+        description: "Calculated: Asset sub-class from Ref_Assets"
+        description_fr: "Calcule: Sous-classe d'actif depuis Ref_Assets"
+        calculated: true
+
+      - name: Asset Address
+        data_type: string
+        description: "Calculated: Address from Ref_Assets"
+        description_fr: "Calcule: Adresse depuis Ref_Assets"
+        calculated: true
+
+      - name: Disposition_Asset_Date
+        data_type: date
+        description: "Calculated: Asset disposal date (default 2999-12-31)"
+        description_fr: "Calcule: Date de cession de l'actif (defaut 2999-12-31)"
+        calculated: true
+
+  - name: Ref_Valuators
+    description: "Asset valuators/appraisers"
+    description_fr: "Evaluateurs d'actifs"
+    source_query: trf_Valuators
+    grain: "One row per valuator"
+    grain_fr: "Une ligne par evaluateur"
+    row_estimate: "5-20"
+    columns:
+      - name: Valuator Code
+        data_type: string
+        description: "Unique valuator identifier"
+        description_fr: "Identifiant unique de l'evaluateur"
+        is_key: true
+        nullable: false
+
+      - name: Valuator
+        data_type: string
+        description: "Valuator name"
+        description_fr: "Nom de l'evaluateur"
+        nullable: false
+        example: "CBRE"
+
+  - name: Ref_Calculations
+    description: "Configuration table for dynamic measure selection"
+    description_fr: "Table de configuration pour selection dynamique des mesures"
+    grain: "One row per KPI/measure"
+    grain_fr: "Une ligne par KPI/mesure"
+    row_estimate: "~100"
+    columns:
+      - name: Index
+        data_type: integer
+        description: "Unique index for SWITCH pattern in _Schedule_measures"
+        description_fr: "Index unique pour pattern SWITCH dans _Schedule_measures"
+        is_key: true
+        nullable: false
+
+      - name: Category
+        data_type: string
+        description: "Category grouping for measures"
+        description_fr: "Regroupement par categorie pour les mesures"
+        nullable: false
+        values: ["Area", "Rent", "Indexation", "Options", "Guarantees", "WALT/WALB"]
+
+      - name: Name
+        data_type: string
+        description: "Display name of the measure"
+        description_fr: "Nom d'affichage de la mesure"
+        nullable: false
+
+# =============================================================================
+# FACT TABLES (Fact_*)
+# =============================================================================
+fact_tables:
+
+  - name: Fact_Lease_Schedule
+    description: "Rent and service charge schedule with currency conversion"
+    description_fr: "Echeancier des loyers et charges avec conversion de devise"
+    source_query: trf_Rent_Charges_with_Amount_local_cur
+    grain: "One row per charge line per period per unit"
+    grain_fr: "Une ligne par ligne de charge par periode par lot"
+    row_estimate: "10000+"
+    is_hidden: true
+    columns:
+      - name: ItemId
+        data_type: string
+        description: "Foreign key to Ref_Leases"
+        description_fr: "Cle etrangere vers Ref_Leases"
+        is_foreign_key: true
+        references: "Ref_Leases.ItemId"
+        nullable: false
+
+      - name: Prop_Lease_Seq_Code
+        data_type: string
+        description: "Lease identifier with amendment sequence"
+        description_fr: "Identifiant bail avec sequence d'avenant"
+        nullable: false
+
+      - name: Prop_Unit_Code
+        data_type: string
+        description: "Unit identifier"
+        description_fr: "Identifiant du lot"
+        nullable: false
+
+      - name: Charge Type
+        data_type: string
+        description: "Type of charge"
+        description_fr: "Type de charge"
+        nullable: false
+        values: ["Rent Charges", "Service Charges", "Deposit Charges"]
+
+      - name: Annual_Amount_cur
+        data_type: decimal
+        description: "Annual amount in original currency"
+        description_fr: "Montant annuel dans la devise d'origine"
+        nullable: false
+
+      - name: Currency
+        data_type: string
+        description: "Original currency code"
+        description_fr: "Code devise d'origine"
+        nullable: false
+        example: "eur"
+
+      - name: FX_Rate
+        data_type: decimal
+        description: "Calculated: Exchange rate to EUR"
+        description_fr: "Calcule: Taux de change vers EUR"
+        calculated: true
+        formula: "See docs/BUSINESS_RULES.md Section 9"
+
+      - name: Rent_Increase_Start_Date
+        data_type: date
+        description: "Start date of rent period"
+        description_fr: "Date de debut de la periode de loyer"
+        nullable: false
+
+      - name: Rent_Increase_End_Date
+        data_type: date
+        description: "End date of rent period"
+        description_fr: "Date de fin de la periode de loyer"
+        nullable: false
+
+      - name: CPI Index
+        data_type: string
+        description: "Indexation index code"
+        description_fr: "Code de l'indice d'indexation"
+        nullable: true
+        values: ["ILC", "ILAT", "ICC", "IPC", "CPI"]
+
+      - name: Index Name
+        data_type: string
+        description: "Full name of the indexation index"
+        description_fr: "Nom complet de l'indice d'indexation"
+        nullable: true
+
+      - name: Index Method
+        data_type: string
+        description: "Indexation calculation method"
+        description_fr: "Methode de calcul de l'indexation"
+        nullable: true
+
+      - name: Index_Date
+        data_type: date
+        description: "Date of last indexation"
+        description_fr: "Date de la derniere indexation"
+        nullable: true
+
+      - name: Last Index Value
+        data_type: decimal
+        description: "Last applied index value"
+        description_fr: "Derniere valeur d'indice appliquee"
+        nullable: true
+
+      - name: Next Indexation date
+        data_type: date
+        description: "Date of next scheduled indexation"
+        description_fr: "Date de la prochaine indexation prevue"
+        nullable: true
+
+      - name: Next Indexation month
+        data_type: string
+        description: "Month of next indexation"
+        description_fr: "Mois de la prochaine indexation"
+        nullable: true
+
+      - name: Previous Indexation date
+        data_type: date
+        description: "Date of previous indexation"
+        description_fr: "Date de la precedente indexation"
+        nullable: true
+
+      - name: Invoice Frequency
+        data_type: string
+        description: "Billing frequency"
+        description_fr: "Frequence de facturation"
+        nullable: true
+        values: ["Monthly", "Quarterly", "Annual"]
+
+      - name: Rate_provider
+        data_type: string
+        description: "FX rate provider"
+        description_fr: "Fournisseur du taux de change"
+        nullable: true
+
+      - name: Rate_Type
+        data_type: string
+        description: "Type of FX rate"
+        description_fr: "Type de taux de change"
+        nullable: true
+
+      - name: Rent Indexation Increase
+        data_type: string
+        description: "Flag indicating indexation increase"
+        description_fr: "Indicateur d'augmentation par indexation"
+        nullable: true
+
+      - name: Lease_Move_In_Date
+        data_type: date
+        description: "Calculated: Move-in date from Ref_Leases"
+        description_fr: "Calcule: Date d'entree depuis Ref_Leases"
+        calculated: true
+        formula: "RELATED(Ref_Leases[Lease_Move_In_Date])"
+
+      - name: Lease Code
+        data_type: string
+        description: "Calculated: Lease code from Ref_Leases"
+        description_fr: "Calcule: Code bail depuis Ref_Leases"
+        calculated: true
+        formula: "RELATED(Ref_Leases[Lease Code])"
+
+  - name: Fact_Unit_Areas
+    description: "Rentable areas and parking counts per unit per period"
+    description_fr: "Surfaces locatives et nombre de parkings par lot par periode"
+    source_query: trf_SQFTs
+    grain: "One row per unit per validity period"
+    grain_fr: "Une ligne par lot par periode de validite"
+    row_estimate: "5000+"
+    is_hidden: true
+    columns:
+      - name: Prop_Unit_Code
+        data_type: string
+        description: "Foreign key to Ref_Units"
+        description_fr: "Cle etrangere vers Ref_Units"
+        is_foreign_key: true
+        references: "Ref_Units.Prop_Unit_Code"
+        nullable: false
+
+      - name: Date Start
+        data_type: date
+        description: "Start of validity period"
+        description_fr: "Debut de la periode de validite"
+        nullable: false
+
+      - name: Date End
+        data_type: date
+        description: "End of validity period"
+        description_fr: "Fin de la periode de validite"
+        nullable: false
+
+      - name: Contracted Area
+        data_type: decimal
+        description: "Rentable area in square meters"
+        description_fr: "Surface locative en metres carres"
+        nullable: true
+        unit: "sqm"
+
+      - name: Nb Parking
+        data_type: decimal
+        description: "Number of parking spaces"
+        description_fr: "Nombre de places de parking"
+        nullable: true
+
+  - name: Fact_Lease_Options
+    description: "Break, renewal, and purchase options for leases"
+    description_fr: "Options de sortie, renouvellement et achat pour les baux"
+    source_query: trf_Options
+    grain: "One row per option per lease"
+    grain_fr: "Une ligne par option par bail"
+    row_estimate: "1000-5000"
+    is_hidden: true
+    columns:
+      - name: Prop_Lease_Seq_code
+        data_type: string
+        description: "Foreign key to lease"
+        description_fr: "Cle etrangere vers le bail"
+        is_foreign_key: true
+        nullable: false
+
+      - name: Option Type
+        data_type: string
+        description: "Type of option"
+        description_fr: "Type d'option"
+        nullable: false
+        values: ["Break Option", "Renewal Option", "Purchase Option"]
+
+      - name: Option Expiration Date
+        data_type: date
+        description: "Date when option expires"
+        description_fr: "Date d'expiration de l'option"
+        nullable: false
+
+      - name: Option Notice Date
+        data_type: date
+        description: "Deadline for exercising option"
+        description_fr: "Date limite pour exercer l'option"
+        nullable: true
+
+      - name: Option Status
+        data_type: string
+        description: "Current status of option"
+        description_fr: "Statut actuel de l'option"
+        nullable: true
+
+      - name: Option Initiator
+        data_type: string
+        description: "Who can exercise the option"
+        description_fr: "Qui peut exercer l'option"
+        nullable: true
+        values: ["Tenant", "Landlord", "Both"]
+
+      - name: Option Renewal Type
+        data_type: string
+        description: "Type of renewal"
+        description_fr: "Type de renouvellement"
+        nullable: true
+
+      - name: Option Penalty
+        data_type: decimal
+        description: "Penalty amount for exercising option"
+        description_fr: "Montant de la penalite pour exercer l'option"
+        nullable: true
+
+      - name: Option Description
+        data_type: string
+        description: "Description of the option"
+        description_fr: "Description de l'option"
+        nullable: true
+
+      - name: Option Notes
+        data_type: string
+        description: "Additional notes"
+        description_fr: "Notes supplementaires"
+        nullable: true
+
+      - name: On or After Expiration Date
+        data_type: string
+        description: "Flag for expiration timing"
+        description_fr: "Indicateur de timing d'expiration"
+        nullable: true
+
+  - name: Fact_FX_rates
+    description: "Currency exchange rates for conversion to EUR"
+    description_fr: "Taux de change pour conversion en EUR"
+    source_query: trf_FX_rates
+    grain: "One row per currency per date per provider"
+    grain_fr: "Une ligne par devise par date par fournisseur"
+    row_estimate: "1000+"
+    columns:
+      - name: From_Currency
+        data_type: string
+        description: "Source currency code"
+        description_fr: "Code devise source"
+        nullable: false
+        example: "gbp"
+
+      - name: To_Currency
+        data_type: string
+        description: "Target currency (always 'eur')"
+        description_fr: "Devise cible (toujours 'eur')"
+        nullable: false
+        default: "eur"
+
+      - name: FX_Date
+        data_type: date
+        description: "Date of the exchange rate"
+        description_fr: "Date du taux de change"
+        nullable: false
+
+      - name: FX_Rate
+        data_type: decimal
+        description: "Exchange rate value"
+        description_fr: "Valeur du taux de change"
+        nullable: false
+
+      - name: Provider_Name
+        data_type: string
+        description: "Rate provider name"
+        description_fr: "Nom du fournisseur de taux"
+        nullable: true
+
+      - name: Rate_Type
+        data_type: string
+        description: "Type of rate"
+        description_fr: "Type de taux"
+        nullable: true
+
+  - name: Fact_Security_Deposit
+    description: "Security deposits for leases"
+    description_fr: "Depots de garantie pour les baux"
+    source_query: trf_Security_Deposit
+    grain: "One row per deposit per lease"
+    grain_fr: "Une ligne par depot par bail"
+    row_estimate: "500-2000"
+    is_hidden: true
+    columns:
+      - name: Prop_Lease_Seq_Code
+        data_type: string
+        description: "Foreign key to lease"
+        description_fr: "Cle etrangere vers le bail"
+        is_foreign_key: true
+        nullable: false
+
+      - name: Deposit_Amount
+        data_type: decimal
+        description: "Deposit amount"
+        description_fr: "Montant du depot"
+        nullable: false
+
+      - name: From_Date
+        data_type: date
+        description: "Start of deposit validity"
+        description_fr: "Debut de validite du depot"
+        nullable: true
+
+      - name: To_Date
+        data_type: date
+        description: "End of deposit validity"
+        description_fr: "Fin de validite du depot"
+        nullable: true
+
+  - name: Fact_BankGuarantees
+    description: "Bank guarantees for leases"
+    description_fr: "Garanties bancaires pour les baux"
+    source_query: trf_BankGuarantees
+    grain: "One row per guarantee per lease"
+    grain_fr: "Une ligne par garantie par bail"
+    row_estimate: "200-1000"
+    is_hidden: true
+    columns:
+      - name: Prop_Lease_Seq_Code
+        data_type: string
+        description: "Foreign key to lease"
+        description_fr: "Cle etrangere vers le bail"
+        is_foreign_key: true
+        nullable: false
+
+      - name: Bank guarantee
+        data_type: decimal
+        description: "Guarantee amount"
+        description_fr: "Montant de la garantie"
+        nullable: false
+
+      - name: From_Date
+        data_type: date
+        description: "Start of guarantee"
+        description_fr: "Debut de la garantie"
+        nullable: true
+
+      - name: To_Date
+        data_type: date
+        description: "Expiration date"
+        description_fr: "Date d'expiration"
+        nullable: true
+
+      - name: Issuing_Bank
+        data_type: string
+        description: "Name of issuing bank"
+        description_fr: "Nom de la banque emettrice"
+        nullable: true
+        example: "BNP Paribas"
+
+  - name: Fact_Free_Rents
+    description: "Free rent periods for leases"
+    description_fr: "Periodes de franchise de loyer"
+    source_query: trf_Free_Rents
+    grain: "One row per free rent period per lease"
+    grain_fr: "Une ligne par periode de franchise par bail"
+    row_estimate: "500-2000"
+    columns:
+      - name: ItemId
+        data_type: string
+        description: "Foreign key to Ref_Leases"
+        description_fr: "Cle etrangere vers Ref_Leases"
+        is_foreign_key: true
+        references: "Ref_Leases.ItemId"
+        nullable: false
+
+      - name: Prop_Lease_Seq_Code
+        data_type: string
+        description: "Lease identifier"
+        description_fr: "Identifiant du bail"
+        nullable: false
+
+      - name: Free_Rent_From
+        data_type: date
+        description: "Start of free rent period"
+        description_fr: "Debut de la periode de franchise"
+        nullable: false
+
+      - name: Free_Rent_To
+        data_type: date
+        description: "End of free rent period"
+        description_fr: "Fin de la periode de franchise"
+        nullable: false
+
+      - name: Free_Rent_Amount
+        data_type: decimal
+        description: "Amount of rent waived"
+        description_fr: "Montant de loyer exonere"
+        nullable: true
+
+  - name: Fact_Parking_rented
+    description: "Rented parking spaces"
+    description_fr: "Places de parking louees"
+    source_query: trf_Parking_rented
+    grain: "One row per parking per period"
+    grain_fr: "Une ligne par parking par periode"
+    row_estimate: "500-2000"
+    is_hidden: true
+    columns:
+      - name: Prop_Unit_Code
+        data_type: string
+        description: "Foreign key to unit"
+        description_fr: "Cle etrangere vers le lot"
+        is_foreign_key: true
+        nullable: false
+
+      - name: Nb_Parking
+        data_type: integer
+        description: "Number of parking spaces rented"
+        description_fr: "Nombre de places de parking louees"
+        nullable: false
+
+      - name: Start_Date
+        data_type: date
+        description: "Start of rental period"
+        description_fr: "Debut de la periode de location"
+        nullable: false
+
+      - name: End_Date
+        data_type: date
+        description: "End of rental period"
+        description_fr: "Fin de la periode de location"
+        nullable: false
+
+  - name: Fact_Deposit_Charges
+    description: "Deposit charges (France-specific)"
+    description_fr: "Charges de depot (specifique France)"
+    source_query: trf_Deposit_Charges
+    grain: "One row per deposit charge per lease"
+    grain_fr: "Une ligne par charge de depot par bail"
+    row_estimate: "500-2000"
+    is_hidden: true
+    columns:
+      - name: Prop_Lease_Seq_Code
+        data_type: string
+        description: "Foreign key to lease"
+        description_fr: "Cle etrangere vers le bail"
+        is_foreign_key: true
+        nullable: false
+
+      - name: Charge_Type
+        data_type: string
+        description: "Type of deposit charge"
+        description_fr: "Type de charge de depot"
+        nullable: false
+        values: ["Deposit Charges", "Cautions Charges"]
+
+      - name: Amount
+        data_type: decimal
+        description: "Deposit amount"
+        description_fr: "Montant du depot"
+        nullable: false
+
+      - name: FX_Rate
+        data_type: decimal
+        description: "Calculated: Exchange rate to EUR"
+        description_fr: "Calcule: Taux de change vers EUR"
+        calculated: true
+
+  - name: Fact_UnitsXrefLeases
+    description: "Cross-reference between units and leases with dates"
+    description_fr: "Reference croisee entre lots et baux avec dates"
+    source_query: trf_UnitsXrefLeases
+    grain: "One row per lease-unit association"
+    grain_fr: "Une ligne par association bail-lot"
+    row_estimate: "2000-10000"
+    is_hidden: true
+    columns:
+      - name: Prop_Lease_Seq_Code
+        data_type: string
+        description: "Foreign key to lease"
+        description_fr: "Cle etrangere vers le bail"
+        nullable: false
+
+      - name: Prop_Unit_Code
+        data_type: string
+        description: "Foreign key to unit"
+        description_fr: "Cle etrangere vers le lot"
+        nullable: false
+
+      - name: Unit_Start_Date
+        data_type: date
+        description: "Start of unit occupation"
+        description_fr: "Debut d'occupation du lot"
+        nullable: false
+
+      - name: Unit_End_Date
+        data_type: date
+        description: "End of unit occupation"
+        description_fr: "Fin d'occupation du lot"
+        nullable: false
+
+      - name: Amendment_type
+        data_type: string
+        description: "Type of amendment"
+        description_fr: "Type d'avenant"
+        nullable: true
+
+# =============================================================================
+# RELATIONSHIPS
+# =============================================================================
+relationships:
+  - name: "Legal Entity to Assets"
+    from_table: Ref_Assets
+    from_column: "Legal entity Code"
+    to_table: Ref_Legal_Entities
+    to_column: "Legal entity Code"
+    cardinality: "many-to-one"
+    cross_filter: "single"
+
+  - name: "Assets to Units"
+    from_table: Ref_Units
+    from_column: "Asset Code"
+    to_table: Ref_Assets
+    to_column: "Asset Code"
+    cardinality: "many-to-one"
+    cross_filter: "single"
+
+  - name: "Units to Leases"
+    from_table: Ref_Leases
+    from_column: "Prop_Unit_Code"
+    to_table: Ref_Units
+    to_column: "Prop_Unit_Code"
+    cardinality: "many-to-one"
+    cross_filter: "single"
+
+  - name: "Leases to Schedule"
+    from_table: Fact_Lease_Schedule
+    from_column: "ItemId"
+    to_table: Ref_Leases
+    to_column: "ItemId"
+    cardinality: "many-to-one"
+    cross_filter: "both"
+    note: "Bidirectional filter for schedule to lease navigation"
+
+  - name: "Leases to Free Rents"
+    from_table: Fact_Free_Rents
+    from_column: "ItemId"
+    to_table: Ref_Leases
+    to_column: "ItemId"
+    cardinality: "many-to-one"
+    cross_filter: "single"
+
+# =============================================================================
+# MEASURES
+# =============================================================================
+measures:
+  # Context Helper Measures
+  - name: _ctx_Date
+    table: Ref_Calculations
+    category: "Context Helpers"
+    description: "Returns selected date from slicer or TODAY()"
+    description_fr: "Retourne la date selectionnee ou TODAY()"
+
+  - name: _ctx_ItemId
+    table: Ref_Calculations
+    category: "Context Helpers"
+    description: "Returns current ItemId from filter context"
+    description_fr: "Retourne l'ItemId actuel du contexte de filtre"
+
+  - name: _ctx_Prop_Lease_Seq
+    table: Ref_Calculations
+    category: "Context Helpers"
+    description: "Returns current Prop_Lease_Seq_Code"
+    description_fr: "Retourne le Prop_Lease_Seq_Code actuel"
+
+  - name: _ctx_IsVacancy
+    table: Ref_Calculations
+    category: "Context Helpers"
+    description: "Returns TRUE if current lease is vacancy"
+    description_fr: "Retourne VRAI si le bail actuel est une vacance"
+
+  # Area Measures
+  - name: "Rentable area (sqm)"
+    table: Ref_Calculations
+    index: 2
+    category: "Area"
+    description: "Total rentable area in square meters"
+    description_fr: "Surface locative totale en metres carres"
+    unit: "sqm"
+
+  - name: "Nb Parking (u)"
+    table: Ref_Calculations
+    index: 3
+    category: "Area"
+    description: "Number of parking spaces"
+    description_fr: "Nombre de places de parking"
+    unit: "units"
+
+  - name: "Built Area (sqm)"
+    table: Ref_Calculations
+    index: 53
+    category: "Area"
+    description: "Total built area in square meters"
+    description_fr: "Surface construite totale en metres carres"
+    unit: "sqm"
+
+  # Rent Measures
+  - name: "Annual Rent (EUR/year)"
+    table: Ref_Calculations
+    index: 10
+    category: "Rent"
+    description: "Total annual rent in EUR"
+    description_fr: "Loyer annuel total en EUR"
+    formula_summary: "SUM(Annual_Amount_cur * FX_Rate) WHERE Charge_Type = 'Rent Charges'"
+    unit: "EUR/year"
+
+  - name: "Annual Rent (EUR/sqm/year)"
+    table: Ref_Calculations
+    index: 11
+    category: "Rent"
+    description: "Annual rent per square meter"
+    description_fr: "Loyer annuel au metre carre"
+    formula_summary: "[Annual Rent] / [Rentable Area]"
+    unit: "EUR/sqm/year"
+
+  - name: "Annual Service Charges (EUR/year)"
+    table: Ref_Calculations
+    index: 12
+    category: "Rent"
+    description: "Total annual service charges in EUR"
+    description_fr: "Charges annuelles totales en EUR"
+    formula_summary: "SUM(Annual_Amount_cur * FX_Rate) WHERE Charge_Type = 'Service Charges'"
+    unit: "EUR/year"
+
+  - name: "Annual Service Charges (EUR/sqm/year)"
+    table: Ref_Calculations
+    index: 13
+    category: "Rent"
+    description: "Service charges per square meter"
+    description_fr: "Charges au metre carre"
+    unit: "EUR/sqm/year"
+
+  - name: "Annual Gross Rent (EUR/year)"
+    table: Ref_Calculations
+    index: 14
+    category: "Rent"
+    description: "Gross rent (rent + service charges)"
+    description_fr: "Loyer brut (loyer + charges)"
+    formula_summary: "[Annual Rent] + [Annual Service Charges]"
+    unit: "EUR/year"
+
+  - name: "Annual Gross Rent (EUR/sqm/year)"
+    table: Ref_Calculations
+    index: 15
+    category: "Rent"
+    description: "Gross rent per square meter"
+    description_fr: "Loyer brut au metre carre"
+    unit: "EUR/sqm/year"
+
+  - name: "Rent (EUR/month)"
+    table: Ref_Calculations
+    index: 4
+    category: "Rent"
+    description: "Monthly rent"
+    description_fr: "Loyer mensuel"
+    formula_summary: "[Annual Rent] / 12"
+    unit: "EUR/month"
+
+  - name: "Service Charges (EUR/month)"
+    table: Ref_Calculations
+    index: 6
+    category: "Rent"
+    description: "Monthly service charges"
+    description_fr: "Charges mensuelles"
+    unit: "EUR/month"
+
+  - name: "Invoice Frequency"
+    table: Ref_Calculations
+    index: 45
+    category: "Rent"
+    description: "Billing frequency"
+    description_fr: "Frequence de facturation"
+
+  # Indexation Measures
+  - name: "CPI Index"
+    table: Ref_Calculations
+    index: 22
+    category: "Indexation"
+    description: "Indexation index code"
+    description_fr: "Code de l'indice d'indexation"
+
+  - name: "CPI Index Name"
+    table: Ref_Calculations
+    index: 50
+    category: "Indexation"
+    description: "Full name of indexation index"
+    description_fr: "Nom complet de l'indice d'indexation"
+
+  - name: "Index Method"
+    table: Ref_Calculations
+    index: 47
+    category: "Indexation"
+    description: "Indexation calculation method"
+    description_fr: "Methode de calcul de l'indexation"
+
+  - name: "Last Index Value"
+    table: Ref_Calculations
+    index: 23
+    category: "Indexation"
+    description: "Last applied index value"
+    description_fr: "Derniere valeur d'indice appliquee"
+
+  - name: "Last indexation date"
+    table: Ref_Calculations
+    index: 26
+    category: "Indexation"
+    description: "Date of last indexation"
+    description_fr: "Date de la derniere indexation"
+
+  - name: "Next Indexation date"
+    table: Ref_Calculations
+    index: 29
+    category: "Indexation"
+    description: "Date of next indexation"
+    description_fr: "Date de la prochaine indexation"
+
+  - name: "Next Indexation month"
+    table: Ref_Calculations
+    index: 30
+    category: "Indexation"
+    description: "Month of next indexation"
+    description_fr: "Mois de la prochaine indexation"
+
+  - name: "Rent before last indexation (EUR/year)"
+    table: Ref_Calculations
+    index: 25
+    category: "Indexation"
+    description: "Annual rent before last indexation"
+    description_fr: "Loyer annuel avant derniere indexation"
+
+  - name: "Last rent increase (EUR/year)"
+    table: Ref_Calculations
+    index: 28
+    category: "Indexation"
+    description: "Last rent increase amount"
+    description_fr: "Montant de la derniere augmentation"
+
+  # Option Measures
+  - name: "Next Break Option Date"
+    table: Ref_Calculations
+    index: 31
+    category: "Options"
+    description: "Next break option date"
+    description_fr: "Prochaine date d'option de sortie"
+
+  - name: "Remaining duration until break"
+    table: Ref_Calculations
+    index: 32
+    category: "Options"
+    description: "Days until next break option"
+    description_fr: "Jours jusqu'a la prochaine option de sortie"
+    unit: "days"
+
+  - name: "Remaining duration until end"
+    table: Ref_Calculations
+    index: 33
+    category: "Options"
+    description: "Days until lease end"
+    description_fr: "Jours jusqu'a la fin du bail"
+    unit: "days"
+
+  - name: "Option Type"
+    table: Ref_Calculations
+    index: 34
+    category: "Options"
+    description: "Type of option"
+    description_fr: "Type d'option"
+
+  - name: "Option Initiator"
+    table: Ref_Calculations
+    index: 35
+    category: "Options"
+    description: "Who can exercise option"
+    description_fr: "Qui peut exercer l'option"
+
+  - name: "Option Renewal Type"
+    table: Ref_Calculations
+    index: 36
+    category: "Options"
+    description: "Type of renewal"
+    description_fr: "Type de renouvellement"
+
+  - name: "Option Notice Date"
+    table: Ref_Calculations
+    index: 37
+    category: "Options"
+    description: "Notice deadline"
+    description_fr: "Date limite de notification"
+
+  - name: "Option Expiration Date"
+    table: Ref_Calculations
+    index: 38
+    category: "Options"
+    description: "Option expiration date"
+    description_fr: "Date d'expiration de l'option"
+
+  # Guarantee Measures
+  - name: "Deposit amount (EUR)"
+    table: Ref_Calculations
+    index: 41
+    category: "Guarantees"
+    description: "Security deposit amount"
+    description_fr: "Montant du depot de garantie"
+    unit: "EUR"
+
+  - name: "Bank guarantee (EUR)"
+    table: Ref_Calculations
+    index: 42
+    category: "Guarantees"
+    description: "Bank guarantee amount"
+    description_fr: "Montant de la garantie bancaire"
+    unit: "EUR"
+
+  - name: "Bank guarantee Expiration date"
+    table: Ref_Calculations
+    index: 43
+    category: "Guarantees"
+    description: "Guarantee expiration date"
+    description_fr: "Date d'expiration de la garantie"
+
+  - name: "Issuing Bank"
+    table: Ref_Calculations
+    index: 44
+    category: "Guarantees"
+    description: "Name of issuing bank"
+    description_fr: "Nom de la banque emettrice"
+
+  # WALT/WALB Measures
+  - name: "Compound WALB"
+    table: Ref_Calculations
+    index: 39
+    category: "WALT/WALB"
+    description: "Weighted average lease to break (years)"
+    description_fr: "Duree moyenne ponderee jusqu'a option de sortie (annees)"
+    formula_summary: "(Remaining days / 360) * Rent_Ratio"
+    unit: "years"
+
+  - name: "Compound WALT"
+    table: Ref_Calculations
+    index: 40
+    category: "WALT/WALB"
+    description: "Weighted average lease term (years)"
+    description_fr: "Duree moyenne ponderee jusqu'a fin de bail (annees)"
+    formula_summary: "(Remaining days / 360) * Rent_Ratio"
+    unit: "years"
+
+  # Metadata Measures
+  - name: "Lease Start Date"
+    table: Ref_Calculations
+    index: 51
+    category: "Metadata"
+    description: "Effective lease start date"
+    description_fr: "Date de debut effective du bail"
+
+  - name: "Lease Term"
+    table: Ref_Calculations
+    index: 52
+    category: "Metadata"
+    description: "Lease duration or 'Tacit renewal'"
+    description_fr: "Duree du bail ou 'Tacit renewal'"
+
+# =============================================================================
+# KEY IDENTIFIERS
+# =============================================================================
+key_identifiers:
+  - name: ItemId
+    format: "AssetCode_LeaseCode_Sequence_UnitCode"
+    example: "dekor001_T12345_1_UNIT01"
+    description: "Unique identifier for lease-unit combination"
+    description_fr: "Identifiant unique pour combinaison bail-lot"
+    tables: ["Ref_Leases", "Fact_Lease_Schedule", "Fact_Free_Rents"]
+
+  - name: Prop_Lease_Seq_Code
+    format: "AssetCode_LeaseCode_Sequence"
+    example: "dekor001_T12345_1"
+    description: "Lease identifier with amendment sequence"
+    description_fr: "Identifiant bail avec sequence d'avenant"
+    tables: ["Ref_Leases", "Fact_Lease_Schedule", "Fact_Lease_Options", "Fact_Security_Deposit", "Fact_BankGuarantees"]
+
+  - name: Prop_Unit_Code
+    format: "AssetCode_UnitCode"
+    example: "dekor001_UNIT01"
+    description: "Unique identifier for property-unit combination"
+    description_fr: "Identifiant unique pour combinaison propriete-lot"
+    tables: ["Ref_Units", "Ref_Leases", "Fact_Unit_Areas", "Fact_Parking_rented"]

@@ -1,0 +1,123 @@
+// TS GLOBAL FORMAT
+// Equivalent to Report Builder query - filtered on Today
+// Calls all measures directly instead of dispatcher
+// Includes Free Rent and Step Rent via their respective dispatchers
+
+DEFINE
+    VAR __DateFilter =
+        TREATAS({"Today"}, 'Fact_Calendar'[Date Selector])
+
+    VAR __FilteredLeases =
+        FILTER(
+            KEEPFILTERS(
+                SUMMARIZECOLUMNS(
+                    'Ref_Leases'[ItemId],
+                    __DateFilter,
+                    "Is_Selected", IGNORE('Ref_Calculations'[Is_Selected_lease_measure])
+                )
+            ),
+            [Is_Selected] = 1 && LEN('Ref_Leases'[ItemId]) > 0
+        )
+
+    VAR __Result =
+        SUMMARIZECOLUMNS(
+            'TimeStamp'[Yardi_export_date],
+            'Ref_Leases'[ItemId],
+            'Ref_Leases'[Fund],
+            'Ref_Leases'[Legal entity Code],
+            'Ref_Leases'[Legal entity],
+            'Ref_Leases'[Asset Code],
+            'Ref_Leases'[Country],
+            'Ref_Leases'[Asset Name],
+            'Ref_Leases'[Asset Class Category],
+            'Ref_Leases'[Asset Class Sub Category],
+            'Ref_Leases'[Lease Code],
+            'Ref_Leases'[Lease Name],
+            'Ref_Leases'[Tenant activity],
+            'Ref_Leases'[Unit Floor_Code],
+            'Ref_Leases'[Unit_Code],
+            'Ref_Leases'[Unit Rental_Type],
+            'Ref_Leases'[Lease_End_Date],
+            'Ref_Leases'[Lease_Move_Out_Date],
+            __DateFilter,
+            __FilteredLeases,
+
+            // === LEASE METADATA ===
+            "Lease_Start_Date", 'Ref_Calculations'[Lease Start Date],
+
+            // === AREA & PARKING ===
+            "Built_area_sqm", 'Ref_Calculations'[Built Area (sqm)],
+            "Rentable_area_sqm", 'Ref_Calculations'[Rentable area (sqm)],
+            "Nb_Parking_u", 'Ref_Calculations'[Nb Parking (u)],
+
+            // === RENT & CHARGES (Monthly) ===
+            "Rent_EUR_month", 'Ref_Calculations'[Rent (€/month)],
+            "Rent_EUR_sqm_month", 'Ref_Calculations'[Rent (€/sqm/month)],
+            "Service_Charges_EUR_month", 'Ref_Calculations'[Service Charges (€/month)],
+            "Service_Charges_EUR_sqm_month", 'Ref_Calculations'[Service Charges (€/sqm/month)],
+            "Rental_Income_EUR_month", 'Ref_Calculations'[Rental Income (€/month)],
+
+            // === RENT & CHARGES (Annual) ===
+            "Annual_Rent_EUR_year", 'Ref_Calculations'[Annual Rent (€/year)],
+            "Annual_Rent_EUR_sqm_year", 'Ref_Calculations'[Annual Rent (€/sqm/year)],
+            "Annual_Service_Charges_EUR_year", 'Ref_Calculations'[Annual Service Charges (€/year)],
+            "Annual_Service_Charges_EUR_sqm_year", 'Ref_Calculations'[Annual Service Charges (€/sqm/year)],
+            "Annual_Gross_Rent_EUR_year", 'Ref_Calculations'[Annual Gross Rent (€/year)],
+
+            // === FREE RENT (via _Free_Rent_measures dispatcher) ===
+            "Free_Rent_1_From", CALCULATE('Ref_Calculations'[_Free_Rent_measures], Fact_Free_Rents_Measures[Free_Rents_MeasureName]="From1"),
+            "Free_Rent_1_To", CALCULATE('Ref_Calculations'[_Free_Rent_measures], Fact_Free_Rents_Measures[Free_Rents_MeasureName]="To1"),
+            "Free_Rent_1_Amount_EUR", CALCULATE('Ref_Calculations'[_Free_Rent_measures], Fact_Free_Rents_Measures[Free_Rents_MeasureName]="Amt1"),
+            "Free_Rent_2_From", CALCULATE('Ref_Calculations'[_Free_Rent_measures], Fact_Free_Rents_Measures[Free_Rents_MeasureName]="From2"),
+            "Free_Rent_2_To", CALCULATE('Ref_Calculations'[_Free_Rent_measures], Fact_Free_Rents_Measures[Free_Rents_MeasureName]="To2"),
+            "Free_Rent_2_Amount_EUR", CALCULATE('Ref_Calculations'[_Free_Rent_measures], Fact_Free_Rents_Measures[Free_Rents_MeasureName]="Amt2"),
+            "Free_Rent_3_From", CALCULATE('Ref_Calculations'[_Free_Rent_measures], Fact_Free_Rents_Measures[Free_Rents_MeasureName]="From3"),
+            "Free_Rent_3_To", CALCULATE('Ref_Calculations'[_Free_Rent_measures], Fact_Free_Rents_Measures[Free_Rents_MeasureName]="To3"),
+            "Free_Rent_3_Amount_EUR", CALCULATE('Ref_Calculations'[_Free_Rent_measures], Fact_Free_Rents_Measures[Free_Rents_MeasureName]="Amt3"),
+
+            // === STEP RENT (via _Step_Rent_measures dispatcher) ===
+            "Step_Rent_1_From", CALCULATE('Ref_Calculations'[_Step_Rent_measures], Fact_Step_Rents_Measures[Step_Rents_MeasureName]="From1"),
+            "Step_Rent_1_To", CALCULATE('Ref_Calculations'[_Step_Rent_measures], Fact_Step_Rents_Measures[Step_Rents_MeasureName]="To1"),
+            "Step_Rent_1_Amount_EUR", CALCULATE('Ref_Calculations'[_Step_Rent_measures], Fact_Step_Rents_Measures[Step_Rents_MeasureName]="Amt1"),
+            "Step_Rent_2_From", CALCULATE('Ref_Calculations'[_Step_Rent_measures], Fact_Step_Rents_Measures[Step_Rents_MeasureName]="From2"),
+            "Step_Rent_2_To", CALCULATE('Ref_Calculations'[_Step_Rent_measures], Fact_Step_Rents_Measures[Step_Rents_MeasureName]="To2"),
+            "Step_Rent_2_Amount_EUR", CALCULATE('Ref_Calculations'[_Step_Rent_measures], Fact_Step_Rents_Measures[Step_Rents_MeasureName]="Amt2"),
+            "Step_Rent_3_From", CALCULATE('Ref_Calculations'[_Step_Rent_measures], Fact_Step_Rents_Measures[Step_Rents_MeasureName]="From3"),
+            "Step_Rent_3_To", CALCULATE('Ref_Calculations'[_Step_Rent_measures], Fact_Step_Rents_Measures[Step_Rents_MeasureName]="To3"),
+            "Step_Rent_3_Amount_EUR", CALCULATE('Ref_Calculations'[_Step_Rent_measures], Fact_Step_Rents_Measures[Step_Rents_MeasureName]="Amt3"),
+
+            // === INDEXATION ===
+            "CPI_Index", 'Ref_Calculations'[CPI Index Name],
+            "Last_Index_Value", 'Ref_Calculations'[Last Index Value],
+            "Index_Method", 'Ref_Calculations'[Index Method],
+            "Last_indexation_date", 'Ref_Calculations'[Last indexation date],
+            "Next_Indexation_date", 'Ref_Calculations'[Next Indexation date],
+            "Next_Indexation_month", 'Ref_Calculations'[Next Indexation month],
+
+            // === LEASE OPTIONS ===
+            "Next_Break_Option_Date", 'Ref_Calculations'[Next Break Option Date],
+            "Remaining_duration_until_break", 'Ref_Calculations'[Remaining duration until break],
+            "Remaining_duration_until_end", 'Ref_Calculations'[Remaining duration until end],
+            "Option_Type", 'Ref_Calculations'[Option Type],
+            "Option_Initiator", 'Ref_Calculations'[Option Initiator],
+            "Option_Renewal_Type", 'Ref_Calculations'[Option Renewal Type],
+            "Option_Notice_Date", 'Ref_Calculations'[Option Notice Date],
+            "Option_Expiration_Date", 'Ref_Calculations'[Option Expiration Date],
+
+            // === WALT / WALB ===
+            "Compound_WALB", 'Ref_Calculations'[Compound WALB],
+            "Compound_WALT", 'Ref_Calculations'[Compound WALT],
+
+            // === SECURITIES ===
+            "Deposit_amount_EUR", 'Ref_Calculations'[Deposit amount (€)],
+            "Bank_guarantee_EUR", 'Ref_Calculations'[Bank guarantee (€)],
+            "Bank_guarantee_Expiration_date", 'Ref_Calculations'[Bank guarantee Expiration date],
+            "Issuing_Bank", 'Ref_Calculations'[Issuing Bank]
+        )
+
+EVALUATE
+    __Result
+
+ORDER BY
+    'Ref_Leases'[Asset Code],
+    'Ref_Leases'[Lease Code]

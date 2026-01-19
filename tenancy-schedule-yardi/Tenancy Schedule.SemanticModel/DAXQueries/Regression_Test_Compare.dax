@@ -1,0 +1,751 @@
+// REGRESSION TEST - COMPARE CURRENT VS BASELINE
+// ============================================================
+// Purpose: Compare current metrics against baseline to detect regressions
+// Usage: Execute after each refresh to detect unexpected changes
+// Author: Data Engineering Team
+// Last updated: 2026-01-15
+// ============================================================
+
+DEFINE
+    // === BASELINE VALUES ===
+    // Update these values after running Regression_Test_Baseline.dax on a known-good refresh
+    // Last baseline capture: 2026-01-15
+
+    VAR _Baseline_Date = DATE(2026, 1, 15)
+
+    // Dimension Row Counts
+    VAR _BL_Ref_Leases = 0                    // Update with actual value
+    VAR _BL_Ref_Assets = 0                    // Update with actual value
+    VAR _BL_Ref_Units = 0                     // Update with actual value
+    VAR _BL_Ref_Legal_Entities = 0            // Update with actual value
+    VAR _BL_Ref_Valuators = 0                 // Update with actual value
+
+    // Fact Row Counts
+    VAR _BL_Fact_Lease_Schedule = 0           // Update with actual value
+    VAR _BL_Fact_Unit_Areas = 0               // Update with actual value
+    VAR _BL_Fact_Unit_BuiltAreas = 0          // Update with actual value
+    VAR _BL_Fact_Lease_Options = 0            // Update with actual value
+    VAR _BL_Fact_Free_Rents = 0               // Update with actual value
+    VAR _BL_Fact_BankGuarantees = 0           // Update with actual value
+    VAR _BL_Fact_Security_Deposit = 0         // Update with actual value
+    VAR _BL_Fact_Deposit_Charges = 0          // Update with actual value
+    VAR _BL_Fact_Parking_rented = 0           // Update with actual value
+    VAR _BL_Fact_FX_rates = 0                 // Update with actual value
+    VAR _BL_Fact_UnitsXrefLeases = 0          // Update with actual value
+
+    // Active Records
+    VAR _BL_Active_Leases = 0                 // Update with actual value
+    VAR _BL_Vacancy_Records = 0               // Update with actual value
+
+    // Financial Totals
+    VAR _BL_Total_Annual_Rent = 0             // Update with actual value
+    VAR _BL_Total_Service_Charges = 0         // Update with actual value
+    VAR _BL_Total_Gross_Rent = 0              // Update with actual value
+    VAR _BL_Total_Bank_Guarantees = 0         // Update with actual value
+    VAR _BL_Total_Security_Deposits = 0       // Update with actual value
+
+    // Area Totals
+    VAR _BL_Total_Rentable_Area = 0           // Update with actual value
+    VAR _BL_Total_Built_Area = 0              // Update with actual value
+    VAR _BL_Total_Parking = 0                 // Update with actual value
+
+    // By Country (7 known + Other)
+    VAR _BL_Leases_Austria = 0                // Update with actual value
+    VAR _BL_Leases_Czech_Republic = 0         // Update with actual value
+    VAR _BL_Leases_France = 0                 // Update with actual value
+    VAR _BL_Leases_Germany = 0                // Update with actual value
+    VAR _BL_Leases_Hungary = 0                // Update with actual value
+    VAR _BL_Leases_Italy = 0                  // Update with actual value
+    VAR _BL_Leases_Poland = 0                 // Update with actual value
+    VAR _BL_Leases_Other_Countries = 0        // Update with actual value
+
+    // By Currency (4 known + Other)
+    VAR _BL_Schedule_EUR = 0                  // Update with actual value
+    VAR _BL_Schedule_HUF = 0                  // Update with actual value
+    VAR _BL_Schedule_CZK = 0                  // Update with actual value
+    VAR _BL_Schedule_PLN = 0                  // Update with actual value
+    VAR _BL_Schedule_Other_Currencies = 0     // Update with actual value
+
+    // By Lease Type (10 known + Unknown)
+    VAR _BL_Leases_Hotel = 0                  // Update with actual value
+    VAR _BL_Leases_Retail = 0                 // Update with actual value
+    VAR _BL_Leases_Office = 0                 // Update with actual value
+    VAR _BL_Leases_Parking = 0                // Update with actual value
+    VAR _BL_Leases_Storage = 0                // Update with actual value
+    VAR _BL_Leases_Gastro = 0                 // Update with actual value
+    VAR _BL_Leases_Medical = 0                // Update with actual value
+    VAR _BL_Leases_Fitness = 0                // Update with actual value
+    VAR _BL_Leases_Residential = 0            // Update with actual value
+    VAR _BL_Leases_Other_Type = 0             // Update with actual value
+    VAR _BL_Leases_Unknown_Types = 0          // Update with actual value
+
+    // === THRESHOLDS (percentage) ===
+    // Row counts: more volatile, higher thresholds
+    VAR _Threshold_RowCount_Warning = 5       // 5% change triggers WARNING
+    VAR _Threshold_RowCount_Regression = 20   // 20% change triggers REGRESSION
+
+    // Financial totals: more sensitive, lower thresholds
+    VAR _Threshold_Financial_Warning = 1      // 1% change triggers WARNING
+    VAR _Threshold_Financial_Regression = 5   // 5% change triggers REGRESSION
+
+    // Area totals: moderate thresholds
+    VAR _Threshold_Area_Warning = 2           // 2% change triggers WARNING
+    VAR _Threshold_Area_Regression = 10       // 10% change triggers REGRESSION
+
+    // === CURRENT VALUES ===
+    VAR _Today = TODAY()
+    VAR _RefreshDate = MAX(TimeStamp[Yardi_export_date])
+
+    // Known value lists for "Other" category detection
+    VAR _Known_Countries = {"Austria", "Czech Republic", "France", "Germany", "Hungary", "Italy", "Poland"}
+    VAR _Known_Currencies = {"eur", "huf", "czk", "pln"}
+    VAR _Known_Lease_Types = {"Hotel", "Retail c", "Office c", "Parking", "Storage", "Gastro", "Medical Practice", "Fitness", "Residential c", "Other"}
+
+    // Dimension Row Counts
+    VAR _Cur_Ref_Leases = COUNTROWS(Ref_Leases)
+    VAR _Cur_Ref_Assets = COUNTROWS(Ref_Assets)
+    VAR _Cur_Ref_Units = COUNTROWS(Ref_Units)
+    VAR _Cur_Ref_Legal_Entities = COUNTROWS(Ref_Legal_Entities)
+    VAR _Cur_Ref_Valuators = COUNTROWS(Ref_Valuators)
+
+    // Fact Row Counts
+    VAR _Cur_Fact_Lease_Schedule = COUNTROWS(Fact_Lease_Schedule)
+    VAR _Cur_Fact_Unit_Areas = COUNTROWS(Fact_Unit_Areas)
+    VAR _Cur_Fact_Unit_BuiltAreas = COUNTROWS(Fact_Unit_BuiltAreas)
+    VAR _Cur_Fact_Lease_Options = COUNTROWS(Fact_Lease_Options)
+    VAR _Cur_Fact_Free_Rents = COUNTROWS(Fact_Free_Rents)
+    VAR _Cur_Fact_BankGuarantees = COUNTROWS(Fact_BankGuarantees)
+    VAR _Cur_Fact_Security_Deposit = COUNTROWS(Fact_Security_Deposit)
+    VAR _Cur_Fact_Deposit_Charges = COUNTROWS(Fact_Deposit_Charges)
+    VAR _Cur_Fact_Parking_rented = COUNTROWS(Fact_Parking_rented)
+    VAR _Cur_Fact_FX_rates = COUNTROWS(Fact_FX_rates)
+    VAR _Cur_Fact_UnitsXrefLeases = COUNTROWS(Fact_UnitsXrefLeases)
+
+    // Active Records
+    VAR _Cur_Active_Leases = COUNTROWS(
+        FILTER(Ref_Leases,
+            (ISBLANK(Ref_Leases[Lease_Move_Out_Date]) || Ref_Leases[Lease_Move_Out_Date] > _Today)
+            && (ISBLANK(Ref_Leases[Lease_End_Date]) || Ref_Leases[Lease_End_Date] >= _Today)
+            && NOT CONTAINSSTRING(Ref_Leases[ItemId], "VACANCY")
+        )
+    )
+    VAR _Cur_Vacancy_Records = COUNTROWS(
+        FILTER(Ref_Leases, CONTAINSSTRING(Ref_Leases[ItemId], "VACANCY"))
+    )
+
+    // Financial Totals
+    VAR _Cur_Total_Annual_Rent = CALCULATE(
+        SUMX(
+            FILTER(Fact_Lease_Schedule, Fact_Lease_Schedule[Charge Type] = "Rent Charges"),
+            Fact_Lease_Schedule[Annual_Amount_cur] * Fact_Lease_Schedule[FX_Rate]
+        ),
+        ALL()
+    )
+    VAR _Cur_Total_Service_Charges = CALCULATE(
+        SUMX(
+            FILTER(Fact_Lease_Schedule, Fact_Lease_Schedule[Charge Type] = "Service Charges"),
+            Fact_Lease_Schedule[Annual_Amount_cur] * Fact_Lease_Schedule[FX_Rate]
+        ),
+        ALL()
+    )
+    VAR _Cur_Total_Gross_Rent = _Cur_Total_Annual_Rent + _Cur_Total_Service_Charges
+    VAR _Cur_Total_Bank_Guarantees = CALCULATE(SUM(Fact_BankGuarantees[Bank guarantee]), ALL())
+    VAR _Cur_Total_Security_Deposits = CALCULATE(SUM(Fact_Security_Deposit[Dep_Amount]), ALL())
+
+    // Area Totals
+    VAR _Cur_Total_Rentable_Area = CALCULATE(SUM(Fact_Unit_Areas[Contracted Area]), ALL())
+    VAR _Cur_Total_Built_Area = CALCULATE(SUM(Fact_Unit_BuiltAreas[Build Covered Area]), ALL())
+    VAR _Cur_Total_Parking = CALCULATE(SUM(Fact_Unit_Areas[Nb Parking]), ALL())
+
+    // By Country (7 known + Other)
+    VAR _Cur_Leases_Austria = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Country] = "Austria"))
+    VAR _Cur_Leases_Czech_Republic = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Country] = "Czech Republic"))
+    VAR _Cur_Leases_France = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Country] = "France"))
+    VAR _Cur_Leases_Germany = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Country] = "Germany"))
+    VAR _Cur_Leases_Hungary = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Country] = "Hungary"))
+    VAR _Cur_Leases_Italy = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Country] = "Italy"))
+    VAR _Cur_Leases_Poland = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Country] = "Poland"))
+    VAR _Cur_Leases_Other_Countries = COUNTROWS(
+        FILTER(Ref_Leases,
+            NOT Ref_Leases[Country] IN _Known_Countries
+            && NOT ISBLANK(Ref_Leases[Country])
+        )
+    )
+
+    // By Currency (4 known + Other)
+    VAR _Cur_Schedule_EUR = COUNTROWS(FILTER(Fact_Lease_Schedule, Fact_Lease_Schedule[Currency] = "eur"))
+    VAR _Cur_Schedule_HUF = COUNTROWS(FILTER(Fact_Lease_Schedule, Fact_Lease_Schedule[Currency] = "huf"))
+    VAR _Cur_Schedule_CZK = COUNTROWS(FILTER(Fact_Lease_Schedule, Fact_Lease_Schedule[Currency] = "czk"))
+    VAR _Cur_Schedule_PLN = COUNTROWS(FILTER(Fact_Lease_Schedule, Fact_Lease_Schedule[Currency] = "pln"))
+    VAR _Cur_Schedule_Other_Currencies = COUNTROWS(
+        FILTER(Fact_Lease_Schedule,
+            NOT Fact_Lease_Schedule[Currency] IN _Known_Currencies
+            && NOT ISBLANK(Fact_Lease_Schedule[Currency])
+        )
+    )
+
+    // By Lease Type (10 known + Unknown)
+    VAR _Cur_Leases_Hotel = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Hotel"))
+    VAR _Cur_Leases_Retail = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Retail c"))
+    VAR _Cur_Leases_Office = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Office c"))
+    VAR _Cur_Leases_Parking = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Parking"))
+    VAR _Cur_Leases_Storage = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Storage"))
+    VAR _Cur_Leases_Gastro = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Gastro"))
+    VAR _Cur_Leases_Medical = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Medical Practice"))
+    VAR _Cur_Leases_Fitness = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Fitness"))
+    VAR _Cur_Leases_Residential = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Residential c"))
+    VAR _Cur_Leases_Other_Type = COUNTROWS(FILTER(Ref_Leases, Ref_Leases[Lease Type] = "Other"))
+    VAR _Cur_Leases_Unknown_Types = COUNTROWS(
+        FILTER(Ref_Leases,
+            NOT Ref_Leases[Lease Type] IN _Known_Lease_Types
+            && NOT ISBLANK(Ref_Leases[Lease Type])
+        )
+    )
+
+    // === HELPER FUNCTION: Calculate Status ===
+    // Returns: OK, WARNING, or REGRESSION based on percent change and thresholds
+
+    // === BUILD COMPARISON TABLE ===
+    VAR _Results =
+        UNION(
+            // Header Info
+            ROW("Category", "INFO", "Metric", "Check_Date", "Current", FORMAT(_Today, "YYYY-MM-DD"), "Baseline", FORMAT(_Baseline_Date, "YYYY-MM-DD"), "Change", "-", "Pct_Change", "-", "Status", "INFO"),
+            ROW("Category", "INFO", "Metric", "Refresh_Date", "Current", FORMAT(_RefreshDate, "YYYY-MM-DD"), "Baseline", "-", "Change", "-", "Pct_Change", "-", "Status", "INFO"),
+
+            // Dimension Row Counts
+            ROW("Category", "ROW_COUNT_DIM", "Metric", "Ref_Leases",
+                "Current", FORMAT(_Cur_Ref_Leases, "#,##0"),
+                "Baseline", FORMAT(_BL_Ref_Leases, "#,##0"),
+                "Change", FORMAT(_Cur_Ref_Leases - _BL_Ref_Leases, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Ref_Leases = 0, "-", FORMAT(DIVIDE(_Cur_Ref_Leases - _BL_Ref_Leases, _BL_Ref_Leases) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Ref_Leases = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Ref_Leases - _BL_Ref_Leases, _BL_Ref_Leases) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Ref_Leases - _BL_Ref_Leases, _BL_Ref_Leases) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "ROW_COUNT_DIM", "Metric", "Ref_Assets",
+                "Current", FORMAT(_Cur_Ref_Assets, "#,##0"),
+                "Baseline", FORMAT(_BL_Ref_Assets, "#,##0"),
+                "Change", FORMAT(_Cur_Ref_Assets - _BL_Ref_Assets, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Ref_Assets = 0, "-", FORMAT(DIVIDE(_Cur_Ref_Assets - _BL_Ref_Assets, _BL_Ref_Assets) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Ref_Assets = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Ref_Assets - _BL_Ref_Assets, _BL_Ref_Assets) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Ref_Assets - _BL_Ref_Assets, _BL_Ref_Assets) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "ROW_COUNT_DIM", "Metric", "Ref_Units",
+                "Current", FORMAT(_Cur_Ref_Units, "#,##0"),
+                "Baseline", FORMAT(_BL_Ref_Units, "#,##0"),
+                "Change", FORMAT(_Cur_Ref_Units - _BL_Ref_Units, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Ref_Units = 0, "-", FORMAT(DIVIDE(_Cur_Ref_Units - _BL_Ref_Units, _BL_Ref_Units) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Ref_Units = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Ref_Units - _BL_Ref_Units, _BL_Ref_Units) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Ref_Units - _BL_Ref_Units, _BL_Ref_Units) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+
+            // Fact Row Counts (key tables)
+            ROW("Category", "ROW_COUNT_FACT", "Metric", "Fact_Lease_Schedule",
+                "Current", FORMAT(_Cur_Fact_Lease_Schedule, "#,##0"),
+                "Baseline", FORMAT(_BL_Fact_Lease_Schedule, "#,##0"),
+                "Change", FORMAT(_Cur_Fact_Lease_Schedule - _BL_Fact_Lease_Schedule, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Fact_Lease_Schedule = 0, "-", FORMAT(DIVIDE(_Cur_Fact_Lease_Schedule - _BL_Fact_Lease_Schedule, _BL_Fact_Lease_Schedule) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Fact_Lease_Schedule = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Fact_Lease_Schedule - _BL_Fact_Lease_Schedule, _BL_Fact_Lease_Schedule) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Fact_Lease_Schedule - _BL_Fact_Lease_Schedule, _BL_Fact_Lease_Schedule) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "ROW_COUNT_FACT", "Metric", "Fact_Unit_Areas",
+                "Current", FORMAT(_Cur_Fact_Unit_Areas, "#,##0"),
+                "Baseline", FORMAT(_BL_Fact_Unit_Areas, "#,##0"),
+                "Change", FORMAT(_Cur_Fact_Unit_Areas - _BL_Fact_Unit_Areas, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Fact_Unit_Areas = 0, "-", FORMAT(DIVIDE(_Cur_Fact_Unit_Areas - _BL_Fact_Unit_Areas, _BL_Fact_Unit_Areas) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Fact_Unit_Areas = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Fact_Unit_Areas - _BL_Fact_Unit_Areas, _BL_Fact_Unit_Areas) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Fact_Unit_Areas - _BL_Fact_Unit_Areas, _BL_Fact_Unit_Areas) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "ROW_COUNT_FACT", "Metric", "Fact_Lease_Options",
+                "Current", FORMAT(_Cur_Fact_Lease_Options, "#,##0"),
+                "Baseline", FORMAT(_BL_Fact_Lease_Options, "#,##0"),
+                "Change", FORMAT(_Cur_Fact_Lease_Options - _BL_Fact_Lease_Options, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Fact_Lease_Options = 0, "-", FORMAT(DIVIDE(_Cur_Fact_Lease_Options - _BL_Fact_Lease_Options, _BL_Fact_Lease_Options) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Fact_Lease_Options = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Fact_Lease_Options - _BL_Fact_Lease_Options, _BL_Fact_Lease_Options) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Fact_Lease_Options - _BL_Fact_Lease_Options, _BL_Fact_Lease_Options) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+
+            // Active Records
+            ROW("Category", "ACTIVE_RECORDS", "Metric", "Active_Leases",
+                "Current", FORMAT(_Cur_Active_Leases, "#,##0"),
+                "Baseline", FORMAT(_BL_Active_Leases, "#,##0"),
+                "Change", FORMAT(_Cur_Active_Leases - _BL_Active_Leases, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Active_Leases = 0, "-", FORMAT(DIVIDE(_Cur_Active_Leases - _BL_Active_Leases, _BL_Active_Leases) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Active_Leases = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Active_Leases - _BL_Active_Leases, _BL_Active_Leases) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Active_Leases - _BL_Active_Leases, _BL_Active_Leases) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "ACTIVE_RECORDS", "Metric", "Vacancy_Records",
+                "Current", FORMAT(_Cur_Vacancy_Records, "#,##0"),
+                "Baseline", FORMAT(_BL_Vacancy_Records, "#,##0"),
+                "Change", FORMAT(_Cur_Vacancy_Records - _BL_Vacancy_Records, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Vacancy_Records = 0, "-", FORMAT(DIVIDE(_Cur_Vacancy_Records - _BL_Vacancy_Records, _BL_Vacancy_Records) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Vacancy_Records = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Vacancy_Records - _BL_Vacancy_Records, _BL_Vacancy_Records) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Vacancy_Records - _BL_Vacancy_Records, _BL_Vacancy_Records) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+
+            // Financial Totals (stricter thresholds)
+            ROW("Category", "FINANCIAL", "Metric", "Total_Annual_Rent_EUR",
+                "Current", FORMAT(_Cur_Total_Annual_Rent, "#,##0"),
+                "Baseline", FORMAT(_BL_Total_Annual_Rent, "#,##0"),
+                "Change", FORMAT(_Cur_Total_Annual_Rent - _BL_Total_Annual_Rent, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Total_Annual_Rent = 0, "-", FORMAT(DIVIDE(_Cur_Total_Annual_Rent - _BL_Total_Annual_Rent, _BL_Total_Annual_Rent) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Total_Annual_Rent = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Total_Annual_Rent - _BL_Total_Annual_Rent, _BL_Total_Annual_Rent) * 100) > _Threshold_Financial_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Total_Annual_Rent - _BL_Total_Annual_Rent, _BL_Total_Annual_Rent) * 100) > _Threshold_Financial_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "FINANCIAL", "Metric", "Total_Service_Charges_EUR",
+                "Current", FORMAT(_Cur_Total_Service_Charges, "#,##0"),
+                "Baseline", FORMAT(_BL_Total_Service_Charges, "#,##0"),
+                "Change", FORMAT(_Cur_Total_Service_Charges - _BL_Total_Service_Charges, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Total_Service_Charges = 0, "-", FORMAT(DIVIDE(_Cur_Total_Service_Charges - _BL_Total_Service_Charges, _BL_Total_Service_Charges) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Total_Service_Charges = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Total_Service_Charges - _BL_Total_Service_Charges, _BL_Total_Service_Charges) * 100) > _Threshold_Financial_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Total_Service_Charges - _BL_Total_Service_Charges, _BL_Total_Service_Charges) * 100) > _Threshold_Financial_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "FINANCIAL", "Metric", "Total_Gross_Rent_EUR",
+                "Current", FORMAT(_Cur_Total_Gross_Rent, "#,##0"),
+                "Baseline", FORMAT(_BL_Total_Gross_Rent, "#,##0"),
+                "Change", FORMAT(_Cur_Total_Gross_Rent - _BL_Total_Gross_Rent, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Total_Gross_Rent = 0, "-", FORMAT(DIVIDE(_Cur_Total_Gross_Rent - _BL_Total_Gross_Rent, _BL_Total_Gross_Rent) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Total_Gross_Rent = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Total_Gross_Rent - _BL_Total_Gross_Rent, _BL_Total_Gross_Rent) * 100) > _Threshold_Financial_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Total_Gross_Rent - _BL_Total_Gross_Rent, _BL_Total_Gross_Rent) * 100) > _Threshold_Financial_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+
+            // Area Totals (moderate thresholds)
+            ROW("Category", "AREA", "Metric", "Total_Rentable_Area_sqm",
+                "Current", FORMAT(_Cur_Total_Rentable_Area, "#,##0"),
+                "Baseline", FORMAT(_BL_Total_Rentable_Area, "#,##0"),
+                "Change", FORMAT(_Cur_Total_Rentable_Area - _BL_Total_Rentable_Area, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Total_Rentable_Area = 0, "-", FORMAT(DIVIDE(_Cur_Total_Rentable_Area - _BL_Total_Rentable_Area, _BL_Total_Rentable_Area) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Total_Rentable_Area = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Total_Rentable_Area - _BL_Total_Rentable_Area, _BL_Total_Rentable_Area) * 100) > _Threshold_Area_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Total_Rentable_Area - _BL_Total_Rentable_Area, _BL_Total_Rentable_Area) * 100) > _Threshold_Area_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "AREA", "Metric", "Total_Built_Area_sqm",
+                "Current", FORMAT(_Cur_Total_Built_Area, "#,##0"),
+                "Baseline", FORMAT(_BL_Total_Built_Area, "#,##0"),
+                "Change", FORMAT(_Cur_Total_Built_Area - _BL_Total_Built_Area, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Total_Built_Area = 0, "-", FORMAT(DIVIDE(_Cur_Total_Built_Area - _BL_Total_Built_Area, _BL_Total_Built_Area) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Total_Built_Area = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Total_Built_Area - _BL_Total_Built_Area, _BL_Total_Built_Area) * 100) > _Threshold_Area_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Total_Built_Area - _BL_Total_Built_Area, _BL_Total_Built_Area) * 100) > _Threshold_Area_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "AREA", "Metric", "Total_Parking_Units",
+                "Current", FORMAT(_Cur_Total_Parking, "#,##0"),
+                "Baseline", FORMAT(_BL_Total_Parking, "#,##0"),
+                "Change", FORMAT(_Cur_Total_Parking - _BL_Total_Parking, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Total_Parking = 0, "-", FORMAT(DIVIDE(_Cur_Total_Parking - _BL_Total_Parking, _BL_Total_Parking) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Total_Parking = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Total_Parking - _BL_Total_Parking, _BL_Total_Parking) * 100) > _Threshold_Area_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Total_Parking - _BL_Total_Parking, _BL_Total_Parking) * 100) > _Threshold_Area_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+
+            // By Country (7 known + Other)
+            ROW("Category", "BY_COUNTRY", "Metric", "Leases_Austria",
+                "Current", FORMAT(_Cur_Leases_Austria, "#,##0"),
+                "Baseline", FORMAT(_BL_Leases_Austria, "#,##0"),
+                "Change", FORMAT(_Cur_Leases_Austria - _BL_Leases_Austria, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Leases_Austria = 0, "-", FORMAT(DIVIDE(_Cur_Leases_Austria - _BL_Leases_Austria, _BL_Leases_Austria) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Leases_Austria = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Leases_Austria - _BL_Leases_Austria, _BL_Leases_Austria) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Leases_Austria - _BL_Leases_Austria, _BL_Leases_Austria) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "BY_COUNTRY", "Metric", "Leases_Czech_Republic",
+                "Current", FORMAT(_Cur_Leases_Czech_Republic, "#,##0"),
+                "Baseline", FORMAT(_BL_Leases_Czech_Republic, "#,##0"),
+                "Change", FORMAT(_Cur_Leases_Czech_Republic - _BL_Leases_Czech_Republic, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Leases_Czech_Republic = 0, "-", FORMAT(DIVIDE(_Cur_Leases_Czech_Republic - _BL_Leases_Czech_Republic, _BL_Leases_Czech_Republic) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Leases_Czech_Republic = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Leases_Czech_Republic - _BL_Leases_Czech_Republic, _BL_Leases_Czech_Republic) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Leases_Czech_Republic - _BL_Leases_Czech_Republic, _BL_Leases_Czech_Republic) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "BY_COUNTRY", "Metric", "Leases_France",
+                "Current", FORMAT(_Cur_Leases_France, "#,##0"),
+                "Baseline", FORMAT(_BL_Leases_France, "#,##0"),
+                "Change", FORMAT(_Cur_Leases_France - _BL_Leases_France, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Leases_France = 0, "-", FORMAT(DIVIDE(_Cur_Leases_France - _BL_Leases_France, _BL_Leases_France) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Leases_France = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Leases_France - _BL_Leases_France, _BL_Leases_France) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Leases_France - _BL_Leases_France, _BL_Leases_France) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "BY_COUNTRY", "Metric", "Leases_Germany",
+                "Current", FORMAT(_Cur_Leases_Germany, "#,##0"),
+                "Baseline", FORMAT(_BL_Leases_Germany, "#,##0"),
+                "Change", FORMAT(_Cur_Leases_Germany - _BL_Leases_Germany, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Leases_Germany = 0, "-", FORMAT(DIVIDE(_Cur_Leases_Germany - _BL_Leases_Germany, _BL_Leases_Germany) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Leases_Germany = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Leases_Germany - _BL_Leases_Germany, _BL_Leases_Germany) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Leases_Germany - _BL_Leases_Germany, _BL_Leases_Germany) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "BY_COUNTRY", "Metric", "Leases_Hungary",
+                "Current", FORMAT(_Cur_Leases_Hungary, "#,##0"),
+                "Baseline", FORMAT(_BL_Leases_Hungary, "#,##0"),
+                "Change", FORMAT(_Cur_Leases_Hungary - _BL_Leases_Hungary, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Leases_Hungary = 0, "-", FORMAT(DIVIDE(_Cur_Leases_Hungary - _BL_Leases_Hungary, _BL_Leases_Hungary) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Leases_Hungary = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Leases_Hungary - _BL_Leases_Hungary, _BL_Leases_Hungary) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Leases_Hungary - _BL_Leases_Hungary, _BL_Leases_Hungary) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "BY_COUNTRY", "Metric", "Leases_Italy",
+                "Current", FORMAT(_Cur_Leases_Italy, "#,##0"),
+                "Baseline", FORMAT(_BL_Leases_Italy, "#,##0"),
+                "Change", FORMAT(_Cur_Leases_Italy - _BL_Leases_Italy, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Leases_Italy = 0, "-", FORMAT(DIVIDE(_Cur_Leases_Italy - _BL_Leases_Italy, _BL_Leases_Italy) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Leases_Italy = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Leases_Italy - _BL_Leases_Italy, _BL_Leases_Italy) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Leases_Italy - _BL_Leases_Italy, _BL_Leases_Italy) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "BY_COUNTRY", "Metric", "Leases_Poland",
+                "Current", FORMAT(_Cur_Leases_Poland, "#,##0"),
+                "Baseline", FORMAT(_BL_Leases_Poland, "#,##0"),
+                "Change", FORMAT(_Cur_Leases_Poland - _BL_Leases_Poland, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Leases_Poland = 0, "-", FORMAT(DIVIDE(_Cur_Leases_Poland - _BL_Leases_Poland, _BL_Leases_Poland) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Leases_Poland = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Leases_Poland - _BL_Leases_Poland, _BL_Leases_Poland) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Leases_Poland - _BL_Leases_Poland, _BL_Leases_Poland) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "BY_COUNTRY", "Metric", "Leases_Other_Countries",
+                "Current", FORMAT(_Cur_Leases_Other_Countries, "#,##0"),
+                "Baseline", FORMAT(_BL_Leases_Other_Countries, "#,##0"),
+                "Change", FORMAT(_Cur_Leases_Other_Countries - _BL_Leases_Other_Countries, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Leases_Other_Countries = 0, "-", FORMAT(DIVIDE(_Cur_Leases_Other_Countries - _BL_Leases_Other_Countries, _BL_Leases_Other_Countries) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Leases_Other_Countries = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Leases_Other_Countries - _BL_Leases_Other_Countries, _BL_Leases_Other_Countries) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Leases_Other_Countries - _BL_Leases_Other_Countries, _BL_Leases_Other_Countries) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+
+            // By Currency (4 known + Other)
+            ROW("Category", "BY_CURRENCY", "Metric", "Schedule_EUR",
+                "Current", FORMAT(_Cur_Schedule_EUR, "#,##0"),
+                "Baseline", FORMAT(_BL_Schedule_EUR, "#,##0"),
+                "Change", FORMAT(_Cur_Schedule_EUR - _BL_Schedule_EUR, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Schedule_EUR = 0, "-", FORMAT(DIVIDE(_Cur_Schedule_EUR - _BL_Schedule_EUR, _BL_Schedule_EUR) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Schedule_EUR = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Schedule_EUR - _BL_Schedule_EUR, _BL_Schedule_EUR) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Schedule_EUR - _BL_Schedule_EUR, _BL_Schedule_EUR) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "BY_CURRENCY", "Metric", "Schedule_HUF",
+                "Current", FORMAT(_Cur_Schedule_HUF, "#,##0"),
+                "Baseline", FORMAT(_BL_Schedule_HUF, "#,##0"),
+                "Change", FORMAT(_Cur_Schedule_HUF - _BL_Schedule_HUF, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Schedule_HUF = 0, "-", FORMAT(DIVIDE(_Cur_Schedule_HUF - _BL_Schedule_HUF, _BL_Schedule_HUF) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Schedule_HUF = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Schedule_HUF - _BL_Schedule_HUF, _BL_Schedule_HUF) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Schedule_HUF - _BL_Schedule_HUF, _BL_Schedule_HUF) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "BY_CURRENCY", "Metric", "Schedule_CZK",
+                "Current", FORMAT(_Cur_Schedule_CZK, "#,##0"),
+                "Baseline", FORMAT(_BL_Schedule_CZK, "#,##0"),
+                "Change", FORMAT(_Cur_Schedule_CZK - _BL_Schedule_CZK, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Schedule_CZK = 0, "-", FORMAT(DIVIDE(_Cur_Schedule_CZK - _BL_Schedule_CZK, _BL_Schedule_CZK) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Schedule_CZK = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Schedule_CZK - _BL_Schedule_CZK, _BL_Schedule_CZK) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Schedule_CZK - _BL_Schedule_CZK, _BL_Schedule_CZK) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "BY_CURRENCY", "Metric", "Schedule_PLN",
+                "Current", FORMAT(_Cur_Schedule_PLN, "#,##0"),
+                "Baseline", FORMAT(_BL_Schedule_PLN, "#,##0"),
+                "Change", FORMAT(_Cur_Schedule_PLN - _BL_Schedule_PLN, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Schedule_PLN = 0, "-", FORMAT(DIVIDE(_Cur_Schedule_PLN - _BL_Schedule_PLN, _BL_Schedule_PLN) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Schedule_PLN = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Schedule_PLN - _BL_Schedule_PLN, _BL_Schedule_PLN) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Schedule_PLN - _BL_Schedule_PLN, _BL_Schedule_PLN) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "BY_CURRENCY", "Metric", "Schedule_Other_Currencies",
+                "Current", FORMAT(_Cur_Schedule_Other_Currencies, "#,##0"),
+                "Baseline", FORMAT(_BL_Schedule_Other_Currencies, "#,##0"),
+                "Change", FORMAT(_Cur_Schedule_Other_Currencies - _BL_Schedule_Other_Currencies, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Schedule_Other_Currencies = 0, "-", FORMAT(DIVIDE(_Cur_Schedule_Other_Currencies - _BL_Schedule_Other_Currencies, _BL_Schedule_Other_Currencies) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Schedule_Other_Currencies = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Schedule_Other_Currencies - _BL_Schedule_Other_Currencies, _BL_Schedule_Other_Currencies) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Schedule_Other_Currencies - _BL_Schedule_Other_Currencies, _BL_Schedule_Other_Currencies) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+
+            // By Lease Type (10 known + Unknown)
+            ROW("Category", "BY_LEASE_TYPE", "Metric", "Leases_Hotel",
+                "Current", FORMAT(_Cur_Leases_Hotel, "#,##0"),
+                "Baseline", FORMAT(_BL_Leases_Hotel, "#,##0"),
+                "Change", FORMAT(_Cur_Leases_Hotel - _BL_Leases_Hotel, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Leases_Hotel = 0, "-", FORMAT(DIVIDE(_Cur_Leases_Hotel - _BL_Leases_Hotel, _BL_Leases_Hotel) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Leases_Hotel = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Leases_Hotel - _BL_Leases_Hotel, _BL_Leases_Hotel) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Leases_Hotel - _BL_Leases_Hotel, _BL_Leases_Hotel) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "BY_LEASE_TYPE", "Metric", "Leases_Retail",
+                "Current", FORMAT(_Cur_Leases_Retail, "#,##0"),
+                "Baseline", FORMAT(_BL_Leases_Retail, "#,##0"),
+                "Change", FORMAT(_Cur_Leases_Retail - _BL_Leases_Retail, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Leases_Retail = 0, "-", FORMAT(DIVIDE(_Cur_Leases_Retail - _BL_Leases_Retail, _BL_Leases_Retail) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Leases_Retail = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Leases_Retail - _BL_Leases_Retail, _BL_Leases_Retail) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Leases_Retail - _BL_Leases_Retail, _BL_Leases_Retail) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "BY_LEASE_TYPE", "Metric", "Leases_Office",
+                "Current", FORMAT(_Cur_Leases_Office, "#,##0"),
+                "Baseline", FORMAT(_BL_Leases_Office, "#,##0"),
+                "Change", FORMAT(_Cur_Leases_Office - _BL_Leases_Office, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Leases_Office = 0, "-", FORMAT(DIVIDE(_Cur_Leases_Office - _BL_Leases_Office, _BL_Leases_Office) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Leases_Office = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Leases_Office - _BL_Leases_Office, _BL_Leases_Office) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Leases_Office - _BL_Leases_Office, _BL_Leases_Office) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "BY_LEASE_TYPE", "Metric", "Leases_Parking",
+                "Current", FORMAT(_Cur_Leases_Parking, "#,##0"),
+                "Baseline", FORMAT(_BL_Leases_Parking, "#,##0"),
+                "Change", FORMAT(_Cur_Leases_Parking - _BL_Leases_Parking, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Leases_Parking = 0, "-", FORMAT(DIVIDE(_Cur_Leases_Parking - _BL_Leases_Parking, _BL_Leases_Parking) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Leases_Parking = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Leases_Parking - _BL_Leases_Parking, _BL_Leases_Parking) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Leases_Parking - _BL_Leases_Parking, _BL_Leases_Parking) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "BY_LEASE_TYPE", "Metric", "Leases_Storage",
+                "Current", FORMAT(_Cur_Leases_Storage, "#,##0"),
+                "Baseline", FORMAT(_BL_Leases_Storage, "#,##0"),
+                "Change", FORMAT(_Cur_Leases_Storage - _BL_Leases_Storage, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Leases_Storage = 0, "-", FORMAT(DIVIDE(_Cur_Leases_Storage - _BL_Leases_Storage, _BL_Leases_Storage) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Leases_Storage = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Leases_Storage - _BL_Leases_Storage, _BL_Leases_Storage) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Leases_Storage - _BL_Leases_Storage, _BL_Leases_Storage) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "BY_LEASE_TYPE", "Metric", "Leases_Gastro",
+                "Current", FORMAT(_Cur_Leases_Gastro, "#,##0"),
+                "Baseline", FORMAT(_BL_Leases_Gastro, "#,##0"),
+                "Change", FORMAT(_Cur_Leases_Gastro - _BL_Leases_Gastro, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Leases_Gastro = 0, "-", FORMAT(DIVIDE(_Cur_Leases_Gastro - _BL_Leases_Gastro, _BL_Leases_Gastro) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Leases_Gastro = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Leases_Gastro - _BL_Leases_Gastro, _BL_Leases_Gastro) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Leases_Gastro - _BL_Leases_Gastro, _BL_Leases_Gastro) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "BY_LEASE_TYPE", "Metric", "Leases_Medical",
+                "Current", FORMAT(_Cur_Leases_Medical, "#,##0"),
+                "Baseline", FORMAT(_BL_Leases_Medical, "#,##0"),
+                "Change", FORMAT(_Cur_Leases_Medical - _BL_Leases_Medical, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Leases_Medical = 0, "-", FORMAT(DIVIDE(_Cur_Leases_Medical - _BL_Leases_Medical, _BL_Leases_Medical) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Leases_Medical = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Leases_Medical - _BL_Leases_Medical, _BL_Leases_Medical) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Leases_Medical - _BL_Leases_Medical, _BL_Leases_Medical) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "BY_LEASE_TYPE", "Metric", "Leases_Fitness",
+                "Current", FORMAT(_Cur_Leases_Fitness, "#,##0"),
+                "Baseline", FORMAT(_BL_Leases_Fitness, "#,##0"),
+                "Change", FORMAT(_Cur_Leases_Fitness - _BL_Leases_Fitness, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Leases_Fitness = 0, "-", FORMAT(DIVIDE(_Cur_Leases_Fitness - _BL_Leases_Fitness, _BL_Leases_Fitness) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Leases_Fitness = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Leases_Fitness - _BL_Leases_Fitness, _BL_Leases_Fitness) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Leases_Fitness - _BL_Leases_Fitness, _BL_Leases_Fitness) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "BY_LEASE_TYPE", "Metric", "Leases_Residential",
+                "Current", FORMAT(_Cur_Leases_Residential, "#,##0"),
+                "Baseline", FORMAT(_BL_Leases_Residential, "#,##0"),
+                "Change", FORMAT(_Cur_Leases_Residential - _BL_Leases_Residential, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Leases_Residential = 0, "-", FORMAT(DIVIDE(_Cur_Leases_Residential - _BL_Leases_Residential, _BL_Leases_Residential) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Leases_Residential = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Leases_Residential - _BL_Leases_Residential, _BL_Leases_Residential) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Leases_Residential - _BL_Leases_Residential, _BL_Leases_Residential) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "BY_LEASE_TYPE", "Metric", "Leases_Other_Type",
+                "Current", FORMAT(_Cur_Leases_Other_Type, "#,##0"),
+                "Baseline", FORMAT(_BL_Leases_Other_Type, "#,##0"),
+                "Change", FORMAT(_Cur_Leases_Other_Type - _BL_Leases_Other_Type, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Leases_Other_Type = 0, "-", FORMAT(DIVIDE(_Cur_Leases_Other_Type - _BL_Leases_Other_Type, _BL_Leases_Other_Type) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Leases_Other_Type = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Leases_Other_Type - _BL_Leases_Other_Type, _BL_Leases_Other_Type) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Leases_Other_Type - _BL_Leases_Other_Type, _BL_Leases_Other_Type) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            ),
+            ROW("Category", "BY_LEASE_TYPE", "Metric", "Leases_Unknown_Types",
+                "Current", FORMAT(_Cur_Leases_Unknown_Types, "#,##0"),
+                "Baseline", FORMAT(_BL_Leases_Unknown_Types, "#,##0"),
+                "Change", FORMAT(_Cur_Leases_Unknown_Types - _BL_Leases_Unknown_Types, "+#,##0;-#,##0;0"),
+                "Pct_Change", IF(_BL_Leases_Unknown_Types = 0, "-", FORMAT(DIVIDE(_Cur_Leases_Unknown_Types - _BL_Leases_Unknown_Types, _BL_Leases_Unknown_Types) * 100, "+0.0%;-0.0%;0.0%")),
+                "Status", IF(_BL_Leases_Unknown_Types = 0, "NO_BASELINE",
+                    SWITCH(TRUE(),
+                        ABS(DIVIDE(_Cur_Leases_Unknown_Types - _BL_Leases_Unknown_Types, _BL_Leases_Unknown_Types) * 100) > _Threshold_RowCount_Regression, "REGRESSION",
+                        ABS(DIVIDE(_Cur_Leases_Unknown_Types - _BL_Leases_Unknown_Types, _BL_Leases_Unknown_Types) * 100) > _Threshold_RowCount_Warning, "WARNING",
+                        "OK"
+                    )
+                )
+            )
+        )
+
+EVALUATE
+    _Results
+
+ORDER BY
+    SWITCH([Status], "REGRESSION", 1, "WARNING", 2, "NO_BASELINE", 3, "OK", 4, "INFO", 5, 6),
+    [Category],
+    [Metric]
+
+// ============================================================
+// INSTRUCTIONS:
+// 1. Run Regression_Test_Baseline.dax first to capture baseline values
+// 2. Update the _BL_* variables above with baseline values
+// 3. Execute this query after each refresh
+// 4. Review results:
+//    - OK: No significant change detected
+//    - WARNING: Moderate change (investigate if unexpected)
+//    - REGRESSION: Large change (investigate immediately)
+//    - NO_BASELINE: Baseline not set (run baseline capture first)
+// 5. If changes are expected, update baseline and commit
+//
+// KNOWN VALUES (update when portfolio changes):
+// - Countries: Austria, Czech Republic, France, Germany, Hungary, Italy, Poland
+// - Currencies: EUR, HUF, CZK, PLN
+// - Lease Types: Hotel, Retail c, Office c, Parking, Storage, Gastro,
+//                Medical Practice, Fitness, Residential c, Other
+// ============================================================

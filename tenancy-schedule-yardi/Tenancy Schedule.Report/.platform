@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Tenancy Schedule"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "6e77938f-a2c7-4588-bf03-f976448d06a0"
+  }
+}

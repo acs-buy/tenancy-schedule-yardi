@@ -1,0 +1,270 @@
+/// Fact table containing free rent (franchise) periods. Tracks rent concession amounts, periods, and types with FX conversion for multi-currency portfolios.
+table Fact_Free_Rents
+	isHidden
+	lineageTag: a3f61857-a227-4af7-94bb-193f78cbc263
+
+	/// Start date of the rent increase period containing this free rent.
+	column Rent_Increase_Start_Date
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 78764b40-db27-44a7-8733-da47edaab672
+		summarizeBy: none
+		sourceColumn: Rent_Increase_Start_Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// End date of the rent increase period containing this free rent.
+	column Rent_Increase_End_Date
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: bd9a5bd5-1dcd-4b11-97a2-e461e0016612
+		summarizeBy: none
+		sourceColumn: Rent_Increase_End_Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Charge code identifier from Yardi.
+	column Charge_Code
+		dataType: string
+		isHidden
+		lineageTag: ce91d95d-7421-48fd-a222-fb2ada4c96bf
+		summarizeBy: none
+		sourceColumn: Charge_Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Description of the charge type.
+	column 'Charge Description'
+		dataType: string
+		isHidden
+		lineageTag: d91ba6d3-8c33-40e1-9103-2cc1d319ec2b
+		summarizeBy: none
+		sourceColumn: Charge Description
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Unit identifier. Foreign key to Ref_Units.
+	column Prop_Unit_Code
+		dataType: string
+		isHidden
+		lineageTag: 16ebba06-db53-4fa6-839a-cddb178c6c94
+		summarizeBy: none
+		sourceColumn: Prop_Unit_Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Primary composite key linking to lease and unit.
+	column ItemId
+		dataType: string
+		isHidden
+		lineageTag: c99f2242-fc13-4092-abca-57536adf72a3
+		summarizeBy: none
+		sourceColumn: ItemId
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Currency code of the free rent amount (eur, gbp, chf).
+	column Currency
+		dataType: string
+		isHidden
+		lineageTag: 7c793f1f-3331-4133-b75e-bde1245cc953
+		summarizeBy: none
+		sourceColumn: Currency
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// FX rate provider name for currency conversion.
+	column Rate_provider
+		dataType: string
+		isHidden
+		lineageTag: b5f9c9f7-e9c1-4136-bf8c-72d889da1f84
+		summarizeBy: none
+		sourceColumn: Rate_provider
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Type of FX rate used (spot, average).
+	column Rate_Type
+		dataType: string
+		isHidden
+		lineageTag: baf2ff5a-d99d-4eb7-8984-02b74e70f134
+		summarizeBy: none
+		sourceColumn: Rate_Type
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Free rent amount in original currency.
+	column Rent_Free_cur
+		dataType: double
+		isHidden
+		lineageTag: ab90c1c4-6733-4079-a162-bffdda7ed6cd
+		summarizeBy: sum
+		sourceColumn: Rent_Free_cur
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Calculated exchange rate to EUR. Formula: LOOKUPVALUE from Fact_FX_rates based on currency, provider, and rate type.
+	column FX_Rate =
+			// ============================================================
+			// FX_Rate Calculation - Currency Conversion to EUR
+			// ============================================================
+			// Algorithm:
+			// 1. If currency is EUR, return 1 (no conversion needed)
+			// 2. Filter FX rates by currency, provider (optional), rate type (optional)
+			// 3. Find the most recent rate within the charge period
+			// 4. If no rate in period, use the latest available rate
+			// 5. Return the exchange rate for the selected date
+			// ============================================================
+			// Note: Same logic duplicated in Fact_Lease_Schedule and Fact_Deposit_Charges
+			// See docs/BUSINESS_RULES.md Section 9 for detailed documentation
+			// ============================================================
+			
+			// Step 1: Get current row context
+			VAR _Current_StartDate = Fact_Free_Rents[Rent_Increase_Start_Date]
+			VAR _Current_EndDate = Fact_Free_Rents[Rent_Increase_End_Date]
+			VAR _Current_Currency = Fact_Free_Rents[Currency]
+			VAR _Current_Currency_Rate_Type = Fact_Free_Rents[Rate_Type]
+			VAR _Current_Currency_Rate_provider = Fact_Free_Rents[Rate_provider]
+			
+			// Step 2: Filter FX rates table by currency and optional provider/type
+			VAR _tbl_FX = FILTER(
+			    Fact_FX_rates,
+			    Fact_FX_rates[From_Currency] = _Current_Currency
+			    && IF(_Current_Currency_Rate_provider = BLANK(), TRUE(), Fact_FX_rates[Provider_Name] = _Current_Currency_Rate_provider)
+			    && IF(_Current_Currency_Rate_Type = BLANK(), TRUE(), Fact_FX_rates[Rate_Type] = _Current_Currency_Rate_Type)
+			)
+			
+			// Step 3: Find max date within the charge period
+			VAR _tbl_FX_Period_MaxDate = MAXX(
+			    FILTER(_tbl_FX, Fact_FX_rates[FX_Date] >= _Current_StartDate && Fact_FX_rates[FX_Date] <= _Current_EndDate),
+			    Fact_FX_rates[FX_Date]
+			)
+			
+			// Step 4: Fallback to latest available date if no rate in period
+			VAR _tbl_FX_MaxDate = MAXX(_tbl_FX, Fact_FX_rates[FX_Date])
+			VAR FXRate_MaxDate = IF(_tbl_FX_Period_MaxDate = BLANK(), _tbl_FX_MaxDate, _tbl_FX_Period_MaxDate)
+			
+			// Step 5: Get the rate for the selected date (or 1 for EUR)
+			VAR FXRate_to_use = IF(
+			    Fact_Free_Rents[Currency] = "eur",
+			    1,
+			    MAXX(FILTER(_tbl_FX, Fact_FX_rates[FX_Date] = FXRate_MaxDate), Fact_FX_rates[FX_Rate])
+			)
+			
+			RETURN FXRate_to_use
+		isHidden
+		lineageTag: 0fc082a5-3ba1-4af4-ad08-0a01f10e98dd
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Calculated base lease code extracted from ItemId.
+	column Lease_Code =
+			
+			
+			VAR _item = Fact_Free_Rents[ItemId]
+			VAR _startPos = SEARCH("_t", _item, 1, 0) + 1
+			VAR _endPos = SEARCH("_", _item, _startPos + 1, LEN(_item))
+			RETURN MID(_item, _startPos, _endPos - _startPos)
+		isHidden
+		lineageTag: 33149372-5b8c-4bc8-901f-82611d095481
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Calculated free rent amount in EUR (Rent_Free_cur * FX_Rate).
+	column 'Free rent (€)' = [FX_Rate]*[Rent_Free_cur]
+		isHidden
+		lineageTag: 3a518973-8eed-4878-9d49-a2b1299ba828
+		summarizeBy: sum
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Start date of the free rent period.
+	column 'Free Rent From'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 0f78175b-002e-492b-ba4f-329c85a5082c
+		summarizeBy: none
+		sourceColumn: Free Rent From
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// End date of the free rent period.
+	column 'Free Rent To'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a7726dd5-309c-4d51-82c4-e6e0593a5ea6
+		summarizeBy: none
+		sourceColumn: Free Rent To
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Fact_Free_Rents = m
+		mode: import
+		queryGroup: 'Load\Fact tables'
+		source =
+				let
+				    // Step 1: Load the source table
+				    Source = trf_Free_Rents_local_cur,
+				
+				    // Step 2: Generate dynamic list of {column name, null} for all columns
+				    ErrorReplacementList = List.Transform(
+				        Table.ColumnNames(Source),
+				        each {_, null}
+				    ),
+				
+				    // Step 3: Apply error replacement across all columns
+				    ReplacedErrors = Table.ReplaceErrorValues(Source, ErrorReplacementList),
+				    #"Renamed Columns" = Table.RenameColumns(ReplacedErrors,{{"Rent_Increase_Start_Date_original", "Free Rent From"}, {"Rent_Increase_End_Date_original", "Free Rent To"}})
+				in
+				    #"Renamed Columns"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
